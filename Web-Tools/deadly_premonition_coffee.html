@@ -213,19 +213,38 @@ figure {
   padding: clamp(7px, .82vw, 12px) clamp(7px, .82vw, 12px) 0;
   border: 1px solid #a08c69;
   background: linear-gradient(125deg, #eee2c6e6 30%, #e5d3adce), var(--paper) repeat #eee1c1;
-  box-shadow: 1px 3px 6px #39261250;
+  box-shadow: inset 0 1px #fff9dfbf,0 1px 2px #3e271a47,1px 4px 6px -1px #39261252;
 }
 .photo { position: relative; border: 1px solid #6f5b45; background: #342b25; }
 canvas { display: block; width: 100%; height: auto; aspect-ratio: 1536 / 867; }
+/* Keep each torn end on the backing, with the crease over the print edge. */
+#livePhoto { --strip:clamp(60px,9vw,106px); }
+#photoSlot #livePhoto { --strip:clamp(52px,8.5vw,84px); }
 .tape {
-  position: absolute; z-index: 1; pointer-events: none;
-  width: clamp(37px, 5.5vw, 73px); height: clamp(14px, 1.55vw, 20px);
-  background: repeating-linear-gradient(2deg, transparent 0 3px, #fcf1ca38 4px, transparent 5px), #e8d3a6ba;
-  border-block: 1px solid #fcf1c994; box-shadow: 0 1px 2px #402a1059;
-  clip-path: polygon(1% 0, 100% 0, 98% 18%, 100% 35%, 97% 56%, 99% 82%, 97% 100%, 0 100%, 2% 75%, 0 65%, 2% 40%, 0 23%);
+  --length:var(--strip);
+  --anchor:calc(-1px - .21 * var(--length));
+  position:absolute; top:var(--anchor); z-index:1; pointer-events:none;
+  width:calc(1.05 * var(--length)); height:auto; overflow:visible;
+  filter:drop-shadow(.25px .7px .65px #4f34165e);
 }
-.tape-left { top: 1px; left: -22px; transform: rotate(-33deg); }
-.tape-right { top: 1px; right: -22px; transform: rotate(33deg); }
+.tape-left { left:var(--anchor); }
+.tape-right {
+  --length:calc(.89 * var(--strip)); right:var(--anchor); transform:scaleX(-1);
+  filter:drop-shadow(-.3px .85px .64px #50341363);
+}
+@media (max-width:700px) {
+  #livePhoto { --strip:clamp(52px,17vw,72px); }
+  #photoSlot #livePhoto { --strip:clamp(48px,15vw,64px); }
+}
+@media (max-height:685px) {
+  #livePhoto, #photoSlot #livePhoto { --strip:clamp(45px,14vw,56px); }
+}
+@media (min-width:520px) and (max-height:550px) {
+  #livePhoto, #photoSlot #livePhoto { --strip:clamp(39px,calc(17dvh - 12px),58px); }
+}
+@media (min-width:520px) and (max-height:340px) {
+  #livePhoto, #photoSlot #livePhoto { --strip:40px; }
+}
 figcaption {
   display: flex; justify-content: space-between; align-items: center;
   gap: 12px; padding: 12px 7px 13px;
@@ -268,18 +287,30 @@ h2 {
 .adjustment { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1px 8px; }
 .adjustment output { color: var(--wine); font: bold .84rem var(--mono); }
 .adjustment input[type="range"] { width: 100%; min-width: 0; grid-column: 1 / -1; cursor: pointer; height: 42px; margin: 0; appearance: none; background: transparent; }
-input[type="range"]::-webkit-slider-runnable-track {
-  height: 11px;
-  background: linear-gradient(#72533a, #72533a) center / 100% 2px no-repeat,
-    repeating-linear-gradient(90deg, #856b4f 0 1px, transparent 1px 10%) center / 100% 7px no-repeat;
+/* The wide native controls retain their full touch area behind the gauge. */
+.adjustment input[type="range"] {
+  --ruler:
+    linear-gradient(#822819,#822819) center/2px 15px no-repeat,
+    linear-gradient(#3f2c1b,#3f2c1b) center/100% 2px no-repeat,
+    repeating-linear-gradient(90deg,#493222 0 1.5px,transparent 1.5px 25%) center/100% 12px no-repeat,
+    repeating-linear-gradient(90deg,#67492f 0 1px,transparent 1px 5%) center/100% 7px no-repeat,
+    linear-gradient(90deg,transparent calc(100% - 1.5px),#493222 0) center/100% 12px no-repeat;
+  --brass:linear-gradient(115deg,#876239,#ffedb0 23%,#c8a468 46%,#89652e 52%,#edcf8e 82%,#72512e);
+  --pointer-cap:
+    linear-gradient(#ffedbd,#cfaf74) center/2px 70% no-repeat,
+    linear-gradient(#a14031,#601a12) padding-box,var(--brass) border-box;
+  --pointer-depth:0 0 0 1px #4c321f,0 2px 2px #45261466,inset 0 1px #f2b68c85,inset 0 -1px #280d07a3;
 }
-input[type="range"]::-moz-range-track {
-  height: 11px;
-  background: linear-gradient(#72533a, #72533a) center / 100% 2px no-repeat,
-    repeating-linear-gradient(90deg, #856b4f 0 1px, transparent 1px 10%) center / 100% 7px no-repeat;
+input[type="range"]::-webkit-slider-runnable-track { height:15px; background:var(--ruler); }
+input[type="range"]::-moz-range-track { height:15px; background:var(--ruler); }
+input[type="range"]::-webkit-slider-thumb {
+  appearance:none; box-sizing:border-box; width:16px; height:23px; margin-top:-4px;
+  border-radius:4px; border:2px solid transparent; background:var(--pointer-cap); box-shadow:var(--pointer-depth);
 }
-input[type="range"]::-webkit-slider-thumb { appearance: none; width: 15px; height: 20px; margin-top: -4px; background: var(--wine); border: 2px solid #f0dfb9; box-shadow: 0 0 0 1px #5c3e2f; border-radius: 2px; }
-input[type="range"]::-moz-range-thumb { width: 12px; height: 15px; background: var(--wine); border: 2px solid #f0dfb9; box-shadow: 0 0 0 1px #5c3e2f; border-radius: 2px; }
+input[type="range"]::-moz-range-thumb {
+  box-sizing:border-box; width:16px; height:23px;
+  border-radius:4px; border:2px solid transparent; background:var(--pointer-cap); box-shadow:var(--pointer-depth);
+}
 .save, .download {
   display: flex; align-items: center; justify-content: center; gap: 10px;
   width: 100%; min-height: 47px; padding: 9px 14px;
@@ -425,6 +456,16 @@ dialog.leaving { pointer-events:none; }
   padding: 0 39px 4px 18px; margin: 0; letter-spacing: .008em;
   clip-path: polygon(0 100%,0 12%,2% 3%,6% 1%,85% 0,89% 4%,91% 16%,99% 94%,100% 100%);
 }
+/* A worn index mark at the exposed end of each file tab. */
+#letterTitle { --index-ink:#842219; }
+#qualityTitle { --index-ink:#264d3d; }
+#exportTitle { --index-ink:#50301c; }
+.tab-head h2::before {
+  content:""; position:absolute; left:5px; top:3px; bottom:0; width:7px;
+  background:linear-gradient(90deg,var(--index-ink) 0 4px,transparent 4px 5px,var(--index-ink) 5px);
+  opacity:.88; transform:rotate(2deg);
+  -webkit-mask-image:var(--wear); mask-image:var(--wear);
+}
 .tab-head h2 span { transform:rotate(-2deg); }
 .tab-head h2::after { left: 15px; right: 32px; bottom: 6px; height: 4px; }
 .close {
@@ -493,6 +534,41 @@ dialog.leaving { pointer-events:none; }
   overflow:visible; fill:none; stroke:#aa221c; stroke-linecap:round; stroke-linejoin:round;
 }
 .quality-choice input:not(:checked) + .pencil { display:none; }
+/* The three exposures share one strip, with the selected frame in full color. */
+.quality fieldset { --film:clamp(54px,18vw,84px); position:relative; }
+@media (min-width:315px) and (forced-colors:none) {
+  .quality-choice { padding-right:calc(var(--film) + 7px); }
+}
+@media (min-width:520px) and (max-height:550px) {
+  .quality fieldset { --film:70px; }
+}
+.quality fieldset::before {
+  content:""; position:absolute; top:0; bottom:0; right:3px; width:var(--film);
+  pointer-events:none; z-index:1;
+  --sprockets:repeating-linear-gradient(#ecd5a6 0 4px,transparent 4px 9px);
+  background:var(--sprockets) left 3px top 2px / 4px 100% no-repeat,
+    var(--sprockets) right 3px top 2px / 4px 100% no-repeat,
+    linear-gradient(100deg,#463124,#1b1714 28%,#2e211b 75%,#503423);
+  box-shadow:0 1px 2px #46281170,inset 1px 0 #fff3cf42,inset -1px 0 #170c08a3;
+}
+.quality-choice .film-still {
+  position:absolute; z-index:2; right:13px; top:50%; transform:translateY(-50%);
+  width:calc(var(--film) - 20px); height:min(calc(100% - 9px),calc(var(--film) * 1.22 - 24px));
+  object-fit:cover; object-position:55% center; pointer-events:none;
+  outline:1px solid #0a0807; filter:sepia(.72) saturate(.72) brightness(.72);
+}
+.quality-choice input:checked ~ .film-still {
+  filter:none; outline:1px solid #f2d599; box-shadow:0 0 0 2px #973721;
+}
+@media (max-width:360px) {
+  .quality-choice small { font-size:.78rem; }
+}
+@media (max-width:314px), (forced-colors:active) {
+  .quality fieldset::before, .quality-choice .film-still { display:none; }
+}
+@media (forced-colors:active) {
+  .adjustment input[type="range"] { appearance:auto; }
+}
 #progress {
   display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:2px;
   width:100%; height:19px; margin:9px 0 13px;
@@ -535,8 +611,6 @@ dialog.leaving { pointer-events:none; }
   h1 { width: min(50%, 25dvh, 245px); }
   .coffee-title { font-size: clamp(.84rem, 3vw, 1.15rem); }
   .masthead::before { width: 69%; background-position: center, center, 61% 40%; }
-  .tape-left { left: -12px; }
-  .tape-right { right: -12px; }
   .item-heading h2 { font-size: clamp(1.35rem, 6.2vw, 1.8rem); }
   .item-heading { margin: 0; gap: 10px; }
   .card { width: 34px; height: 45px; }
@@ -636,8 +710,6 @@ dialog.leaving { pointer-events:none; }
   .layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(236px, 40%); align-items: center; gap: 16px; padding: clamp(8px, 3dvh, 12px); }
   #photoHome, #photoSlot { container-type: normal; width: min(100%, calc((100dvh - 115px - var(--bottom)) * 1.77)); margin: auto; }
   #photoHome figure { width: 100%; }
-  #photoHome .tape-left, #photoSlot .tape-left { left: -12px; }
-  #photoHome .tape-right, #photoSlot .tape-right { right: -12px; }
   .item-heading { margin: 0; }
   .item-heading h2 { font-size: 1.22rem; }
   .item-number { display: none; }
@@ -800,18 +872,16 @@ dialog.leaving { pointer-events:none; }
   display:grid; place-items:center;
 }
 #writerPhoto figure {
+  --strip:clamp(38px,16cqw,56px);
   --footer:52px; --frame-width:calc(100cqw - 22px);
-  --shot:min(calc(var(--frame-width) - 16px),calc(100cqh - var(--footer) - 22px));
+  --shot:min(calc(var(--frame-width) - 16px),calc(100cqh - var(--footer) - 29px));
   width:min(var(--frame-width),calc(1.38 * var(--shot) + 16px));
   padding:7px 7px 0;
-  box-shadow:0 3px 9px #0d0704a8;
+  box-shadow:inset 0 1px #fff9dfbf,0 3px 9px #0d0704a8;
 }
 #writerPhoto .photo { height:var(--shot); }
 #writerPhoto .viewfinder { height:100%; overflow:hidden; }
 #writerPhoto canvas { height:100%; object-fit:cover; object-position:58% 48%; transform:scale(1.17); }
-#writerPhoto .tape { width:clamp(38px,14cqw,70px); }
-#writerPhoto .tape-left { left:-12px; }
-#writerPhoto .tape-right { right:-12px; }
 #writerPhoto figcaption { padding:4px 1px; gap:3px; }
 #writerPhoto .play { min-width:74px; padding-inline:7px; }
 @container writer (max-width:320px) or (max-height:296px) {
@@ -1132,10 +1202,65 @@ dialog.leaving { pointer-events:none; }
       <div class="layout">
         <div id="photoHome">
         <figure id="livePhoto">
+          <svg class="tape tape-left" viewBox="-21 -21 105 90" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="gum" x1="0" x2=".035" y1="0" y2="1">
+                <stop stop-color="#fff7d7" stop-opacity=".92"/>
+                <stop offset=".07" stop-color="#edd59b" stop-opacity=".79"/>
+                <stop offset=".37" stop-color="#f8e8bc" stop-opacity=".67"/>
+                <stop offset=".78" stop-color="#f2dca5" stop-opacity=".71"/>
+                <stop offset=".97" stop-color="#e4c07d" stop-opacity=".83"/>
+                <stop offset="1" stop-color="#a78550" stop-opacity=".57"/>
+              </linearGradient>
+              <linearGradient id="tapeLip" gradientUnits="userSpaceOnUse" x1="-3.3" x2="2.5" y1="0" y2="0">
+                <stop stop-color="#6c4510" stop-opacity="0"/>
+                <stop offset=".37" stop-color="#63451c" stop-opacity=".13"/>
+                <stop offset=".53" stop-color="#fffee8" stop-opacity=".4"/>
+                <stop offset=".75" stop-color="#fff9d9" stop-opacity=".23"/>
+                <stop offset="1" stop-color="#fffae3" stop-opacity="0"/>
+              </linearGradient>
+              <filter id="fibre" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency=".38 .86" numOctaves="3" seed="23"/>
+                <feColorMatrix values="1.4 0 0 0 -.13  1.38 0 0 0 -.18  1.26 0 0 0 -.24  0 0 0 0 .16"/>
+              </filter>
+              <g id="crepe">
+                <rect x="-51" y="-13" width="102" height="26" fill="url(#gum)"/>
+                <rect x="-51" y="-13" width="102" height="26" filter="url(#fibre)"/>
+                <path d="M-51-10.9Q-13-11.8 51-11.1M-43-6.4l24 .2m21 0 34-.3M-5-3.7l24 .3M-38 4.3h21m29 4.1 35-.3M-50 10.7Q6 11.6 48 10.7" fill="none" stroke="#fffae3" stroke-width=".54" opacity=".43"/>
+                <path d="M-49-8l8 .3m14 0 29-.1M-45-2l19 .2M-12 4.7L27 4m6-2 17 .2M-49 9l37-.3" fill="none" stroke="#846639" stroke-width=".42" opacity=".26"/>
+              </g>
+              <g id="printLips">
+                <rect x="-4" y="0" width="8" height="75" fill="url(#tapeLip)"/>
+                <rect x="-4" y="-75" width="8" height="75" fill="url(#tapeLip)" transform="rotate(90)"/>
+              </g>
+              <path id="leftTear" d="M-49-11.7Q-11-12 49.6-11.5l-.9 2.3 1.6 .9-1 1.2.4 2.1-1.7 1.5 1.1 .9-.8 2.4 1.5 1.1-1 2.7.6 1.2-1.9 1.2 1.3 1.8-1.7 1.2.7 2.1Q-5 12.5-48.2 11.6l.4-1.4-1.7-1.5 1-2.7-.7-1.6 1.6-.7-1.4-2.4.4-1.1-1.8-2.6 1.1-1.1-.6-2.1 1.4-1.3-1.8-2.5z"/>
+              <path id="rightTear" d="M-48-11.6Q-18-12.5 48-11.7l-.8 1.2 1.7 1.1-1.1 2.2 1.8 2.5-1.4 1.4.8 1.5-.5 2.5 1.1 2.1-.7 1.4 1.7 1.2-1.4 2.1.5 2.2-1.7 1.5Q25 11-5 11.7L-50 11l.8-2-1.2-1.7 1.5-1.7-.8-1.6 1.2-1.2-.4-2.5 1.6-2.6-1.3-1.4 1-2.6-1.7-1.4z"/>
+              <clipPath id="leftBond"><use href="#leftTear" transform="translate(32 22) rotate(-35)"/></clipPath>
+              <clipPath id="rightBond"><use href="#rightTear" transform="translate(29 27) rotate(-42) scale(1 1.08)"/></clipPath>
+            </defs>
+            <g clip-path="url(#leftBond)">
+              <g transform="translate(32 22) rotate(-35)">
+                <use href="#crepe"/>
+                <path d="M-44-12l12 4.4 6 .4-7 .3zM16 12l4-8.3-1.8 8z" fill="#76582e" opacity=".16"/>
+                <path d="M-42-12l10 4 7.5 .7-9.1-2zM18 12l2.3-9 1 9z" fill="#ffffef" opacity=".49"/>
+                <use href="#leftTear" fill="none" stroke="#fff6cf" stroke-width="1.2" opacity=".53"/>
+              </g>
+              <use href="#printLips"/>
+            </g>
+          </svg>
+          <svg class="tape tape-right" viewBox="-21 -21 105 90" aria-hidden="true" focusable="false">
+            <g clip-path="url(#rightBond)">
+              <g transform="translate(29 27) rotate(-42) scale(1 1.08)">
+                <use href="#crepe" transform="scale(-1 1)"/>
+                <path d="M-25 12l4.5-12L-27 12zM46-12L33-7l-11 1 15-1z" fill="#725434" opacity=".18"/>
+                <path d="M-24 12l3.5-12L-21 12zM46-12L33-7 22-6l12-2z" fill="#fffce6" opacity=".54"/>
+                <use href="#rightTear" fill="none" stroke="#ffefbf" stroke-width="1.1" opacity=".6"/>
+              </g>
+              <use href="#printLips"/>
+            </g>
+          </svg>
           <div class="photo">
-            <div class="tape tape-left" aria-hidden="true"></div>
             <div class="viewfinder"><canvas id="preview" width="1536" height="867" aria-label="Animated preview of the letters in the coffee"></canvas></div>
-            <div class="tape tape-right" aria-hidden="true"></div>
           </div>
           <figcaption>
             <div><strong>Live preview</strong><span>Clockwise · 15s loop</span></div>
@@ -1186,11 +1311,18 @@ dialog.leaving { pointer-events:none; }
             </div>
             <div class="menu">
               <button id="openLetters" type="button" class="menu-button" aria-controls="letterPanel" aria-haspopup="dialog" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="12" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7.8 16.4l3.7-9.7h1l3.7 9.7M9.2 13.3h5.6" transform="rotate(-12 12 12)"/>
+                  <path d="M2 9A10.4 10.4 0 0 1 21.7 8M18 7.3l3.9 1 .2-4.2M22 15A10.4 10.4 0 0 1 2.3 16M6 16.7l-3.9-1-.2 4.2" stroke-width="1.55"/>
+                </svg>
                 <span>Letter settings</span>
               </button>
               <button id="openQuality" type="button" class="menu-button" aria-controls="qualityPanel" aria-haspopup="dialog" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4M7 12h10"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <g transform="rotate(6 12 12)"><rect x="2.5" y="2" width="19" height="20" rx=".8"/>
+                  <path d="M6.7 2v20m10.6-20v20M3 7h3M3 12h3M3 17h3M18 7h3m-3 5h3m-3 5h3"/>
+                  <path d="M10.3 8.7l4.5 3.3-4.5 3.3z" fill="currentColor" stroke-width="1"/></g>
+                </svg>
                 <span>GIF quality</span><span id="qualityValue">Standard</span>
               </button>
             </div>
@@ -1263,9 +1395,9 @@ dialog.leaving { pointer-events:none; }
     </div>
     <div class="paper">
       <fieldset><legend>GIF export quality</legend>
-                <label class="quality-choice"><input type="radio" name="quality" value="Small" data-width="480" data-height="271" data-fps="10"><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg><span><b>Small</b><small>480 × 271 · 10 fps</small></span></label>
-                <label class="quality-choice"><input type="radio" name="quality" value="Standard" data-width="960" data-height="542" data-fps="20" checked><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg><span><b>Standard</b><small>960 × 542 · 20 fps</small></span></label>
-                <label class="quality-choice"><input type="radio" name="quality" value="High" data-width="1280" data-height="723" data-fps="25"><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg><span><b>High</b><small>1280 × 723 · 25 fps</small></span></label>
+                <label class="quality-choice"><input type="radio" name="quality" value="Small" data-width="480" data-height="271" data-fps="10"><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg><span><b>Small</b><small>480 × 271 · 10 fps</small></span><canvas id="stillSmall" class="film-still" width="160" height="160" aria-hidden="true"></canvas></label>
+                <label class="quality-choice"><input type="radio" name="quality" value="Standard" data-width="960" data-height="542" data-fps="20" checked><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg><span><b>Standard</b><small>960 × 542 · 20 fps</small></span><canvas id="stillStandard" class="film-still" width="160" height="160" aria-hidden="true"></canvas></label>
+                <label class="quality-choice"><input type="radio" name="quality" value="High" data-width="1280" data-height="723" data-fps="25"><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg><span><b>High</b><small>1280 × 723 · 25 fps</small></span><canvas id="stillHigh" class="film-still" width="160" height="160" aria-hidden="true"></canvas></label>
               </fieldset>
       <div class="actions"><button type="button" class="done"><span>Done</span></button></div>
     </div>
@@ -1697,6 +1829,17 @@ function movePanel(panel,closing,deskPhoto) {
     else stopMotion(panel);
   };
 }
+// Capture three phases of the current lettering once when the folder opens.
+// Each square frame crops the same view, independent of GIF size and playback.
+function exposeFilm(){
+  const frame=make(288,163), g=context(frame);
+  const angle=phase()/TURN*tau;
+  qualityChoices.forEach((choice,i)=>{
+    render(g,angle+i*tau/3);
+    const still=$('still'+choice.value);
+    context(still).drawImage(frame,76,1,160,160,0,0,160,160);
+  });
+}
 function openPanel(panel) {
   if(panel.open)return;
   let from;
@@ -1708,6 +1851,7 @@ function openPanel(panel) {
     placePhoto(false,$('writerPhoto'));
     $('paperSlot').append(letterSheet);
   }
+  if(panel===$('qualityPanel'))exposeFilm();
   if(panel===exportPanel && preparedFile)gifStart=performance.now();
   panel.showModal();
   panel.scrollTop=0;
