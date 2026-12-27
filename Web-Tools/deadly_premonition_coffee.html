@@ -256,15 +256,8 @@ h2 {
   font: bold clamp(1.6rem, 2.2vw, 2.05rem)/1.13 var(--serif);
   letter-spacing: -.035em;
 }
-.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 15px 0; }
-.fields label, .adjustment label { font-size: .9rem; font-weight: bold; }
-.fields .letter-key {
-  display: block; width: 100%; min-width: 0; height: 57px; margin-top: 5px; padding: 3px;
-  border: 1px solid #806448; border-radius: 1px;
-  box-shadow: inset 0 1px 5px #70533429, inset 0 0 0 3px #e9d7b8;
-  color: #382a1c; background: #f3e6cb; text-align: center;
-  font: italic bold 2.2rem/1 var(--serif);
-}
+.fields { position:relative; height:74px; margin:15px 0; }
+.adjustment label { font-size:.9rem; font-weight:bold; }
 .adjustments { display: grid; gap: 3px; }
 .adjustment { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1px 8px; }
 .adjustment output { color: var(--wine); font: bold .84rem var(--mono); }
@@ -391,11 +384,6 @@ figcaption strong, .menu-button, .save, .download, .quality-choice b {
 figcaption strong { font-size: clamp(.98rem, 1.3vw, 1.15rem); }
 .item-number { color: #583521; }
 .item-heading .card { box-shadow: 1px 2px 4px #30110080,0 0 0 2px #e5ca91; }
-.fields .letter-key {
-  background: linear-gradient(118deg,#fff5dcd1,#fff1c79c),var(--paper);
-  box-shadow: inset 0 1px 6px #6b471529,inset 0 0 0 2px #f6e5c9;
-}
-.fields .letter-key:focus { border-color:var(--red); }
 .play { border-color:#846439; background:#fff4d446; }
 .menu-button::after, .done::before {
   content:''; flex: none; background: var(--pointer) center/contain no-repeat;
@@ -553,7 +541,6 @@ dialog.leaving { pointer-events:none; }
   figcaption { padding: 5px 4px; gap: 4px; }
   figcaption span { margin-top: 2px; }
   .fields { margin: 11px 0 13px; }
-  .fields .letter-key { height: 54px; }
   .menu { margin-bottom: 13px; }
   .menu-button { min-height: 48px; }
   dialog, #letterPanel {
@@ -582,7 +569,7 @@ dialog.leaving { pointer-events:none; }
   .hero-inner { padding-block: max(19px, env(safe-area-inset-top)) 18px; }
   .menu-button { min-height: 52px; }
   .fields { margin: 17px 0; }
-  .fields .letter-key { height: 60px; }
+  .fields { height: 80px; }
   .menu { margin-bottom: 18px; }
   .save { min-height: 52px; }
 }
@@ -591,7 +578,7 @@ dialog.leaving { pointer-events:none; }
   .desk { padding: 9px 9px calc(13px + var(--bottom)); }
   .layout { gap: 9px; padding: 11px; }
   .fields { margin: 6px 0 10px; }
-  .fields .letter-key { margin-top: 3px; height: 46px; font-size: 1.9rem; }
+  .fields { height: 60px; }
   .menu { margin-bottom: 9px; }
   .menu-button { min-height: 44px; }
   .paper { padding: 13px 16px calc(10px + var(--bottom)); }
@@ -656,7 +643,7 @@ dialog.leaving { pointer-events:none; }
   #reset { flex-direction: column; font-size: .75rem; }
   aside { padding: 0; border: 0; }
   .fields { margin: 5px 0 9px; }
-  .fields .letter-key { height: 44px; margin-top: 1px; font-size: 1.8rem; }
+  .fields { height: 54px; }
   .menu { display: block; margin-bottom: 10px; border-block: 1px solid var(--rule); }
   .menu-button, .menu-button + .menu-button { padding: 4px; min-height: 44px; border: 0; background: none; justify-content: start; }
   #openQuality { flex-direction: row; gap: 9px; border-top: 1px solid var(--rule); }
@@ -755,15 +742,24 @@ dialog.leaving { pointer-events:none; }
   .actions button:focus-visible,.close:focus-visible { outline-color:Highlight; }
 }
 
-/* Both letter buttons open the typewriter without invoking the phone keyboard. */
-.fields .letter-key { position:relative; cursor:pointer; appearance:none; }
-.letter-key::after {
-  content:""; position:absolute; top:50%; right:9%; width:11px; height:12px;
-  background:var(--pointer) center/contain no-repeat; transform:translateY(-50%) rotate(90deg);
-  opacity:.76;
+/* The same slip and two buttons move between the desk and the roller. */
+#paperHome #alphabetTitle {
+  padding:3px 0;
+  box-shadow:0 0 0 1px #84613c99,inset 0 1px #fff8df,1px 2px 3px #4027133d,1px 5px 7px -3px #54341266;
 }
-.fields .letter-key:is(:hover,:focus-visible,:active) { border-color:var(--wine); color:var(--wine); }
-.fields .letter-key[value=""] { font:700 1rem var(--type); color:#6a4c30; }
+#paperHome .letter-key { cursor:pointer; }
+#paperHome .letter-key:is(:hover,:focus-visible,:active) { color:var(--wine); }
+#paperHome .letter-key:is(:hover,:focus-visible,:active) span::before { opacity:1; height:2px; }
+#alphabetTitle svg { position:absolute; pointer-events:none; }
+#alphabetTitle .paper-clip {
+  width:21px; height:40px; top:-6px; left:6%; transform:rotate(-12deg);
+  filter:drop-shadow(1px 1px 1px #46230466);
+}
+#alphabetTitle .type-icon {
+  width:28px; height:26px; right:6%; top:50%; transform:translateY(-50%);
+  color:var(--wine);
+}
+#paperSlot svg { opacity:0; }
 /* Freestanding typewriter. The whole key cell, including the gaps, is tappable. */
 #alphabetPanel {
   --safe-x:max(env(safe-area-inset-left),env(safe-area-inset-right));
@@ -838,6 +834,9 @@ dialog.leaving { pointer-events:none; }
 .carriage {
   position:relative; margin:auto; width:97%; height:72px;
   display:grid; justify-items:center; isolation:isolate;
+}
+.roller {
+  position:absolute; inset:0; isolation:isolate;
   background:var(--steel) center 69%/98% 7px no-repeat;
 }
 .platen {
@@ -845,43 +844,53 @@ dialog.leaving { pointer-events:none; }
   background:var(--roller); border:1px solid #100e0c;
   box-shadow:inset 0 1px #736951, inset 6px 0 #090907aa,inset -6px 0 #090907aa;
 }
-.carriage::before,.carriage::after {
+.roller::before,.roller::after {
   content:""; position:absolute; top:39%; bottom:5%; width:5%; min-width:18px;
   border-radius:4px; border:1px solid #181411;
   background:repeating-linear-gradient(90deg,#0b0a0940 0 1px,#e3d5b929 1px 2px,transparent 2px 4px),var(--roller);
   box-shadow:inset 0 1px #b2a4826b,1px 2px 2px #0009;
 }
-.carriage::before { left:0; }
-.carriage::after { right:0; }
+.roller::before { left:0; }
+.roller::after { right:0; }
+#paperSlot { position:relative; width:65%; height:100%; }
+#alphabetPanel.travelling .carriage { z-index:2; }
 #alphabetTitle {
-  margin:0; width:65%;
-  display:flex; justify-content:center; gap:4px; padding:2px 0 18px;
-  background:linear-gradient(180deg,#fff8e89e,#ead8b092 56%,#65452277 100%),var(--paper) center/300px 280px;
-  border-radius:2px 2px 0 0;
-  box-shadow:0 0 0 1px #23150a88,inset 0 1px #fff4ce,inset 0 -8px 10px -5px #4c2d1e94,2px 2px 3px #0006;
+  position:absolute; inset:0 auto auto 0; width:100%; height:100%;
+  display:flex; padding:2px 0 18px;
+  background:linear-gradient(172deg,#fff9e6c9,#f8e8c7b8 63%,#e7ce9e99),var(--paper) center / 300px 280px;
+  border-radius:2px;
+  box-shadow:0 0 0 1px #23150a88,inset 0 1px #fff4ce,2px 2px 3px #0006;
   color:#332215; font:700 2.15rem/1 var(--type);
 }
-#alphabetTitle button {
-  appearance:none; position:relative; width:54px; padding:0 0 2px;
-  background:transparent; border:none; color:inherit; user-select:none;
+#paperSlot::after {
+  content:""; position:absolute; inset:auto 0 0; height:18px; pointer-events:none;
+  background:linear-gradient(transparent,#55331966);
 }
-#alphabetTitle span { mask-image:var(--wear); -webkit-mask-image:var(--wear); }
-#alphabetTitle button::before {
+#alphabetTitle button {
+  flex:1; display:flex; align-items:stretch; min-width:0; justify-content:flex-start;
+  appearance:none; padding:0; background:transparent; border:none; color:inherit; user-select:none;
+}
+#alphabetTitle #first { justify-content:flex-end; }
+#alphabetTitle button span {
+  position:relative; display:grid; place-items:center; width:56px; padding-bottom:2px;
+  mask-image:var(--wear); -webkit-mask-image:var(--wear);
+}
+#alphabetTitle button span::before {
   content:""; position:absolute; inset:auto 12% 3px; height:1px;
-  background:currentColor; opacity:.52;
+  background:currentColor; opacity:.55;
 }
 #alphabetTitle button[aria-pressed="true"] { color:#8b2118; }
-#alphabetTitle button[aria-pressed="true"]::before {
+#alphabetTitle button[aria-pressed="true"] span::before {
   height:3px; opacity:1; transform:rotate(-2deg);
   clip-path:polygon(0 20%,94% 0,100% 60%,7% 100%);
 }
-#alphabetTitle button[aria-pressed="true"]::after {
+#alphabetTitle button[aria-pressed="true"] span::after {
   content:""; position:absolute; top:18%; right:14%; height:57%; width:2px;
   background:currentColor;
 }
-#alphabetTitle button:focus-visible { outline:2px solid var(--wine); outline-offset:-1px; }
+#alphabetTitle button:focus-visible { outline:2px solid var(--wine); outline-offset:-3px; }
 @media (hover:hover) {
-  #alphabetTitle button:hover { background:#9c59251a; }
+  #alphabetTitle button:hover span { background:#9c59251a; }
 }
 .carriage-scale {
   position:absolute; left:8%; right:8%; bottom:4px; height:12px; pointer-events:none;
@@ -972,16 +981,28 @@ dialog.leaving { pointer-events:none; }
     radial-gradient(ellipse at 50% 95%,#36352f,#191a18 55%,#262825);
   box-shadow:inset 0 0 0 1px #0c0c09,inset 0 2px 3px #000e,inset 0 -1px 2px #fff9da40,0 1px #ffedbe88;
 }
-#alphabet .blank-key { grid-column:4 / 13; }
-#alphabet .return-key { grid-column:13 / -4; }
-#alphabet :is(.blank-key,.return-key) {
-  height:max(44px,calc(var(--pitch) * .78)); margin-top:3px;
+#alphabet .back-key { grid-column:2 / 7; }
+#alphabet .blank-key { grid-column:7 / 15; }
+#alphabet .return-key { grid-column:15 / 20; }
+#alphabet :is(.back-key,.blank-key,.return-key) {
+  grid-row:4; height:max(44px,calc(var(--pitch) * .78)); margin-top:3px;
 }
-#alphabet :is(.blank-key,.return-key)::before { width:78%; top:18%; bottom:0; background:#070806; }
-#alphabet :is(.blank-key,.return-key) .keycap {
+#alphabet :is(.back-key,.blank-key,.return-key)::before { width:78%; top:18%; bottom:0; background:#070806; }
+#alphabet :is(.back-key,.blank-key,.return-key) .keycap {
   width:96%; height:80%; border-radius:9px;
   font-size:clamp(.78rem,3.4vw,.94rem); letter-spacing:.17em; text-indent:.17em;
   text-transform:uppercase;
+}
+#alphabet .back-key .keycap {
+  display:flex; justify-content:center; align-items:center; gap:5px;
+  letter-spacing:.08em; text-indent:0;
+}
+#alphabet .back-key svg { width:19px; height:16px; }
+#alphabet .back-key .keycap::before {
+  background:linear-gradient(154deg,#fff2ce24,transparent 54%),radial-gradient(ellipse at 45% 88%,#8b4033,#491915 80%);
+}
+@container (max-width:68px) {
+  #alphabet .back-key .keycap span { display:none; }
 }
 #alphabet .return-key .keycap::before {
   background:linear-gradient(154deg,#fff2ce24,transparent 54%),radial-gradient(ellipse at 45% 88%,#376c57,#173b30 80%);
@@ -1025,7 +1046,7 @@ dialog.leaving { pointer-events:none; }
   #alphabet { padding:4px 1px 6px; }
   #alphabet .keycap { --size:min(91cqi,calc(var(--pitch) - 5px)); font-size:max(1rem,calc(var(--size) * .53)); }
   #alphabet .keycap::before { inset:2px; }
-  #alphabet :is(.blank-key,.return-key) .keycap { font-size:.82rem; }
+  #alphabet :is(.back-key,.blank-key,.return-key) .keycap { font-size:.82rem; }
   #alphabet button[aria-current="true"] .keycap::after { bottom:14%; }
 }
 @media (max-height:480px) {
@@ -1037,7 +1058,7 @@ dialog.leaving { pointer-events:none; }
   #alphabetPanel .close { top:0; }
   .key-deck::before { top:17px; }
   #alphabet { padding-block:3px 5px; }
-  #alphabet :is(.blank-key,.return-key) { margin-top:2px; height:calc(var(--pitch) * .88); }
+  #alphabet :is(.back-key,.blank-key,.return-key) { margin-top:2px; height:calc(var(--pitch) * .88); }
 }
 @media (max-height:310px) {
   .carriage { height:36px; }
@@ -1050,9 +1071,10 @@ dialog.leaving { pointer-events:none; }
   .carriage { height:49px; }
   #alphabetTitle { padding:0 0 12px; font-size:1.5rem; }
   .carriage-scale { height:8px; bottom:2px; }
-  #alphabet :is(.blank-key,.return-key) { height:36px; }
+  #alphabet :is(.back-key,.blank-key,.return-key) { height:36px; }
 }
 @media (forced-colors:active) {
+  #alphabetTitle { border:1px solid CanvasText; }
   #alphabetTitle button[aria-pressed="true"] { border-bottom:3px solid Highlight; }
   #alphabet .keycap { border:1px solid ButtonText; }
   #alphabet button[aria-current="true"] .keycap { border:3px double Highlight; }
@@ -1093,13 +1115,19 @@ dialog.leaving { pointer-events:none; }
             </button>
           </div>
           <form id="form">
-            <div class="fields">
-              <label><span id="firstLabel">First letter</span>
-                <button class="letter-key" type="button" id="first" value="F" aria-labelledby="firstLabel firstValue" aria-controls="alphabetPanel" aria-haspopup="dialog" disabled><span id="firstValue">F</span></button>
-              </label>
-              <label><span id="secondLabel">Second letter</span>
-                <button class="letter-key" type="button" id="second" value="K" aria-labelledby="secondLabel secondValue" aria-controls="alphabetPanel" aria-haspopup="dialog" disabled><span id="secondValue">K</span></button>
-              </label>
+            <div class="fields" id="paperHome">
+              <div id="alphabetTitle" role="group" aria-label="Cream letters on paper" aria-live="polite" aria-atomic="true">
+                <button class="letter-key" type="button" id="first" value="F" aria-label="First letter, F" aria-controls="alphabetPanel" aria-haspopup="dialog" disabled><span id="firstValue">F</span></button>
+                <button class="letter-key" type="button" id="second" value="K" aria-label="Second letter, K" aria-controls="alphabetPanel" aria-haspopup="dialog" disabled><span id="secondValue">K</span></button>
+                <svg class="paper-clip" aria-hidden="true" viewBox="0 0 21 40" fill="none" stroke-linecap="round">
+                  <path d="M3 7Q3 1 10 1Q18 1 18 9V30C18 40 5 40 5 30V11C5 5 13 5 13 11V29" stroke="#654628" stroke-width="3"/>
+                  <path d="M3 7Q3 1 10 1Q18 1 18 9V30C18 40 5 40 5 30V11C5 5 13 5 13 11V29" stroke="#dbbe87" stroke-width="1.4"/>
+                </svg>
+                <svg class="type-icon" aria-hidden="true" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 11V2h16v9M12 6h8M3 9h5m16 0h5M5 11h22l3 12q0 2-2 2H4q-2 0-2-2zM10 22h12"/>
+                  <path d="M8 15h16M9.5 18.5h13" stroke-dasharray=".6 3.2"/>
+                </svg>
+              </div>
             </div>
             <div class="menu">
               <button id="openLetters" type="button" class="menu-button" aria-controls="letterPanel" aria-haspopup="dialog" disabled>
@@ -1123,17 +1151,17 @@ dialog.leaving { pointer-events:none; }
   <div id="writerPhoto"></div>
   <div class="typewriter">
     <div class="carriage">
-      <div class="platen" aria-hidden="true"></div>
-      <div id="alphabetTitle" role="group" aria-label="Letters on paper" aria-live="polite" aria-atomic="true">
-        <button type="button" id="paperFirst"><span>F</span></button>
-        <button type="button" id="paperSecond"><span>K</span></button>
-      </div>
+      <div class="roller" aria-hidden="true"><div class="platen"></div></div>
+      <div id="paperSlot"></div>
       <div class="carriage-scale" aria-hidden="true"></div>
     </div>
     <div class="key-deck">
       <div class="machine-name" aria-hidden="true">Greenvale</div>
       <button type="button" class="close" aria-label="Cancel letter changes"><span aria-hidden="true">×</span></button>
       <div id="alphabet" role="group" aria-label="Choose a letter">
+        <button type="button" id="backspace" class="back-key" aria-label="Delete and move left (Backspace)" aria-keyshortcuts="Backspace" title="Delete and move left">
+          <span class="keycap"><svg aria-hidden="true" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 2h14v16H8L1 10zM11 7l6 6m0-6-6 6"/></svg><span>Del</span></span>
+        </button>
         <button type="button" id="applyLetters" class="return-key"><span class="keycap">Done</span></button>
       </div>
     </div>
@@ -1525,10 +1553,46 @@ function stopMotion(panel) {
 function finishClose(panel) {
   stopMotion(panel);
   panel.close();
-  if (panel===alphabetPanel)previewLetters(savedPair());
+  if (panel===alphabetPanel){
+    $('paperHome').append(letterSheet);
+    paper.forEach(button=>{
+      button.setAttribute('aria-controls','alphabetPanel');
+      button.setAttribute('aria-haspopup','dialog');
+    });
+    openedFrom.focus({preventScroll:true});
+  }
   if (panel===letterPanel||panel===alphabetPanel) placePhoto(true);
   if (panel===exportPanel) gifFrame=-1;
   panel.classList.remove('leaving');
+}
+// The desk keeps its space while the slip rides in the carriage. Measure again
+// on return so a change of orientation still lands the paper in the right place.
+function moveWriter(panel,closing,effects){
+  panel.classList.add('travelling');
+  const desk=$('paperHome').getBoundingClientRect();
+  const roller=$('paperSlot').getBoundingClientRect();
+  const timing={
+    duration:closing?260:320, direction:closing?'reverse':'normal', fill:'both',
+    easing:'cubic-bezier(.4,0,.28,1)'
+  };
+  // Animate the paper edges independently of the ink, so letters never stretch.
+  const flight=letterSheet.animate([
+    {transform:'translate('+(desk.left-roller.left)+'px,'+(desk.top-roller.top)+'px)',
+     width:desk.width+'px',height:desk.height+'px',padding:'3px 0'},
+    {transform:'translate(0,0)',width:roller.width+'px',height:roller.height+'px'}
+  ],timing);
+  effects.push(flight);
+  for(const item of letterSheet.querySelectorAll('svg')){
+    effects.push(item.animate([{opacity:1},{opacity:0,offset:.36},{opacity:0}],timing));
+  }
+  for(const item of panel.querySelectorAll('#writerPhoto,.roller,.carriage-scale,.key-deck')){
+    const shift=item.id==='writerPhoto'?10:32;
+    effects.push(item.animate([
+      {transform:'translateY('+shift+'px)',opacity:0},
+      {transform:'translateY(0)',opacity:1}
+    ],timing));
+  }
+  return flight;
 }
 function movePanel(panel,closing,deskPhoto) {
   if(reduceMotion.matches || !panel.animate) {
@@ -1552,19 +1616,16 @@ function movePanel(panel,closing,deskPhoto) {
       effects.push(item.animate([{opacity:0},{opacity:1}],timing));
     }
   }
-  // The machine rises as one piece and feeds the label through its roller.
-  const machine=panel===alphabetPanel;
-  if(machine&&!closing){
-    effects.push($('alphabetTitle').animate([
-      {transform:'translateY(14px)'},{transform:'none'}
-    ],{duration:245,easing:'cubic-bezier(.31,.7,.27,1)'}));
+  let slide;
+  if(panel===alphabetPanel){
+    slide=moveWriter(panel,closing,effects);
+  }else{
+    slide=panel.animate([
+      {transform:'translateY('+shift+'px)',opacity:withPhoto?1:0},
+      {transform:'none',opacity:1}
+    ],timing);
+    effects.push(slide);
   }
-  const start=machine?'translateY(42px) scale(.97)':'translateY('+shift+'px)';
-  const slide=panel.animate([
-    {transform:start,opacity:withPhoto?1:0},
-    {transform:'none',opacity:1}
-  ],timing);
-  effects.push(slide);
   slide.onfinish=()=>{
     if(motion.get(panel)!==effects)return;
     if(closing) finishClose(panel);
@@ -1578,7 +1639,10 @@ function openPanel(panel) {
     from=livePhoto.getBoundingClientRect();
     placePhoto(false);
   }
-  if(panel===alphabetPanel)placePhoto(false,$('writerPhoto'));
+  if(panel===alphabetPanel){
+    placePhoto(false,$('writerPhoto'));
+    $('paperSlot').append(letterSheet);
+  }
   if(panel===exportPanel && preparedFile)gifStart=performance.now();
   panel.showModal();
   panel.scrollTop=0;
@@ -1589,11 +1653,19 @@ function closePanel(panel) {
   stopMotion(panel);
   panel.classList.add('leaving');
   let to;
-  if(panel===letterPanel && !reduceMotion.matches) {
-    // Recalculate after a possible screen rotation, before the next paint.
+  if(panel===alphabetPanel){
+    // Done has already saved its draft. Cancel sends the original pair back.
+    previewLetters(savedPair());
+    paper.forEach(button=>{
+      showLetter(button,button.value);
+      button.removeAttribute('aria-pressed');
+    });
+  }
+  if(!reduceMotion.matches && (panel===letterPanel || (panel===alphabetPanel && !home.style.height))){
+    // Recalculate the desk after a screen rotation, before the next paint.
     placePhoto(true);
-    to=livePhoto.getBoundingClientRect();
-    placePhoto(false);
+    if(panel===letterPanel)to=livePhoto.getBoundingClientRect();
+    placePhoto(false,panel===letterPanel?slot:$('writerPhoto'));
   }
   movePanel(panel,true,to);
 }
@@ -1615,7 +1687,8 @@ function clearExport(){
 function update(){clearExport();rebuild();render(ctx,phase()/TURN*tau);
 }
 const alphabetPanel=$('alphabetPanel'), alphabet=$('alphabet');
-const paper=[$('paperFirst'),$('paperSecond')], applyLetters=$('applyLetters');
+const paper=inputs, letterSheet=$('alphabetTitle'), applyLetters=$('applyLetters'), backspace=$('backspace');
+let openedFrom;
 // Only Done commits the pair, so dismissing the machine also preserves a prepared GIF.
 let draft=[],activeSlot=0,draftPending=false;
 // Coalesce rapid keystrokes in tick(). Redraw at the current angle even when paused.
@@ -1626,21 +1699,24 @@ function previewLetters(letters){
   rebuild(letters);
   render(ctx,phase()/TURN*tau);
 }
-function reviseDraft(pair){
+function reviseDraft(pair,nextSlot=1){
   draft=pair;
   draftPending=true;
-  selectSlot(1);
+  selectSlot(nextSlot);
+}
+function showLetter(button,value){
+  button.firstElementChild.textContent=value||'–';
+  const position=button===inputs[0]?'First':'Second';
+  button.setAttribute('aria-label',position+' letter, '+(value||'Blank'));
 }
 function setLetter(input,value){
   input.value=value;
-  $(input.id+'Value').textContent=value||'Blank';
+  showLetter(input,value);
 }
 function selectSlot(index){
   activeSlot=index;
   paper.forEach((slot,i)=>{
-    const label=$(inputs[i].id+'Label').textContent;
-    slot.firstElementChild.textContent=draft[i]||'–';
-    slot.setAttribute('aria-label',label+', '+(draft[i]||'Blank'));
+    showLetter(slot,draft[i]);
     slot.setAttribute('aria-pressed',String(i===index));
   });
   for(const button of choices){
@@ -1649,7 +1725,19 @@ function selectSlot(index){
     button.tabIndex=active?0:-1;
   }
 }
-paper.forEach((slot,i)=>slot.onclick=()=>selectSlot(i));
+function strike(key){
+  key.classList.add('struck');
+  setTimeout(()=>key.classList.remove('struck'),110);
+}
+function eraseLetter(backward){
+  if(!alphabetPanel.open||alphabetPanel.classList.contains('leaving'))return;
+  const next=backward?Math.max(0,activeSlot-1):activeSlot;
+  const erase=draft[activeSlot]?activeSlot:next;
+  strike(backspace);
+  reviseDraft(draft.map((letter,i)=>i===erase?'':letter),next);
+  paper[next].focus({preventScroll:true});
+}
+backspace.onclick=()=>eraseLetter(true);
 applyLetters.onclick=()=>{
   if(alphabetPanel.classList.contains('leaving'))return;
   if(inputs.some((input,i)=>input.value!==draft[i])){
@@ -1663,8 +1751,7 @@ function chooseLetter(input,value){
   if(input.disabled || alphabetPanel.classList.contains('leaving'))return;
   if(alphabetPanel.open){
     const key=choices.find(button=>button.value===value);
-    key.classList.add('struck');
-    setTimeout(()=>key.classList.remove('struck'),110);
+    strike(key);
     reviseDraft(draft.map((letter,i)=>i===activeSlot?value:letter));
   }else if(value!==input.value){
     setLetter(input,value);
@@ -1682,12 +1769,17 @@ const choices=[...'QWERTYUIOP',...'ASDFGHJKL',...'ZXCVBNM',''].map(value=>{
   if(!value)button.className='blank-key';
   button.append(label);
   button.onclick=()=>chooseLetter(inputs[activeSlot],value);
-  alphabet.insertBefore(button,applyLetters);
+  alphabet.insertBefore(button,value?backspace:applyLetters);
   return button;
 });
 function showAlphabet(input){
   if(input.disabled||alphabetPanel.open)return;
+  openedFrom=input;
   draft=savedPair();
+  paper.forEach(button=>{
+    button.removeAttribute('aria-haspopup');
+    button.removeAttribute('aria-controls');
+  });
   selectSlot(inputs.indexOf(input));
   for(const button of choices)button.autofocus=button.tabIndex===0;
   openPanel(alphabetPanel);
@@ -1699,7 +1791,16 @@ function letterShortcut(event,input){
   if(!/^[a-z]$/i.test(key) && key!=='Backspace' && key!=='Delete')return;
   event.preventDefault();
   if(event.repeat)return;
-  chooseLetter(input,key.length===1?key.toUpperCase():'');
+  if(key==='Backspace'||key==='Delete'){
+    if(alphabetPanel.open)eraseLetter(key==='Backspace');
+    else{
+      const previous=key==='Backspace' && input===inputs[1];
+      chooseLetter(previous&&!input.value?inputs[0]:input,'');
+      if(previous)inputs[0].focus({preventScroll:true});
+    }
+    return;
+  }
+  chooseLetter(input,key.toUpperCase());
   if(alphabetPanel.open)(input===inputs[0]?paper[1]:applyLetters).focus();
 }
 function pasteLetter(event,input){
@@ -1714,13 +1815,19 @@ function pasteLetter(event,input){
     chooseLetter(input,text.toUpperCase());
   }
 }
-inputs.forEach(input=>{
-  input.onclick=()=>showAlphabet(input);
-  input.onkeydown=event=>letterShortcut(event,input);
-  input.onpaste=event=>pasteLetter(event,input);
+inputs.forEach((input,i)=>{
+  input.onclick=()=>{
+    if(alphabetPanel.classList.contains('leaving'))return;
+    if(alphabetPanel.open)selectSlot(i);
+    else showAlphabet(input);
+  };
+  // Inside the machine the dialog handles these events once, as they bubble.
+  input.onkeydown=event=>{if(!alphabetPanel.open)letterShortcut(event,input)};
+  input.onpaste=event=>{if(!alphabetPanel.open)pasteLetter(event,input)};
 });
 alphabetPanel.onpaste=event=>pasteLetter(event,inputs[activeSlot]);
 alphabetPanel.onkeydown=event=>{
+  if(alphabetPanel.classList.contains('leaving'))return;
   letterShortcut(event,inputs[activeSlot]);
   if(paper.includes(event.target) && ['ArrowLeft','ArrowRight'].includes(event.key)){
     event.preventDefault();
