@@ -246,7 +246,7 @@ figcaption span {
 }
 .play:hover { background: #f7e9cd; }
 .play svg { width: 12px; height: 12px; }
-aside { position: relative; padding: 0 0 0 clamp(16px, 1.9vw, 28px); border-left: 1px solid #95795594; }
+aside { --paper-edge:clamp(16px, 1.9vw, 28px); position: relative; padding: 0 0 0 var(--paper-edge); border-left: 1px solid #95795594; }
 .item-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 13px; }
 .card {
   display: block; object-fit: cover; width: 38px; height: 50px;
@@ -522,7 +522,7 @@ dialog.leaving { pointer-events:none; }
 }
 @media (max-width: 980px) {
   .layout { grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); gap: 20px; align-items: center; }
-  aside { padding-left: 16px; }
+  aside { --paper-edge:16px; }
   #reset { flex-direction: column; font-size: .75rem; gap: 2px; }
   figcaption { padding-inline: 4px; }
   .item-heading { gap: 8px; }
@@ -542,8 +542,8 @@ dialog.leaving { pointer-events:none; }
   .card { width: 34px; height: 45px; }
   #reset { flex-direction: row; font-size: .8rem; gap: 4px; }
   .desk { width: min(100%, 570px); margin: 0 auto; padding: 12px 10px calc(17px + var(--bottom)); }
-  .layout { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 14px; }
-  aside { border: none; padding: 0; }
+  .layout { --paper-edge:14px; grid-template-columns: minmax(0, 1fr); padding: var(--paper-edge); gap: 14px; }
+  aside { --paper-edge:inherit; border: none; padding: 0; }
   figcaption { padding: 5px 4px; gap: 4px; }
   figcaption span { margin-top: 2px; }
   .fields { margin: 11px 0 13px; }
@@ -571,7 +571,7 @@ dialog.leaving { pointer-events:none; }
 }
 @media (max-width: 700px) and (min-height: 800px) {
   .desk { padding: 20px 14px calc(24px + var(--bottom)); }
-  .layout { padding: 18px; gap: 18px; }
+  .layout { --paper-edge:18px; gap: 18px; }
   .hero-inner { padding-block: max(19px, env(safe-area-inset-top)) 18px; }
   .menu-button { min-height: 52px; }
   .fields { margin: 17px 0; }
@@ -582,7 +582,7 @@ dialog.leaving { pointer-events:none; }
 @media (max-width: 700px) and (max-height: 685px) {
   .hero-inner { padding-block: max(6px, env(safe-area-inset-top)) 7px; }
   .desk { padding: 9px 9px calc(13px + var(--bottom)); }
-  .layout { gap: 9px; padding: 11px; }
+  .layout { gap: 9px; --paper-edge:11px; }
   .fields { margin: 6px 0 10px; }
   .fields { height: 60px; }
   .menu { margin-bottom: 9px; }
@@ -647,7 +647,7 @@ dialog.leaving { pointer-events:none; }
   #photoHome .play, #photoSlot .play { min-width: 68px; padding-inline: 7px; }
   .card { width: 32px; height: 42px; }
   #reset { flex-direction: column; font-size: .75rem; }
-  aside { padding: 0; border: 0; }
+  aside { --paper-edge:6px; padding: 0; border: 0; }
   .fields { margin: 5px 0 9px; }
   .fields { height: 54px; }
   .menu { display: block; margin-bottom: 10px; border-block: 1px solid var(--rule); }
@@ -752,7 +752,7 @@ dialog.leaving { pointer-events:none; }
 #paperHome { isolation:isolate; }
 #paperHome .letter-key span::before { bottom:12%; }
 #paperHome::before {
-  content:""; position:absolute; inset:2px 2px -2px -2px; z-index:-1;
+  content:""; position:absolute; inset:2px 2px -2px -6px; z-index:-1;
   background:linear-gradient(113deg,#c9ae76aa,#dbc2928c),var(--paper) left top / 300px 280px;
   border:1px solid #88663788; box-shadow:0 1px 2px #452a114d; pointer-events:none;
 }
@@ -764,11 +764,11 @@ dialog.leaving { pointer-events:none; }
 #paperHome .letter-key:is(:hover,:focus-visible,:active) { color:var(--wine); }
 #paperHome .letter-key:is(:hover,:focus-visible,:active) span::before { opacity:1; height:2px; }
 #alphabetTitle svg { position:absolute; pointer-events:none; }
-/* The outer bend hooks behind the backing, with the free end on top. */
+/* Hook the bend around the folder edge, past the slip and its backing card. */
 #paperHome .paper-clip {
   position:absolute; z-index:1; pointer-events:none;
-  width:60px; height:26px; top:43%; left:-10px;
-  transform-origin:10px 50%; transform:translateY(-50%) rotate(-6deg);
+  width:72px; height:26px; top:43%; left:calc(-8px - var(--paper-edge));
+  transform-origin:8px 50%; transform:translateY(-50%) rotate(-6deg);
   filter:drop-shadow(.6px 1px .9px #44270959);
 }
 #alphabetTitle .type-icon {
@@ -904,9 +904,11 @@ dialog.leaving { pointer-events:none; }
   height:3px; opacity:1; transform:rotate(-2deg);
   clip-path:polygon(0 20%,94% 0,100% 60%,7% 100%);
 }
-#alphabetTitle button[aria-pressed="true"] span::after {
-  content:""; position:absolute; top:18%; right:14%; height:57%; width:2px;
-  background:currentColor;
+/* The typeface has a .68em advance. Keep the caret 3px before the active character. */
+#paperSlot button[aria-pressed="true"] span::after {
+  content:""; position:absolute; pointer-events:none;
+  left:calc(50% - .34em - 5px); top:calc(50% - 1px); transform:translateY(-50%);
+  width:2px; height:.76em; background:currentColor;
 }
 #alphabetTitle button:focus-visible { outline:2px solid var(--wine); outline-offset:-3px; }
 @media (hover:hover) {
@@ -1137,16 +1139,16 @@ dialog.leaving { pointer-events:none; }
           </div>
           <form id="form">
             <div class="fields" id="paperHome">
-              <svg class="paper-clip" aria-hidden="true" viewBox="0 0 60 26" fill="none" stroke-linecap="round">
+              <svg class="paper-clip" aria-hidden="true" viewBox="0 0 72 26" fill="none" stroke-linecap="round">
                 <defs>
-                  <linearGradient id="clipBrass" gradientUnits="userSpaceOnUse" x1="2" y1="4" x2="49" y2="22">
+                  <linearGradient id="clipBrass" gradientUnits="userSpaceOnUse" x1="2" y1="4" x2="65" y2="22">
                     <stop stop-color="#7b6041"/><stop offset=".09" stop-color="#f1dfaf"/>
                     <stop offset=".23" stop-color="#9c774c"/><stop offset=".42" stop-color="#d3b77f"/>
                     <stop offset=".58" stop-color="#785535"/><stop offset=".78" stop-color="#ba925c"/>
                     <stop offset=".88" stop-color="#e5cc8d"/><stop offset="1" stop-color="#6f4a2b"/>
                   </linearGradient>
-                  <clipPath id="clipEdge"><path d="M0 0H60V26H13.5V14H7.9L6.64 26H0Z"/></clipPath>
-                  <path id="clipJaw" d="M10.5 22.2C-.1 22.2 .5 6.4 10.7 6.4H43.3C52.4 6.4 52.5 18.4 43.25 18.4H15.4"/>
+                  <clipPath id="clipEdge"><path d="M0 0H72V26H13.5V14H7.9L6.64 26H0Z"/></clipPath>
+                  <path id="clipJaw" d="M10.5 22.2C-.1 22.2 .5 6.4 10.7 6.4H59.3C68.4 6.4 68.5 18.4 59.25 18.4H38.5"/>
                 </defs>
                 <g clip-path="url(#clipEdge)">
                   <use href="#clipJaw" stroke="#3f2817" stroke-width="3.7" opacity=".23" transform="translate(.7 1.45)"/>
@@ -1154,8 +1156,8 @@ dialog.leaving { pointer-events:none; }
                   <use href="#clipJaw" stroke="url(#clipBrass)" stroke-width="2.3" transform="translate(-.13 -.18)"/>
                   <use href="#clipJaw" stroke="#ffefc8" stroke-width=".68" opacity=".87" transform="translate(-.26 -.7)"/>
                 </g>
-                <path d="M6 7.8q1.8-1.9 5.2-2.1h4M42.5 5.7q5.6 0 7 4.2M27 17.7h6" stroke="#fff7dc" stroke-width=".85"/>
-                <path d="M15.6 17.6v1.5" stroke="#51371e" stroke-width="1"/>
+                <path d="M6 7.8q1.8-1.9 5.2-2.1h4M58.5 5.7q5.6 0 7 4.2M45 17.7h6" stroke="#fff7dc" stroke-width=".85"/>
+                <path d="M38.7 17.6v1.5" stroke="#51371e" stroke-width="1"/>
               </svg>
               <div id="alphabetTitle" role="group" aria-label="Cream letters on paper" aria-live="polite" aria-atomic="true">
                 <button class="letter-key" type="button" id="first" value="F" aria-label="First letter, F" aria-controls="alphabetPanel" aria-haspopup="dialog" disabled><span id="firstValue">F</span></button>
