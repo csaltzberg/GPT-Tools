@@ -759,60 +759,140 @@ dialog.leaving { pointer-events:none; }
 }
 .fields .letter-key:is(:hover,:focus-visible,:active) { border-color:var(--wine); color:var(--wine); }
 .fields .letter-key[value=""] { font:700 1rem var(--type); color:#6a4c30; }
-#alphabetPanel { width:min(466px,94vw); }
-#alphabetPanel .paper { padding:21px 22px 24px; }
+/* Vintage enamel typewriter inside the existing folder. The entire cell is tappable. */
+#alphabetPanel { width:min(510px,96vw); }
+#alphabetPanel .paper { padding:18px 20px 22px; }
+.typewriter {
+  --pitch:clamp(44px,12.8vw,62px);
+  --nickel:linear-gradient(135deg,#9d896b 0%,#fff4d7 13%,#ac9472 25%,#564834 45%,#baab8b 62%,#ffefd0 78%,#74644c 95%);
+  --screw:linear-gradient(-43deg,transparent 40%,#221d16 43% 53%,#c8bb9a 56%,transparent 63%),var(--nickel);
+  position:relative; padding:0 10px 12px;
+  background:
+    linear-gradient(#889d911c,transparent 14%,#080e0e61 70%,#18222155),
+    radial-gradient(ellipse at 40% 0,#354541d9,#172220ed 66%,#101916f2),
+    var(--paper) center/230px 220px;
+  border:2px solid #241d16; border-radius:12px 12px 18px 18px;
+  box-shadow:inset 0 1px 1px #e1ebdc99,inset 0 -4px 2px #080c0b95,
+    inset 0 0 0 3px #7c897b36,inset 0 0 9px #0b0e0bee,0 2px 0 #41392b,0 4px 5px #2818087a;
+}
+.machine-name {
+  height:45px; display:flex; align-items:center; justify-content:center; gap:12px;
+  color:#e0c58d; font:700 1.62rem/1 'TabHand',cursive;
+  text-shadow:0 -1px #261b11,0 1px 1px #000,0 2px 3px #0008;
+}
+.machine-name::before,.machine-name::after {
+  content:""; flex:1; max-width:28%; height:3px;
+  background:linear-gradient(90deg,#93876563,#dfc695 75%,#a8956d);
+  clip-path:polygon(0 0,100% 0,100% 33%,0 33%,0 70%,98% 70%,98% 100%,0 100%);
+}
+.machine-name::after { transform:scaleX(-1); }
+.typewriter::before,.typewriter::after {
+  content:""; position:absolute; top:16px; width:10px; height:10px; border-radius:50%;
+  background:var(--screw); box-shadow:0 0 0 1px #141818,0 1px 2px 1px #000d,inset 0 0 2px #1a1712;
+}
+.typewriter::before { left:14px; }
+.typewriter::after { right:14px; transform:rotate(75deg); }
 #alphabet {
-  --columns:7;
-  display:grid; grid-template-columns:repeat(var(--columns),minmax(0,1fr)); gap:7px;
+  position:relative; display:grid; grid-template-columns:repeat(14,minmax(0,1fr));
+  padding:5px 3px 9px;
+  border-radius:7px 7px 10px 10px;
+  background:linear-gradient(#0c0e0ce0,#18191666 18%,#100f0dc9),var(--paper) center/280px 260px;
+  background-color:#272826; background-blend-mode:normal,multiply;
+  box-shadow:inset 0 2px 5px 1px #000,inset 0 0 0 1px #0a0c0b,0 1px 1px #7c8b778c;
 }
 #alphabet button {
-  position:relative; display:grid; place-items:center; padding:0; min-width:0;
-  height:clamp(46px,12.5vw,54px); color:#382213;
-  font:700 clamp(1.4rem,6.6vw,1.85rem)/1 var(--type);
-  background:linear-gradient(120deg,#fff8dcd9,#f3d9a882),var(--paper) center/356px 340px;
-  border:1px solid #876638; border-radius:1px;
-  box-shadow:inset 0 0 0 2px #fffae27a,0 2px 1px #613c1466;
+  grid-column:span 2; display:grid; place-items:center; position:relative;
+  isolation:isolate; container-type:inline-size; height:var(--pitch); padding:0;
+  border:none; outline:none; background:none; color:#fff3d7;
+  font:700 1rem/1 var(--type); touch-action:manipulation; user-select:none;
 }
-#alphabet button:nth-child(3n) { background-position:60% 82%; }
-#alphabet button:nth-child(3n+1) { background-position:18% 62%; }
-#alphabet button span { mask-image:var(--wear); -webkit-mask-image:var(--wear); }
-#alphabet .blank-key { grid-column:span 2; font-size:1rem; }
-#alphabet button[aria-current="true"] {
-  color:#6e120f; border-color:#936119;
-  background:linear-gradient(130deg,#ffe19cdb,#edb441c9),var(--paper);
+#alphabet button:nth-child(8), #alphabet button:nth-child(21) { grid-column:2 / span 2; }
+#alphabet button::before {
+  content:""; position:absolute; top:30%; bottom:-5%; width:12%; z-index:-1;
+  background:linear-gradient(90deg,#090907,#5e5649 32%,#8c8270 48%,#201c16 78%);
+  box-shadow:2px 2px 4px #000;
 }
-#alphabet .pencil {
-  width:101%; height:91%; position:absolute; pointer-events:none;
-  fill:none; stroke:#af2017; stroke-linecap:round; stroke-linejoin:round; overflow:visible;
+#alphabet .keycap {
+  --size:min(88cqi,calc(var(--pitch) - 6px));
+  position:relative; display:grid; place-items:center; isolation:isolate;
+  width:var(--size);height:var(--size); border-radius:50%; background:var(--nickel);
+  font-size:calc(var(--size) * .51); text-shadow:0 1px 2px #000;
+  box-shadow:0 0 0 1px #0a0a09,0 2px 0 #605648,0 4px 0 #1e1b16,0 5px 4px 1px #000d,inset 0 1px 0 #fff9;
+  transform:translateY(-2px);
 }
-#alphabet .blank-key .pencil { width:85%; max-width:92px; }
-@media (hover:hover) {
-  #alphabet button:hover { color:var(--wine); border-color:#882813; box-shadow:inset 0 0 0 2px #af311c5c,0 2px 1px #613c1466; }
+#alphabet .keycap::before {
+  content:""; position:absolute; inset:clamp(2px,.68vw,3px); z-index:-1; border-radius:inherit;
+  background:
+    linear-gradient(154deg,#ffffff14 6%,#fcf7da0b 44%,transparent 46%),
+    radial-gradient(ellipse at 50% 95%,#36352f,#191a18 55%,#262825);
+  box-shadow:inset 0 0 0 1px #0c0c09,inset 0 2px 3px #000e,inset 0 -1px 2px #fff9da40,0 1px #ffedbe88;
 }
-#alphabet button:focus-visible { outline:2px solid var(--wine); outline-offset:1px; }
-#alphabet button:active { transform:translateY(1px); background:#eac16a; }
+#alphabet .blank-key {
+  grid-column:4 / -4; height:calc(var(--pitch) * .78); margin-top:6px;
+}
+#alphabet .blank-key::before { width:78%; top:18%; bottom:0; background:#070806; }
+#alphabet .blank-key .keycap {
+  width:96%; height:80%; border-radius:9px;
+  font-size:clamp(.78rem,3.4vw,.94rem); letter-spacing:.17em; text-indent:.17em;
+  text-transform:uppercase;
+}
+#alphabet button[aria-current="true"] .keycap {
+  color:#801713; text-shadow:0 1px #fff3d5;
+  background:linear-gradient(135deg,#ffedb6,#98722e 42%,#ffe399 70%,#896126);
+}
+#alphabet button[aria-current="true"] .keycap::before {
+  background:radial-gradient(ellipse at 42% 25%,#fffae0,#efd296 88%);
+  box-shadow:inset 0 0 0 1px #754b20,inset 0 1px 3px #7b54117d,0 1px #fff6cb;
+}
+#alphabet button[aria-current="true"] .keycap::after {
+  content:"";position:absolute;bottom:17%;width:31%;height:2px;
+  background:#a82118;transform:rotate(-5deg);clip-path:polygon(0 10%,100% 35%,94% 63%,8% 100%);
+}
+#alphabet .blank-key[aria-current="true"] .keycap::after { transform:rotate(-2deg); }
+#alphabet button:focus-visible .keycap { outline:2px solid #ffd16d; outline-offset:2px; }
 @media (prefers-reduced-motion:no-preference) {
-  #alphabetPanel[open] .pencil path { animation:pencil .27s .07s ease-out both; }
+  #alphabet .keycap { transition:transform .09s ease-out,box-shadow .09s ease-out,filter .09s ease-out; }
+}
+@media (hover:hover) {
+  #alphabet button:hover .keycap { transform:translateY(-3px); filter:brightness(1.24); }
+}
+#alphabet button:is(:active,.struck) .keycap {
+  transform:translateY(2px);filter:brightness(1.15); transition-duration:.045s;
+  box-shadow:0 0 0 1px #0009,0 1px 1px #0008,inset 0 1px #fff8;
 }
 @media (max-width:700px) and (min-height:481px) {
-  #alphabetPanel { width:min(100%,490px); }
-  #alphabetPanel .paper { padding:18px 15px calc(21px + var(--bottom)); }
-  #alphabet { gap:6px; }
+  #alphabetPanel { width:min(100%,510px); }
+  #alphabetPanel .paper { padding:15px 13px calc(18px + var(--bottom)); }
+  .typewriter { padding-inline:6px; }
+  .machine-name { height:41px; font-size:1.48rem; }
+  #alphabet { padding-inline:1px; }
 }
-@media (max-width:375px) {
-  #alphabet { --columns:6; gap:5px; }
-  #alphabet .blank-key { grid-column:span 4; }
+@media (max-width:350px) {
+  #alphabet { grid-template-columns:repeat(12,minmax(0,1fr)); }
+  #alphabet button:nth-child(8), #alphabet button:nth-child(21) { grid-column:span 2; }
+  #alphabet button:nth-child(7), #alphabet button:nth-child(18) { grid-column:2 / span 2; }
+  #alphabet button:nth-child(23) { grid-column:3 / span 2; }
+  .machine-name::before,.machine-name::after { max-width:24%; }
 }
 @media (max-height:480px) {
-  #alphabetPanel { margin:auto; }
-  #alphabetPanel .paper { padding:13px 16px calc(14px + var(--bottom)); }
-  #alphabet { gap:5px; }
-  #alphabet button { height:clamp(39px,calc(25dvh - 30px),49px); font-size:1.45rem; }
-  #alphabet .blank-key { font-size:1rem; }
+  #alphabetPanel { width:min(98vw,548px);margin:auto; }
+  #alphabetPanel .paper { padding:12px 15px calc(15px + var(--bottom)); }
+  .typewriter { --pitch:clamp(40px,calc(25dvh - 39px),55px); padding:0 7px 8px; }
+  #alphabet { padding-block:3px 5px; }
+  #alphabet .blank-key { margin-top:3px; }
+  .machine-name { height:33px; font-size:1.28rem; }
+  .typewriter::before,.typewriter::after { top:11px; }
+}
+@media (min-width:500px) and (max-height:480px) {
+  #alphabet { grid-template-columns:repeat(18,minmax(0,1fr)); }
+  #alphabet button:nth-child(8),#alphabet button:nth-child(21) { grid-column:span 2; }
+  #alphabet button:nth-child(10) { grid-column:2 / span 2; }
+  #alphabet .blank-key { grid-column:5 / -5; }
 }
 @media (forced-colors:active) {
-  #alphabet button[aria-current="true"] { outline:3px solid Highlight; outline-offset:-5px; }
-  #alphabet .pencil { stroke:Highlight; }
+  #alphabet .keycap { border:1px solid ButtonText; }
+  #alphabet button[aria-current="true"] .keycap { border:3px double Highlight; }
+  #alphabet button:focus-visible .keycap { outline-color:Highlight; }
 }
 
 </style>
@@ -882,10 +962,12 @@ dialog.leaving { pointer-events:none; }
       <button type="button" class="close" aria-label="Close letter picker">×</button>
     </div>
     <div class="paper">
-      <div id="alphabet" role="group" aria-label="Choose a letter"></div>
+      <div class="typewriter">
+        <div class="machine-name" aria-hidden="true">Greenvale</div>
+        <div id="alphabet" role="group" aria-label="Choose a letter"></div>
+      </div>
     </div>
   </div>
-  <template id="letterMark"><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg></template>
 </dialog>
 <dialog id="letterPanel" aria-labelledby="letterTitle">
   <div class="sheet">
@@ -1341,7 +1423,10 @@ function chooseLetter(input,value){
     setLetter(input,value);
     update();
   }
-  if(alphabetPanel.open)closePanel(alphabetPanel);
+  if(alphabetPanel.open){
+    choices.find(key=>key.value===value)?.classList.add('struck');
+    closePanel(alphabetPanel);
+  }
 }
 const choices=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',''].map(value=>{
   const button=document.createElement('button');
@@ -1349,6 +1434,7 @@ const choices=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',''].map(value=>{
   button.value=value;
   button.tabIndex=-1;
   const label=document.createElement('span');
+  label.className="keycap";
   label.textContent=value||'Blank';
   if(!value)button.className='blank-key';
   button.append(label);
@@ -1360,17 +1446,12 @@ function showAlphabet(input){
   if(input.disabled||alphabetPanel.open)return;
   editing=input;
   $('alphabetTitle').firstElementChild.textContent=$(input.id+'Label').textContent;
-  alphabet.querySelector('.pencil')?.remove();
   for(const button of choices){
     const active=button.value===input.value;
     button.setAttribute('aria-current',String(active));
     button.tabIndex=active?0:-1;
     button.autofocus=active;
-    if(active){
-      const mark=$('letterMark').content.cloneNode(true);
-      if(!button.value)mark.querySelector('svg').setAttribute('preserveAspectRatio','none');
-      button.append(mark);
-    }
+    button.classList.remove('struck');
   }
   openPanel(alphabetPanel);
 }
@@ -1399,13 +1480,24 @@ alphabetPanel.onkeydown=event=>{
   letterShortcut(event,editing);
   const i=choices.indexOf(event.target);
   if(i<0||event.defaultPrevented)return;
-  const columns=Number(getComputedStyle(alphabet).getPropertyValue('--columns'));
+  // Follow the staggered rows even when the keyboard changes width or orientation.
   const last=choices.length-1;
-  const targets={Home:0,End:last,ArrowLeft:i-1,ArrowRight:i+1,
-    ArrowUp:i-columns,ArrowDown:i+columns};
-  if(!Object.hasOwn(targets,event.key))return;
+  const targets={Home:0,End:last,ArrowLeft:Math.max(0,i-1),ArrowRight:Math.min(last,i+1)};
+  let target;
+  if(event.key==='ArrowUp'||event.key==='ArrowDown'){
+    const from=choices[i], step=event.key==='ArrowUp'?-1:1;
+    let row=i+step;
+    while(choices[row]&&choices[row].offsetTop===from.offsetTop)row+=step;
+    const center=el=>el.offsetLeft+el.offsetWidth/2;
+    const dx=el=>Math.abs(center(el)-center(from));
+    if(choices[row]){
+      target=choices.filter(el=>el.offsetTop===choices[row].offsetTop)
+        .reduce((best,el)=>dx(el)<dx(best)?el:best);
+    }
+  }else if(Object.hasOwn(targets,event.key))target=choices[targets[event.key]];
+  else return;
   event.preventDefault();
-  const target=choices[Math.max(0,Math.min(last,targets[event.key]))];
+  if(!target)return;
   event.target.tabIndex=-1;
   target.tabIndex=0;
   target.focus();
