@@ -750,7 +750,7 @@ dialog.leaving { pointer-events:none; }
   .actions button:focus-visible,.close:focus-visible { outline-color:Highlight; }
 }
 
-/* The two letter keys open a file of type samples, without showing a phone keyboard. */
+/* Both letter buttons open the typewriter without invoking the phone keyboard. */
 .fields .letter-key { position:relative; cursor:pointer; appearance:none; }
 .letter-key::after {
   content:""; position:absolute; top:50%; right:9%; width:11px; height:12px;
@@ -759,41 +759,114 @@ dialog.leaving { pointer-events:none; }
 }
 .fields .letter-key:is(:hover,:focus-visible,:active) { border-color:var(--wine); color:var(--wine); }
 .fields .letter-key[value=""] { font:700 1rem var(--type); color:#6a4c30; }
-/* Vintage enamel typewriter inside the existing folder. The entire cell is tappable. */
-#alphabetPanel { width:min(510px,96vw); }
-#alphabetPanel .paper { padding:18px 20px 22px; }
+/* Freestanding typewriter. The whole key cell, including the gaps, is tappable. */
+#alphabetPanel {
+  --safe-x:max(env(safe-area-inset-left),env(safe-area-inset-right));
+  width:min(682px,calc(100vw - 6px - 2 * var(--safe-x))); max-width:none;
+  max-height:calc(100dvh - env(safe-area-inset-top) - var(--bottom) - 12px);
+  margin:auto; padding:1px 1px 7px;
+  filter:drop-shadow(0 14px 18px #09050199);
+}
+#alphabetPanel::backdrop {
+  background:radial-gradient(ellipse at 50% 60%,#130e09aa,#090604db);
+  backdrop-filter:blur(3px);
+}
 .typewriter {
-  --pitch:clamp(44px,12.8vw,62px);
+  --pitch:clamp(46px,9.6vw,63px);
   --nickel:linear-gradient(135deg,#9d896b 0%,#fff4d7 13%,#ac9472 25%,#564834 45%,#baab8b 62%,#ffefd0 78%,#74644c 95%);
   --screw:linear-gradient(-43deg,transparent 40%,#221d16 43% 53%,#c8bb9a 56%,transparent 63%),var(--nickel);
-  position:relative; padding:0 10px 12px;
+  --steel:linear-gradient(#655945,#f6efd4 20%,#b9ac8a 44%,#4c4034 72%,#a39474 88%,#3e3428);
+  --roller:linear-gradient(#151412,#44433e 15%,#33312c 32%,#141311 65%,#090807 88%,#211d1a);
+  --rim:clamp(6px,1.7vw,13px);
+  position:relative;
+}
+.carriage {
+  position:relative; margin:auto; width:97%; height:66px;
+  display:grid; justify-items:center; isolation:isolate;
+  background:var(--steel) center 69%/98% 7px no-repeat;
+}
+.platen {
+  position:absolute; inset:28% 6% 0; z-index:-1; border-radius:6px 6px 0 0;
+  background:var(--roller); border:1px solid #100e0c;
+  box-shadow:inset 0 1px #736951, inset 6px 0 #090907aa,inset -6px 0 #090907aa;
+}
+.carriage::before,.carriage::after {
+  content:""; position:absolute; top:39%; bottom:5%; width:5%; min-width:18px;
+  border-radius:4px; border:1px solid #181411;
+  background:repeating-linear-gradient(90deg,#0b0a0940 0 1px,#e3d5b929 1px 2px,transparent 2px 4px),var(--roller);
+  box-shadow:inset 0 1px #b2a4826b,1px 2px 2px #0009;
+}
+.carriage::before { left:0; }
+.carriage::after { right:0; }
+#alphabetTitle {
+  margin:0; width:65%;
+  display:grid; place-items:center; align-content:start; padding-top:10px;
+  background:linear-gradient(180deg,#fff8e89e,#ead8b092 56%,#65452277 100%),var(--paper) center/300px 280px;
+  border-radius:2px 2px 0 0;
+  box-shadow:0 0 0 1px #23150a88,inset 0 1px #fff4ce,inset 0 -8px 10px -5px #4c2d1e94,2px 2px 3px #0006;
+  color:#332215; font:700 clamp(1.05rem,4.2vw,1.3rem)/1.2 var(--type);
+  letter-spacing:-.045em;
+}
+#alphabetTitle::after { content:none; }
+#alphabetTitle span { mask-image:var(--wear); -webkit-mask-image:var(--wear); }
+#alphabetTitle span::after {
+  content:""; display:inline-block; width:2px; height:.99em;
+  background:#a82c20; margin-left:4px; vertical-align:-.13em;
+}
+.carriage-scale {
+  position:absolute; left:8%; right:8%; bottom:4px; height:12px;
+  border-radius:2px; border:1px solid #231b11;
+  background:repeating-linear-gradient(90deg,#42331f 0 1px,transparent 1px 25px) center top/100% 68% no-repeat,
+    repeating-linear-gradient(90deg,#433622 0 1px,transparent 1px 5px) center top/100% 32% no-repeat,
+    linear-gradient(#f8e4be,#bfa679 60%,#866b45);
+  box-shadow:0 1px 2px #000b,inset 0 1px #fffa;
+}
+.carriage-scale::before,.carriage-scale::after {
+  content:"";width:clamp(10px,2vw,15px);height:157%;bottom:-1px;position:absolute;
+  background:var(--steel);border:1px solid #42321b;border-radius:3px;box-shadow:1px 1px 2px #0008;
+}
+.carriage-scale::before { left:8%; }
+.carriage-scale::after { right:8%; }
+.key-deck {
+  position:relative; padding:0 var(--rim) var(--rim);
   background:
     linear-gradient(#889d911c,transparent 14%,#080e0e61 70%,#18222155),
     radial-gradient(ellipse at 40% 0,#354541d9,#172220ed 66%,#101916f2),
     var(--paper) center/230px 220px;
-  border:2px solid #241d16; border-radius:12px 12px 18px 18px;
+  border:2px solid #151912; border-radius:14px 14px 20px 20px;
   box-shadow:inset 0 1px 1px #e1ebdc99,inset 0 -4px 2px #080c0b95,
-    inset 0 0 0 3px #7c897b36,inset 0 0 9px #0b0e0bee,0 2px 0 #41392b,0 4px 5px #2818087a;
+    inset 0 0 0 3px #7c897b36,inset 0 0 9px #0b0e0bee,0 3px 0 #191b14,0 5px 4px #080a08b3;
 }
 .machine-name {
-  height:45px; display:flex; align-items:center; justify-content:center; gap:12px;
-  color:#e0c58d; font:700 1.62rem/1 'TabHand',cursive;
+  height:51px; margin:0 45px; display:flex; align-items:center; justify-content:center; gap:12px;
+  color:#e0c58d; font:700 1.72rem/1 'TabHand',cursive;
   text-shadow:0 -1px #261b11,0 1px 1px #000,0 2px 3px #0008;
 }
 .machine-name::before,.machine-name::after {
-  content:""; flex:1; max-width:28%; height:3px;
+  content:""; flex:1; max-width:32%; height:3px;
   background:linear-gradient(90deg,#93876563,#dfc695 75%,#a8956d);
   clip-path:polygon(0 0,100% 0,100% 33%,0 33%,0 70%,98% 70%,98% 100%,0 100%);
 }
 .machine-name::after { transform:scaleX(-1); }
-.typewriter::before,.typewriter::after {
-  content:""; position:absolute; top:16px; width:10px; height:10px; border-radius:50%;
-  background:var(--screw); box-shadow:0 0 0 1px #141818,0 1px 2px 1px #000d,inset 0 0 2px #1a1712;
+.key-deck::before {
+  content:""; position:absolute; top:19px; left:calc(var(--rim) + 11px);
+  width:11px;height:11px;border-radius:50%;background:var(--screw);
+  box-shadow:0 0 0 1px #141818,0 1px 2px 1px #000d,inset 0 0 2px #1a1712;
 }
-.typewriter::before { left:14px; }
-.typewriter::after { right:14px; transform:rotate(75deg); }
+#alphabetPanel .close {
+  position:absolute; right:calc(var(--rim) - 4px);top:2px;
+  background:none; border:0; box-shadow:none; border-radius:50%; padding:0;
+}
+#alphabetPanel .close span {
+  display:grid; place-items:center; width:32px; height:32px;
+  border:2px solid #c7b389; border-radius:50%; color:#fff0cf; font:700 1.32rem/1 var(--type);
+  background:linear-gradient(#883f34,#4b1815);
+  box-shadow:0 0 0 1px #070907,0 2px 3px #000c,inset 0 1px 2px #231412;
+}
+#alphabetPanel .close:is(:hover,:focus-visible) span { background:#a83222; }
+#alphabetPanel .close:active span { transform:translateY(2px); }
 #alphabet {
-  position:relative; display:grid; grid-template-columns:repeat(14,minmax(0,1fr));
+  position:relative; display:grid; grid-template-columns:repeat(20,minmax(0,1fr));
   padding:5px 3px 9px;
   border-radius:7px 7px 10px 10px;
   background:linear-gradient(#0c0e0ce0,#18191666 18%,#100f0dc9),var(--paper) center/280px 260px;
@@ -806,9 +879,11 @@ dialog.leaving { pointer-events:none; }
   border:none; outline:none; background:none; color:#fff3d7;
   font:700 1rem/1 var(--type); touch-action:manipulation; user-select:none;
 }
-#alphabet button:nth-child(8), #alphabet button:nth-child(21) { grid-column:2 / span 2; }
+/* Half-key tracks keep the QWERTY rows centered at every screen size. */
+#alphabet button[value="A"] { grid-column:2 / span 2; }
+#alphabet button[value="Z"] { grid-column:4 / span 2; }
 #alphabet button::before {
-  content:""; position:absolute; top:30%; bottom:-5%; width:12%; z-index:-1;
+  content:""; position:absolute; top:30%; bottom:0; width:12%; z-index:-1;
   background:linear-gradient(90deg,#090907,#5e5649 32%,#8c8270 48%,#201c16 78%);
   box-shadow:2px 2px 4px #000;
 }
@@ -828,7 +903,7 @@ dialog.leaving { pointer-events:none; }
   box-shadow:inset 0 0 0 1px #0c0c09,inset 0 2px 3px #000e,inset 0 -1px 2px #fff9da40,0 1px #ffedbe88;
 }
 #alphabet .blank-key {
-  grid-column:4 / -4; height:calc(var(--pitch) * .78); margin-top:6px;
+  grid-column:5 / -5; height:max(44px,calc(var(--pitch) * .78)); margin-top:3px;
 }
 #alphabet .blank-key::before { width:78%; top:18%; bottom:0; background:#070806; }
 #alphabet .blank-key .keycap {
@@ -861,33 +936,38 @@ dialog.leaving { pointer-events:none; }
   box-shadow:0 0 0 1px #0009,0 1px 1px #0008,inset 0 1px #fff8;
 }
 @media (max-width:700px) and (min-height:481px) {
-  #alphabetPanel { width:min(100%,510px); }
-  #alphabetPanel .paper { padding:15px 13px calc(18px + var(--bottom)); }
-  .typewriter { padding-inline:6px; }
-  .machine-name { height:41px; font-size:1.48rem; }
-  #alphabet { padding-inline:1px; }
+  #alphabetPanel { margin:auto auto calc(8px + var(--bottom)); }
 }
-@media (max-width:350px) {
-  #alphabet { grid-template-columns:repeat(12,minmax(0,1fr)); }
-  #alphabet button:nth-child(8), #alphabet button:nth-child(21) { grid-column:span 2; }
-  #alphabet button:nth-child(7), #alphabet button:nth-child(18) { grid-column:2 / span 2; }
-  #alphabet button:nth-child(23) { grid-column:3 / span 2; }
-  .machine-name::before,.machine-name::after { max-width:24%; }
+@media (max-width:520px) {
+  .typewriter { --rim:5px; }
+  .carriage { height:55px; }
+  #alphabetTitle { padding-top:8px; }
+  .carriage-scale { height:10px; }
+  .machine-name { height:46px; font-size:1.42rem; }
+  #alphabetPanel .close { top:0; }
+  .key-deck::before { top:17px; }
+  .key-deck { padding-bottom:9px; }
+  #alphabet { padding:4px 1px 6px; }
+  #alphabet .keycap { --size:min(91cqi,calc(var(--pitch) - 5px)); font-size:max(1rem,calc(var(--size) * .53)); }
+  #alphabet .keycap::before { inset:2px; }
+  #alphabet .blank-key .keycap { font-size:.82rem; }
+  #alphabet button[aria-current="true"] .keycap::after { bottom:14%; }
 }
 @media (max-height:480px) {
-  #alphabetPanel { width:min(98vw,548px);margin:auto; }
-  #alphabetPanel .paper { padding:12px 15px calc(15px + var(--bottom)); }
-  .typewriter { --pitch:clamp(40px,calc(25dvh - 39px),55px); padding:0 7px 8px; }
+  .typewriter { --pitch:clamp(39px,calc(25dvh - 34px - var(--bottom)/4),56px); --rim:8px; }
+  .carriage { height:46px; }
+  #alphabetTitle { padding-top:5px;font-size:1rem; }
+  .carriage-scale { height:9px;bottom:3px; }
+  .machine-name { height:46px; font-size:1.42rem; }
+  #alphabetPanel .close { top:0; }
+  .key-deck::before { top:17px; }
   #alphabet { padding-block:3px 5px; }
-  #alphabet .blank-key { margin-top:3px; }
-  .machine-name { height:33px; font-size:1.28rem; }
-  .typewriter::before,.typewriter::after { top:11px; }
+  #alphabet .blank-key { margin-top:2px; height:calc(var(--pitch) * .88); }
 }
-@media (min-width:500px) and (max-height:480px) {
-  #alphabet { grid-template-columns:repeat(18,minmax(0,1fr)); }
-  #alphabet button:nth-child(8),#alphabet button:nth-child(21) { grid-column:span 2; }
-  #alphabet button:nth-child(10) { grid-column:2 / span 2; }
-  #alphabet .blank-key { grid-column:5 / -5; }
+@media (max-height:310px) {
+  .carriage { height:36px; }
+  .carriage-scale { display:none; }
+  .typewriter { --pitch:clamp(32px,calc(25dvh - 33px),43px); }
 }
 @media (forced-colors:active) {
   #alphabet .keycap { border:1px solid ButtonText; }
@@ -956,16 +1036,16 @@ dialog.leaving { pointer-events:none; }
   </div>
 </main>
 <dialog id="alphabetPanel" aria-labelledby="alphabetTitle">
-  <div class="sheet">
-    <div class="tab-head">
+  <div class="typewriter">
+    <div class="carriage">
+      <div class="platen" aria-hidden="true"></div>
       <h2 id="alphabetTitle"><span>First letter</span></h2>
-      <button type="button" class="close" aria-label="Close letter picker">×</button>
+      <div class="carriage-scale" aria-hidden="true"></div>
     </div>
-    <div class="paper">
-      <div class="typewriter">
-        <div class="machine-name" aria-hidden="true">Greenvale</div>
-        <div id="alphabet" role="group" aria-label="Choose a letter"></div>
-      </div>
+    <div class="key-deck">
+      <div class="machine-name" aria-hidden="true">Greenvale</div>
+      <button type="button" class="close" aria-label="Close letter picker"><span aria-hidden="true">×</span></button>
+      <div id="alphabet" role="group" aria-label="Choose a letter"></div>
     </div>
   </div>
 </dialog>
@@ -1336,7 +1416,7 @@ function finishClose(panel) {
   if (panel===exportPanel) $('gifImage').removeAttribute('src');
   panel.classList.remove('leaving');
 }
-function moveFolder(panel,closing,deskPhoto) {
+function movePanel(panel,closing,deskPhoto) {
   if(reduceMotion.matches || !panel.animate) {
     if(closing) finishClose(panel);
     return;
@@ -1358,8 +1438,16 @@ function moveFolder(panel,closing,deskPhoto) {
       effects.push(item.animate([{opacity:0},{opacity:1}],timing));
     }
   }
+  // The machine rises as one piece and feeds the label through its roller.
+  const machine=panel===alphabetPanel;
+  if(machine&&!closing){
+    effects.push($('alphabetTitle').animate([
+      {transform:'translateY(14px)'},{transform:'none'}
+    ],{duration:245,easing:'cubic-bezier(.31,.7,.27,1)'}));
+  }
+  const start=machine?'translateY(42px) scale(.97)':'translateY('+shift+'px)';
   const slide=panel.animate([
-    {transform:'translateY('+shift+'px)',opacity:withPhoto?1:0},
+    {transform:start,opacity:withPhoto?1:0},
     {transform:'none',opacity:1}
   ],timing);
   effects.push(slide);
@@ -1379,7 +1467,7 @@ function openPanel(panel) {
   if(panel===exportPanel && localFileURL) $('gifImage').src=localFileURL;
   panel.showModal();
   panel.scrollTop=0;
-  moveFolder(panel,false,from);
+  movePanel(panel,false,from);
 }
 function closePanel(panel) {
   if(!panel.open||panel.classList.contains('leaving'))return;
@@ -1392,7 +1480,7 @@ function closePanel(panel) {
     to=livePhoto.getBoundingClientRect();
     placePhoto(false);
   }
-  moveFolder(panel,true,to);
+  movePanel(panel,true,to);
 }
 $('openLetters').onclick=()=>openPanel(letterPanel);
 $('openQuality').onclick=()=>openPanel($('qualityPanel'));
@@ -1428,7 +1516,7 @@ function chooseLetter(input,value){
     closePanel(alphabetPanel);
   }
 }
-const choices=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',''].map(value=>{
+const choices=[...'QWERTYUIOP',...'ASDFGHJKL',...'ZXCVBNM',''].map(value=>{
   const button=document.createElement('button');
   button.type='button';
   button.value=value;
