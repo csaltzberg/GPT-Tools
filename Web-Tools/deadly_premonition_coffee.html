@@ -1719,7 +1719,7 @@ function closePanel(panel) {
   panel.classList.add('leaving');
   let to;
   if(panel===alphabetPanel){
-    // Done and × commit first. Escape and backdrop clicks restore the saved pair.
+    // Done, × and outside taps commit first. Escape restores the saved pair.
     previewLetters(savedPair());
     paper.forEach(button=>{
       showLetter(button,button.value);
@@ -1738,10 +1738,14 @@ function closePanel(panel) {
 $('openLetters').onclick=()=>openPanel(letterPanel);
 $('openQuality').onclick=()=>openPanel($('qualityPanel'));
 for (const panel of document.querySelectorAll('dialog')) {
-  const onClose=panel.id==='alphabetPanel'?saveAndCloseLetters:()=>closePanel(panel);
+  const isTypewriter=panel.id==='alphabetPanel';
+  const onClose=isTypewriter?saveAndCloseLetters:()=>closePanel(panel);
   for(const button of panel.querySelectorAll('.close,.done'))button.onclick=onClose;
   panel.addEventListener('cancel',event=>{event.preventDefault();closePanel(panel)});
-  panel.addEventListener('click',event=>{if(event.target===panel)closePanel(panel)});
+  panel.addEventListener('click',event=>{
+    // The transparent area around the preview is also part of the backdrop.
+    if(event.target===panel || (isTypewriter && event.target===$('writerPhoto')))onClose();
+  });
 }
 
 function clearExport(){
