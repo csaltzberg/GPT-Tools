@@ -500,16 +500,18 @@ dialog.leaving { pointer-events:none; }
 }
 .quality-choice input:not(:checked) + .pencil { display:none; }
 #progress {
-  --gauge: repeating-linear-gradient(90deg,transparent 0 calc(5% - 1px),#3b211655 calc(5% - 1px) 5%),
-    linear-gradient(#fff7 0%,transparent 40%,#64000033 100%),
-    linear-gradient(90deg,#ad1822,#e45036 64%,#f7c469);
-  display:block; appearance:none; width:100%; height:17px; margin:9px 0 13px;
+  display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:2px;
+  width:100%; height:19px; margin:9px 0 13px;
   padding:2px; border:1px solid #441f18; border-radius:1px;
   background:#211c19; box-shadow:0 0 0 1px #ebd59d,0 0 0 2px #622815,0 2px 4px #2f160b80,inset 0 0 0 1px #d3b583;
 }
-#progress::-webkit-progress-bar { background:#211c19; }
-#progress::-webkit-progress-value { background:var(--gauge); }
-#progress::-moz-progress-bar { background:var(--gauge); }
+#progress > span {
+  background:#463832; box-shadow:inset 0 1px #ffffff1a,inset 0 -1px #0004;
+}
+#progress > .filled {
+  background:linear-gradient(#fff7,transparent 40%,#64000033),
+    linear-gradient(90deg,#bd2026,#e45036 64%,#f7c469) var(--stripe) center / calc(100% * var(--count)) 100% no-repeat;
+}
 @media (prefers-reduced-motion:no-preference) {
   dialog[open]::backdrop { animation:veil-in .2s ease-out; }
   dialog.leaving::backdrop { animation:veil-out .175s ease-in forwards; }
@@ -747,7 +749,9 @@ dialog.leaving { pointer-events:none; }
 @media (forced-colors:active) {
   .quality-choice input { appearance:auto; }
   .quality-choice .pencil { stroke:Highlight; }
-  #progress { appearance:auto; }
+  #progress { forced-color-adjust:none; background:Canvas; border-color:CanvasText; box-shadow:none; }
+  #progress > span { background:Canvas; box-shadow:inset 0 0 0 1px CanvasText; }
+  #progress > .filled { background:Highlight; box-shadow:none; }
   .actions button:focus-visible,.close:focus-visible { outline-color:Highlight; }
 }
 
@@ -1182,7 +1186,7 @@ dialog.leaving { pointer-events:none; }
       <button type="button" class="close" aria-label="Close export">×</button>
     </div>
     <div class="paper">
-      <progress id="progress" max="300" hidden aria-label="GIF export progress"></progress>
+      <div id="progress" role="progressbar" aria-label="GIF export progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></div>
       <p class="status" id="status" role="status" aria-live="polite"></p>
       <div id="delivery" hidden>
         <a id="gifPreviewLink" aria-label="Download the full coffee GIF" download>
@@ -1788,7 +1792,22 @@ qualityChoices.forEach(choice=>choice.addEventListener('change',()=>{
  $('qualityValue').textContent=choice.value;
  clearExport();
 }));
-const yieldUI=()=>new Promise(resolve=>setTimeout(resolve,0));
+// Keep the boxes and their gradient positions fixed throughout every save.
+const bar=$('progress'), boxCount=20;
+bar.style.setProperty('--count',boxCount);
+const boxes=Array.from({length:boxCount},(_,i)=>{
+ const box=document.createElement('span');
+ box.style.setProperty('--stripe',i*100/(boxCount-1)+'%');
+ bar.append(box);
+ return box;
+});
+function showProgress(percent){
+ const filled=Math.floor(percent*boxCount/100);
+ boxes.forEach((box,i)=>box.classList.toggle('filled',i<filled));
+ bar.setAttribute('aria-valuenow',percent);
+ $('status').textContent=percent?'Making GIF · '+percent+'%':'Preparing your GIF…';
+}
+const yieldUI=(ms=0)=>new Promise(resolve=>setTimeout(resolve,ms));
 $('form').onsubmit=async e=>{
  e.preventDefault();
  if(!images)return;
@@ -1805,20 +1824,28 @@ $('form').onsubmit=async e=>{
  const preset=qualityChoices.find(choice=>choice.checked).dataset;
  const w=Number(preset.width),h=Number(preset.height),fps=Number(preset.fps);
  const frames=TURN*fps/1000,delay=100/fps;
- const bar=$('progress');bar.max=frames;bar.value=0;bar.hidden=false;
- const g=context(make(w,h),true),enc=new CoffeeGif(w,h,palette);
+ showProgress(0);bar.hidden=false;
  // Keep the cup's entire moving area in subsequent GIF frames at every resolution.
  const left=Math.floor(322*w/960),top=Math.floor(80*h/542);
  const moving=[left,top,Math.ceil(692*w/960)-left,Math.ceil(450*h/542)-top];
  try{
-  $('status').textContent='Preparing your GIF…';await yieldUI();
+  await yieldUI();
+  const g=context(make(w,h),true),enc=new CoffeeGif(w,h,palette);
+  let displayed=0;
   for(let i=0;i<frames;i++){
    render(g,tau*i/frames);
    const rect=i===0?[0,0,w,h]:moving;
    const pixels=g.getImageData(...rect).data;
    enc.frame(indexed(pixels),...rect,delay);
-   if(i%4===0||i===frames-1){bar.value=i+1;$('status').textContent='Making GIF · '+Math.round((i+1)*100/frames)+'%';await yieldUI()}
+   const percent=Math.floor((i+1)*100/frames);
+   if(percent!==displayed){
+    showProgress(percent);
+    displayed=percent;
+   }
+   if(i%4===0)await yieldUI();
   }
+  // Give the last box a moment on screen before the download replaces the bar.
+  if(exportPanel.open && !document.hidden)await yieldUI(150);
   const name='CoffeeSpin_'+inputs.map(i=>i.value||'_').join('')+'.gif';
   prepareDelivery(new File([enc.finish()],name,{type:'image/gif'}));
  }catch(err){
