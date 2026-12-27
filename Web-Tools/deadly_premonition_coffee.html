@@ -904,11 +904,14 @@ dialog.leaving { pointer-events:none; }
   height:3px; opacity:1; transform:rotate(-2deg);
   clip-path:polygon(0 20%,94% 0,100% 60%,7% 100%);
 }
-/* The typeface has a .68em advance. Keep the caret 3px before the active character. */
-#paperSlot button[aria-pressed="true"] span::after {
+/* Leave 3px between the caret and either side of a .68em type impression. */
+#paperSlot button[data-caret] span::after {
   content:""; position:absolute; pointer-events:none;
   left:calc(50% - .34em - 5px); top:calc(50% - 1px); transform:translateY(-50%);
-  width:2px; height:.76em; background:currentColor;
+  width:2px; height:.76em; background:#8b2118;
+}
+#paperSlot button[data-caret="after"] span::after {
+  left:calc(50% + .34em + 3px);
 }
 #alphabetTitle button:focus-visible { outline:2px solid var(--wine); outline-offset:-3px; }
 @media (hover:hover) {
@@ -1099,6 +1102,7 @@ dialog.leaving { pointer-events:none; }
   #alphabetTitle { border:1px solid CanvasText; }
   #alphabetTitle button span { -webkit-mask-image:none; mask-image:none; text-shadow:none; }
   #alphabetTitle button[aria-pressed="true"] { border-bottom:3px solid Highlight; }
+  #paperSlot button[data-caret] span::after { forced-color-adjust:none; background:CanvasText; }
   #alphabet .keycap { border:1px solid ButtonText; }
   #alphabet button[aria-current="true"] .keycap { border:3px double Highlight; }
   #alphabet button:focus-visible .keycap { outline-color:Highlight; }
@@ -1698,6 +1702,7 @@ function closePanel(panel) {
     paper.forEach(button=>{
       showLetter(button,button.value);
       button.removeAttribute('aria-pressed');
+      button.removeAttribute('data-caret');
     });
   }
   if(!reduceMotion.matches && (panel===letterPanel || (panel===alphabetPanel && !home.style.height))){
@@ -1738,10 +1743,10 @@ function previewLetters(letters){
   rebuild(letters);
   render(ctx,phase()/TURN*tau);
 }
-function reviseDraft(pair,nextSlot=1){
+function reviseDraft(pair,{next=1,typed}){
   draft=pair;
   draftPending=true;
-  selectSlot(nextSlot);
+  selectSlot(next,typed);
 }
 function showLetter(button,value){
   button.firstElementChild.textContent=value||'–';
@@ -1752,11 +1757,15 @@ function setLetter(input,value){
   input.value=value;
   showLetter(input,value);
 }
-function selectSlot(index){
+function selectSlot(index,typed){
   activeSlot=index;
   paper.forEach((slot,i)=>{
     showLetter(slot,draft[i]);
     slot.setAttribute('aria-pressed',String(i===index));
+    // The next key can target slot two while the caret still follows the first imprint.
+    if(i===typed)slot.setAttribute('data-caret','after');
+    else if(typed===undefined && i===index)slot.setAttribute('data-caret','before');
+    else slot.removeAttribute('data-caret');
   });
   for(const button of choices){
     const active=button.value===draft[index];
@@ -1773,7 +1782,7 @@ function eraseLetter(backward){
   const next=backward?Math.max(0,activeSlot-1):activeSlot;
   const erase=draft[activeSlot]?activeSlot:next;
   strike(backspace);
-  reviseDraft(draft.map((letter,i)=>i===erase?'':letter),next);
+  reviseDraft(draft.map((letter,i)=>i===erase?'':letter),{next});
   paper[next].focus({preventScroll:true});
 }
 backspace.onclick=()=>eraseLetter(true);
@@ -1791,7 +1800,7 @@ function chooseLetter(input,value){
   if(alphabetPanel.open){
     const key=choices.find(button=>button.value===value);
     strike(key);
-    reviseDraft(draft.map((letter,i)=>i===activeSlot?value:letter));
+    reviseDraft(draft.map((letter,i)=>i===activeSlot?value:letter),{typed:activeSlot});
   }else if(value!==input.value){
     setLetter(input,value);
     update();
@@ -1847,7 +1856,7 @@ function pasteLetter(event,input){
   const text=event.clipboardData?.getData('text/plain').trim();
   if(alphabetPanel.open && /^[a-z]{2}$/i.test(text||'')){
     event.preventDefault();
-    reviseDraft([...text.toUpperCase()]);
+    reviseDraft([...text.toUpperCase()],{typed:1});
     applyLetters.focus();
   }else if(/^[a-z]$/i.test(text||'')){
     event.preventDefault();
