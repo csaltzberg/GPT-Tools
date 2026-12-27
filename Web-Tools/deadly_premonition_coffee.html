@@ -598,6 +598,7 @@ dialog.leaving { pointer-events:none; }
   /* A transition can turn around at the current darkness on a quick dismissal. */
   dialog[open]::backdrop { opacity:1; transition:opacity .25s linear; }
   dialog[open].leaving::backdrop { opacity:0; transition-duration:.20s; }
+  #alphabetPanel[open]::backdrop { transition-duration:.34s; }
   @starting-style { dialog[open]::backdrop { opacity:0; } }
   dialog[open] .tab-head h2::after,
   .menu-button:is(:hover,:focus-visible,:active) span:first-of-type::after,
@@ -842,6 +843,8 @@ dialog.leaving { pointer-events:none; }
 }
 #paperHome #alphabetTitle {
   padding:3px 0;
+}
+#paperHome #slipStock {
   box-shadow:0 0 0 1px #84613c99,inset 0 1px #fff8df,1px 2px 3px #4027133d,1px 5px 7px -3px #54341266;
 }
 #paperHome .letter-key { cursor:pointer; }
@@ -872,7 +875,7 @@ dialog.leaving { pointer-events:none; }
   width:min(682px,var(--across)); max-width:none;
   height:min(var(--room),calc(100vw + 440px)); max-height:var(--room);
   margin:auto; padding:1px 1px 7px;
-  filter:drop-shadow(0 14px 18px #09050199);
+  filter:none;
 }
 #alphabetPanel[open] {
   display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto;
@@ -883,8 +886,8 @@ dialog.leaving { pointer-events:none; }
   container:writer / size; min-width:0; min-height:0; align-self:stretch;
   display:grid; place-items:center;
 }
+#writerPhoto .tape { display:none; }
 #writerPhoto figure {
-  --strip:clamp(38px,16cqw,56px);
   --footer:52px; --frame-width:calc(100cqw - 22px);
   --shot:min(calc(var(--frame-width) - 16px),calc(100cqh - var(--footer) - 29px));
   width:min(var(--frame-width),calc(1.38 * var(--shot) + 16px));
@@ -945,8 +948,13 @@ dialog.leaving { pointer-events:none; }
 }
 .platen {
   position:absolute; inset:28% 6% 0; z-index:-1; border-radius:6px 6px 0 0;
-  background:var(--roller); border:1px solid #100e0c;
+  overflow:hidden; background:var(--roller); border:1px solid #100e0c;
   box-shadow:inset 0 1px #736951, inset 6px 0 #090907aa,inset -6px 0 #090907aa;
+}
+#feedMarks {
+  position:absolute; inset:0 0 -140px;
+  --ticks:repeating-linear-gradient(transparent 0 8px,#e6cea67a 8px 9px,#100e0c70 9px 10px);
+  background:var(--ticks) 4% top/5px 100% no-repeat,var(--ticks) 96% top/5px 100% no-repeat;
 }
 .roller::before,.roller::after {
   content:""; position:absolute; top:39%; bottom:5%; width:5%; min-width:18px;
@@ -960,16 +968,16 @@ dialog.leaving { pointer-events:none; }
 #alphabetPanel.travelling .carriage { z-index:2; }
 #alphabetTitle {
   position:absolute; inset:0 auto auto 0; width:100%; height:100%;
-  display:flex; padding:2px 0 18px;
+  display:flex; padding:2px 0 18px; isolation:isolate;
+  color:#332215; font:700 2.15rem/1 var(--type);
+}
+#slipStock {
+  position:absolute; inset:0; z-index:-1; pointer-events:none;
   background:linear-gradient(172deg,#fff9e6c9,#f8e8c7b8 63%,#e7ce9e99),var(--paper) center / 300px 280px;
   border-radius:2px;
   box-shadow:0 0 0 1px #23150a88,inset 0 1px #fff4ce,2px 2px 3px #0006;
-  color:#332215; font:700 2.15rem/1 var(--type);
 }
-#paperSlot::after {
-  content:""; position:absolute; inset:auto 0 0; height:18px; pointer-events:none;
-  background:linear-gradient(transparent,#55331966);
-}
+#paperSlot #alphabetTitle { clip-path:inset(-6px -6px 14%); }
 #alphabetTitle .letter-key {
   flex:1; display:flex; align-items:stretch; min-width:0; justify-content:flex-start;
   appearance:none; padding:0; background:transparent; border:none; color:inherit; user-select:none;
@@ -1011,7 +1019,7 @@ dialog.leaving { pointer-events:none; }
   background:repeating-linear-gradient(90deg,#42331f 0 1px,transparent 1px 25px) center top/100% 68% no-repeat,
     repeating-linear-gradient(90deg,#433622 0 1px,transparent 1px 5px) center top/100% 32% no-repeat,
     linear-gradient(#f8e4be,#bfa679 60%,#866b45);
-  box-shadow:0 1px 2px #000b,inset 0 1px #fffa;
+  box-shadow:0 -2px 5px #321a0870,0 1px 2px #000b,inset 0 1px #fffa;
 }
 .carriage-scale::before,.carriage-scale::after {
   content:"";width:clamp(10px,2vw,15px);height:157%;bottom:-1px;position:absolute;
@@ -1027,7 +1035,7 @@ dialog.leaving { pointer-events:none; }
     var(--paper) center/230px 220px;
   border:2px solid #151912; border-radius:14px 14px 20px 20px;
   box-shadow:inset 0 1px 1px #e1ebdc99,inset 0 -4px 2px #080c0b95,
-    inset 0 0 0 3px #7c897b36,inset 0 0 9px #0b0e0bee,0 3px 0 #191b14,0 5px 4px #080a08b3;
+    inset 0 0 0 3px #7c897b36,inset 0 0 9px #0b0e0bee,0 3px 0 #191b14,0 5px 4px #080a08b3,0 14px 18px #09050199;
 }
 .machine-name {
   height:51px; margin:0 45px; display:flex; align-items:center; justify-content:center; gap:12px;
@@ -1183,6 +1191,7 @@ dialog.leaving { pointer-events:none; }
   .carriage { height:36px; }
   #alphabetTitle { padding:0; font-size:1.45rem; }
   .carriage-scale { display:none; }
+  #paperSlot #alphabetTitle { clip-path:none; }
   .typewriter { --pitch:clamp(28px,calc(var(--room) / 4 - 29px),43px); }
 }
 @media (max-width:459px) and (max-height:500px), (max-width:559px) and (max-height:550px) and (orientation:portrait) {
@@ -1314,6 +1323,7 @@ dialog.leaving { pointer-events:none; }
                 <path d="M38.7 17.6v1.5" stroke="#51371e" stroke-width="1"/>
               </svg>
               <div id="alphabetTitle" role="group" aria-label="Cream letters on paper" aria-live="polite" aria-atomic="true">
+                <div id="slipStock" aria-hidden="true"></div>
                 <button class="letter-key" type="button" id="first" value="F" aria-label="First letter, F" aria-controls="alphabetPanel" aria-haspopup="dialog" disabled><span id="firstValue">F</span></button>
                 <button class="letter-key" type="button" id="second" value="K" aria-label="Second letter, K" aria-controls="alphabetPanel" aria-haspopup="dialog" disabled><span id="secondValue">K</span></button>
                 <button type="button" id="openTypewriter" aria-label="Open typewriter" title="Open typewriter" aria-controls="alphabetPanel" aria-haspopup="dialog" disabled>
@@ -1353,7 +1363,7 @@ dialog.leaving { pointer-events:none; }
   <div id="writerPhoto"></div>
   <div class="typewriter">
     <div class="carriage">
-      <div class="roller" aria-hidden="true"><div class="platen"></div></div>
+      <div class="roller" aria-hidden="true"><div class="platen"><div id="feedMarks"></div></div></div>
       <div id="paperSlot"></div>
       <div class="carriage-scale" aria-hidden="true"></div>
     </div>
@@ -1823,33 +1833,58 @@ function finishClose(panel) {
   if (panel===exportPanel) gifFrame=-1;
   panel.classList.remove('leaving');
 }
-// The desk keeps its space while the slip rides in the carriage. Measure again
-// on return so a change of orientation still lands the paper in the right place.
+// The slip passes behind the platen and returns under the front guide.
+// All tracks share one reversible clock, including a dismissal mid-feed.
 function moveWriter(panel,closing,effects){
   panel.classList.add('travelling');
-  const desk=$('paperHome').getBoundingClientRect();
-  const roller=$('paperSlot').getBoundingClientRect();
-  const timing={
-    duration:closing?260:320, direction:closing?'reverse':'normal', fill:'both',
-    easing:'cubic-bezier(.4,0,.28,1)'
-  };
-  // Animate the paper edges independently of the ink, so letters never stretch.
-  const flight=letterSheet.animate([
-    {transform:'translate('+(desk.left-roller.left)+'px,'+(desk.top-roller.top)+'px)',
-     width:desk.width+'px',height:desk.height+'px',padding:'3px 0'},
-    {transform:'translate(0,0)',width:roller.width+'px',height:roller.height+'px'}
-  ],timing);
-  effects.push(flight);
-  for(const item of letterSheet.querySelectorAll('svg')){
-    effects.push(item.animate([{opacity:1},{opacity:0,offset:.36},{opacity:0}],timing));
+  const desk=$('paperHome').getBoundingClientRect(), slot=$('paperSlot').getBoundingClientRect();
+  const h=slot.height, dx=desk.left-slot.left+(desk.width-slot.width)/2;
+  const dy=desk.top-slot.top+(desk.height-h)/2, lip=h<=38?0:14;
+  // In short landscape views thread the slip through the front instead of lifting it off screen.
+  const entry=slot.top<.72*h+5 ? 100-lip : 28;
+  const ink=$('first').getBoundingClientRect(), bias=slot.top+h/2-ink.top-ink.height/2;
+  const timing={duration:closing?410:490,direction:closing?'reverse':'normal',fill:'both'};
+  const ease='cubic-bezier(.32,0,.28,1)', dock=.43;
+  function track(el,frames){
+    const effect=el.animate(frames,timing);
+    effects.push(effect);
+    return effect;
   }
-  for(const item of panel.querySelectorAll('#writerPhoto,.roller,.carriage-scale,.key-deck')){
-    const shift=item.id==='writerPhoto'?10:32;
-    effects.push(item.animate([
-      {transform:'translateY('+shift+'px)',opacity:0},
-      {transform:'translateY(0)',opacity:1}
-    ],timing));
+  const shut='inset(0 -6px 100%)';
+  const flight=track(letterSheet,[
+    {transform:'translate('+dx+'px,'+dy+'px)',clipPath:'inset(-150% -150% -150%)',easing:ease},
+    {transform:'translateY('+(entry-100)+'%)',clipPath:'inset(-6px -6px 0%)',offset:dock,easing:'ease-in'},
+    {transform:'translateY('+entry+'%)',clipPath:shut,offset:.66},
+    {transform:'translateY('+(100-lip)+'%)',clipPath:shut,offset:.68,easing:'cubic-bezier(.32,.45,.28,1)'},
+    {transform:'translateY(0)',clipPath:'inset(-6px -6px '+lip+'%)'}
+  ]);
+  // Resize just the paper stock. The two type impressions remain unstretched.
+  const align=(el,transform)=>track(el,[
+    {transform,easing:ease},{transform:'none',offset:dock},{transform:'none'}
+  ]);
+  align($('slipStock'),'scale('+desk.width/slot.width+','+desk.height/h+')');
+  for(const mark of letterSheet.querySelectorAll('span'))align(mark,'translateY('+bias+'px)');
+  track(letterSheet.querySelector('svg'),[
+    {transform:'translateX('+(desk.width-slot.width)*.44+'px)',opacity:1},{opacity:0,offset:.22},{opacity:0}
+  ]);
+  for(const el of panel.querySelectorAll('#writerPhoto,.roller,.key-deck')){
+    const photo=el.id==='writerPhoto';
+    track(el,[
+      {transform:'translateY('+(photo?8:18)+'px)',opacity:0,easing:ease},
+      {transform:'none',opacity:1,offset:photo ? .62 : dock},{transform:'none',opacity:1}
+    ]);
   }
+  // Bring the guide forward only once the paper has cleared it.
+  track(panel.querySelector('.carriage-scale'),[
+    {opacity:0},{opacity:0,offset:.26},{opacity:1,offset:dock},{opacity:1}
+  ]);
+  const travel=Math.round(h/10)*10;
+  track($('feedMarks'),[
+    {transform:'translateY(0)'},{transform:'translateY(0)',offset:dock,easing:'ease-in'},
+    {transform:'translateY(-'+travel+'px)',offset:.66},
+    {transform:'translateY(-'+(travel+4)+'px)',offset:.68,easing:'cubic-bezier(.32,.45,.28,1)'},
+    {transform:'translateY(-'+2*travel+'px)'}
+  ]);
   return flight;
 }
 function movePanel(panel,closing) {
