@@ -763,7 +763,16 @@ dialog.leaving { pointer-events:none; }
 #paperHome .letter-key { cursor:pointer; }
 #paperHome .letter-key:is(:hover,:focus-visible,:active) { color:var(--wine); }
 #paperHome .letter-key:is(:hover,:focus-visible,:active) span::before { opacity:1; height:2px; }
-#alphabetTitle svg { position:absolute; pointer-events:none; }
+#openTypewriter {
+  position:absolute; z-index:1; right:calc(6% - 8px); top:50%; transform:translateY(-50%);
+  display:grid; place-items:center; width:44px; height:44px;
+  appearance:none; padding:0; border:none; background:transparent; color:var(--wine);
+}
+#paperHome #openTypewriter:is(:hover,:focus-visible,:active) { background:#9c59251a; }
+#openTypewriter .type-icon { width:28px; height:26px; pointer-events:none; }
+/* Keep the icon in the paper animation, but only offer the shortcut on the desk. */
+#paperSlot #openTypewriter { pointer-events:none; opacity:1; }
+#paperSlot .type-icon { opacity:0; }
 /* Hook the bend around the folder edge, past the slip and its backing card. */
 #paperHome .paper-clip {
   position:absolute; z-index:1; pointer-events:none;
@@ -771,11 +780,6 @@ dialog.leaving { pointer-events:none; }
   transform-origin:8px 50%; transform:translateY(-50%) rotate(-6deg);
   filter:drop-shadow(.6px 1px .9px #44270959);
 }
-#alphabetTitle .type-icon {
-  width:28px; height:26px; right:6%; top:50%; transform:translateY(-50%);
-  color:var(--wine);
-}
-#paperSlot svg { opacity:0; }
 /* Freestanding typewriter. The whole key cell, including the gaps, is tappable. */
 #alphabetPanel {
   --safe-x:max(env(safe-area-inset-left),env(safe-area-inset-right));
@@ -882,7 +886,7 @@ dialog.leaving { pointer-events:none; }
   content:""; position:absolute; inset:auto 0 0; height:18px; pointer-events:none;
   background:linear-gradient(transparent,#55331966);
 }
-#alphabetTitle button {
+#alphabetTitle .letter-key {
   flex:1; display:flex; align-items:stretch; min-width:0; justify-content:flex-start;
   appearance:none; padding:0; background:transparent; border:none; color:inherit; user-select:none;
 }
@@ -1172,10 +1176,12 @@ dialog.leaving { pointer-events:none; }
               <div id="alphabetTitle" role="group" aria-label="Cream letters on paper" aria-live="polite" aria-atomic="true">
                 <button class="letter-key" type="button" id="first" value="F" aria-label="First letter, F" aria-controls="alphabetPanel" aria-haspopup="dialog" disabled><span id="firstValue">F</span></button>
                 <button class="letter-key" type="button" id="second" value="K" aria-label="Second letter, K" aria-controls="alphabetPanel" aria-haspopup="dialog" disabled><span id="secondValue">K</span></button>
-                <svg class="type-icon" aria-hidden="true" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M8 11V2h16v9M12 6h8M3 9h5m16 0h5M5 11h22l3 12q0 2-2 2H4q-2 0-2-2zM10 22h12"/>
-                  <path d="M8 15h16M9.5 18.5h13" stroke-dasharray=".6 3.2"/>
-                </svg>
+                <button type="button" id="openTypewriter" aria-label="Open typewriter" title="Open typewriter" aria-controls="alphabetPanel" aria-haspopup="dialog" disabled>
+                  <svg class="type-icon" aria-hidden="true" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 11V2h16v9M12 6h8M3 9h5m16 0h5M5 11h22l3 12q0 2-2 2H4q-2 0-2-2zM10 22h12"/>
+                    <path d="M8 15h16M9.5 18.5h13" stroke-dasharray=".6 3.2"/>
+                  </svg>
+                </button>
               </div>
             </div>
             <div class="menu">
@@ -1617,6 +1623,7 @@ function finishClose(panel) {
       button.setAttribute('aria-controls','alphabetPanel');
       button.setAttribute('aria-haspopup','dialog');
     });
+    openTypewriter.disabled=false;
     openedFrom.focus({preventScroll:true});
   }
   if (panel===letterPanel||panel===alphabetPanel) placePhoto(true);
@@ -1748,7 +1755,8 @@ function update(){clearExport();rebuild();render(ctx,phase()/TURN*tau);
 const alphabetPanel=$('alphabetPanel'), alphabet=$('alphabet');
 const paper=inputs, letterSheet=$('alphabetTitle'), applyLetters=$('applyLetters'), backspace=$('backspace');
 const leftKey=$('moveLeft'), rightKey=$('moveRight'), deleteKey=$('deleteForward');
-let openedFrom;
+const openTypewriter=$('openTypewriter');
+let openedFrom,placingFocus=false;
 // Only Done commits the pair, so dismissing the machine also preserves a prepared GIF.
 let draft=[],caret=0,activeSlot=0,draftPending=false;
 // Coalesce rapid keystrokes in tick(). Redraw at the current angle even when paused.
@@ -1795,10 +1803,16 @@ function selectSlot(position,typed=false){
   rightKey.disabled=caret===paper.length;
   deleteKey.disabled=!draft[caret];
 }
+// A Tab stop selects a letter. Moving focus after a keystroke must preserve the caret.
+function focusPaper(){
+  placingFocus=true;
+  try { paper[activeSlot].focus({preventScroll:true}); }
+  finally { placingFocus=false; }
+}
 function moveCaret(position){
   if(!alphabetPanel.open||alphabetPanel.classList.contains('leaving'))return;
   selectSlot(position);
-  paper[activeSlot].focus({preventScroll:true});
+  focusPaper();
 }
 leftKey.onclick=()=>moveCaret(caret-1);
 rightKey.onclick=()=>moveCaret(caret+1);
@@ -1848,22 +1862,29 @@ const choices=[...'QWERTYUIOP',...'ASDFGHJKL',...'ZXCVBNM',''].map(value=>{
   button.append(label);
   button.onclick=event=>{
     chooseLetter(inputs[activeSlot],value);
-    if(event?.detail)paper[activeSlot].focus({preventScroll:true});
+    if(event?.detail)focusPaper();
   };
   alphabet.insertBefore(button,value?leftKey:applyLetters);
   return button;
 });
-function showAlphabet(input){
-  if(input.disabled||alphabetPanel.open)return;
-  openedFrom=input;
+function showAlphabet(input,opener=input){
+  if(input.disabled||opener.disabled||alphabetPanel.open)return;
+  openedFrom=opener;
+  openTypewriter.disabled=true;
   draft=savedPair();
   paper.forEach(button=>{
     button.removeAttribute('aria-haspopup');
     button.removeAttribute('aria-controls');
   });
-  selectSlot(inputs.indexOf(input));
   openPanel(alphabetPanel);
-  input.focus({preventScroll:true});
+  moveCaret(inputs.indexOf(input));
+}
+openTypewriter.onclick=()=>showAlphabet(inputs.find(input=>!input.value)||inputs[0],openTypewriter);
+function enterLetter(input,value){
+  chooseLetter(input,value);
+  if(!alphabetPanel.open)return;
+  if(caret===paper.length)applyLetters.focus({preventScroll:true});
+  else focusPaper();
 }
 // Physical keyboards can still enter letters, including when the picker is closed.
 function letterShortcut(event,input){
@@ -1881,8 +1902,7 @@ function letterShortcut(event,input){
     }
     return;
   }
-  chooseLetter(input,key.toUpperCase());
-  if(alphabetPanel.open)(input===inputs[0]?paper[1]:applyLetters).focus();
+  enterLetter(input,key.toUpperCase());
 }
 function pasteLetter(event,input){
   if(alphabetPanel.classList.contains('leaving'))return;
@@ -1893,10 +1913,13 @@ function pasteLetter(event,input){
     applyLetters.focus();
   }else if(/^[a-z]$/i.test(text||'')){
     event.preventDefault();
-    chooseLetter(input,text.toUpperCase());
+    enterLetter(input,text.toUpperCase());
   }
 }
 inputs.forEach((input,i)=>{
+  input.onfocus=()=>{
+    if(alphabetPanel.open && !placingFocus && !alphabetPanel.classList.contains('leaving'))selectSlot(i);
+  };
   input.onclick=()=>{
     if(alphabetPanel.classList.contains('leaving'))return;
     if(alphabetPanel.open)moveCaret(i);
@@ -2007,7 +2030,7 @@ $('form').onsubmit=async e=>{
  exportPanel.querySelector('.done span').textContent='Hide';
  $('exportTitle').firstElementChild.textContent='Saving GIF';
  if(pendingAdjustment){cancelAnimationFrame(pendingAdjustment);pendingAdjustment=0;applyAdjustments()}
- const controls=[...inputs,...sliders,...qualityChoices,$('resetShape'),$('openLetters'),$('openQuality'),$('reset'),$('play')];
+ const controls=[...inputs,$('openTypewriter'),...sliders,...qualityChoices,$('resetShape'),$('openLetters'),$('openQuality'),$('reset'),$('play')];
  controls.forEach(el=>el.disabled=true);$('download').hidden=true;
  clearExport();
  $('saveLabel').textContent='Saving…';
@@ -2057,7 +2080,7 @@ async function start(){
  const params=new URLSearchParams(location.search);
  inputs.forEach(el=>{const value=params.get(el.id);if(value&&/^[a-z]$/i.test(value))setLetter(el,value.toUpperCase())});
  rebuild();epoch=performance.now();playing=params.get('paused')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;playbackLabel();render(ctx,0);
- [...inputs,...sliders,$('resetShape'),$('play'),$('save'),$('reset'),$('openLetters'),$('openQuality')].forEach(el=>el.disabled=false);
+ [...inputs,$('openTypewriter'),...sliders,$('resetShape'),$('play'),$('save'),$('reset'),$('openLetters'),$('openQuality')].forEach(el=>el.disabled=false);
  $('loading').hidden=true;requestAnimationFrame(tick);
 }
 start().catch(()=>{$('loading').textContent='The coffee image could not load. Reload the page to try again.'});
