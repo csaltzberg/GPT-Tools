@@ -223,7 +223,6 @@ figure {
 canvas { display: block; width: 100%; height: auto; aspect-ratio: 1536 / 867; }
 /* Keep each torn end on the backing, with the crease over the print edge. */
 #livePhoto { --strip:clamp(60px,9vw,106px); }
-#photoSlot #livePhoto { --strip:clamp(52px,8.5vw,84px); }
 .tape {
   --length:var(--strip);
   --anchor:calc(-1px - .21 * var(--length));
@@ -238,16 +237,15 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 1536 / 867; }
 }
 @media (max-width:700px) {
   #livePhoto { --strip:clamp(52px,17vw,72px); }
-  #photoSlot #livePhoto { --strip:clamp(48px,15vw,64px); }
 }
 @media (max-height:685px) {
-  #livePhoto, #photoSlot #livePhoto { --strip:clamp(45px,14vw,56px); }
+  #livePhoto { --strip:clamp(45px,14vw,56px); }
 }
 @media (min-width:520px) and (max-height:550px) {
-  #livePhoto, #photoSlot #livePhoto { --strip:clamp(39px,calc(17dvh - 12px),58px); }
+  #livePhoto { --strip:clamp(39px,calc(17dvh - 12px),58px); }
 }
 @media (min-width:520px) and (max-height:340px) {
-  #livePhoto, #photoSlot #livePhoto { --strip:40px; }
+  #livePhoto { --strip:40px; }
 }
 figcaption {
   display: flex; justify-content: space-between; align-items: center;
@@ -340,7 +338,7 @@ button, a { touch-action: manipulation; }
   flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor;
   stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
 }
-#photoHome, #photoSlot, .controls { min-width: 0; }
+#photoHome, .controls { min-width: 0; }
 #loading, .status { text-align: center; font: bold .875rem/1.4 var(--mono); }
 #loading { padding-top: 10px; }
 dialog {
@@ -349,12 +347,10 @@ dialog {
   overscroll-behavior: contain; overflow: auto; margin: auto;
   filter: drop-shadow(0 8px 18px #10090566);
 }
-#letterPanel { width: min(900px, 96vw); filter:none; }
 #letterPanel .file-cover { filter:drop-shadow(0 8px 18px #10090566); }
-#letterPanel.travelling #livePhoto { z-index:1; }
+#letterPanel.travelling .editor-photo { z-index:2; }
 .tape { transform-origin:center; }
 .tab-head { height:46px; }
-.letter-body { display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; gap: 26px; }
 .adjustments { gap: 10px; }
 .adjustment label { font-size: .98rem; }
 .adjustment output { font-size: .95rem; }
@@ -505,38 +501,6 @@ dialog.leaving { pointer-events:none; }
   overflow:visible; fill:none; stroke:#aa221c; stroke-linecap:round; stroke-linejoin:round;
 }
 .quality-choice input:not(:checked) + .pencil { display:none; }
-/* The three exposures share one strip, with the selected frame in full color. */
-.quality fieldset { --film:clamp(54px,18vw,84px); position:relative; }
-@media (min-width:315px) and (forced-colors:none) {
-  .quality-choice { padding-right:calc(var(--film) + 7px); }
-}
-@media (min-width:520px) and (max-height:550px) {
-  .quality fieldset { --film:70px; }
-}
-.quality fieldset::before {
-  content:""; position:absolute; top:0; bottom:0; right:3px; width:var(--film);
-  pointer-events:none; z-index:1;
-  --sprockets:repeating-linear-gradient(#ecd5a6 0 4px,transparent 4px 9px);
-  background:var(--sprockets) left 3px top 2px / 4px 100% no-repeat,
-    var(--sprockets) right 3px top 2px / 4px 100% no-repeat,
-    linear-gradient(100deg,#463124,#1b1714 28%,#2e211b 75%,#503423);
-  box-shadow:0 1px 2px #46281170,inset 1px 0 #fff3cf42,inset -1px 0 #170c08a3;
-}
-.quality-choice .film-still {
-  position:absolute; z-index:2; right:13px; top:50%; transform:translateY(-50%);
-  width:calc(var(--film) - 20px); height:min(calc(100% - 9px),calc(var(--film) * 1.22 - 24px));
-  object-fit:cover; object-position:55% center; pointer-events:none;
-  outline:1px solid #0a0807; filter:sepia(.72) saturate(.72) brightness(.72);
-}
-.quality-choice input:checked ~ .film-still {
-  filter:none; outline:1px solid #f2d599; box-shadow:0 0 0 2px #973721;
-}
-@media (max-width:360px) {
-  .quality-choice small { font-size:.78rem; }
-}
-@media (max-width:314px), (forced-colors:active) {
-  .quality fieldset::before, .quality-choice .film-still { display:none; }
-}
 @media (forced-colors:active) {
   .adjustment input[type="range"] { appearance:auto; }
 }
@@ -557,7 +521,7 @@ dialog.leaving { pointer-events:none; }
   /* A transition can turn around at the current darkness on a quick dismissal. */
   dialog[open]::backdrop { opacity:1; transition:opacity .25s linear; }
   dialog[open].leaving::backdrop { opacity:0; transition-duration:.20s; }
-  #alphabetPanel[open]::backdrop { transition-duration:.70s; }
+  :is(#alphabetPanel,#letterPanel)[open]::backdrop { transition-duration:.70s; }
   @starting-style { dialog[open]::backdrop { opacity:0; } }
   .file-place .menu-button:is(:hover,:focus-visible,:active) .file-title::after,
   .adjustment:focus-within label::after, .quality-choice:has(:checked) b::after {
@@ -575,7 +539,6 @@ dialog.leaving { pointer-events:none; }
   .item-heading { gap: 8px; }
   .item-heading h2 { font-size: 1.4rem; }
   .item-number { letter-spacing: .04em; }
-  .letter-body { gap: 18px; }
 }
 @media (max-width: 700px) {
   .hero-inner { padding: max(10px,env(safe-area-inset-top)) 14px 12px; }
@@ -592,12 +555,10 @@ dialog.leaving { pointer-events:none; }
   figcaption { padding: 5px 4px; gap: 4px; }
   figcaption span { margin-top: 2px; }
   .fields { margin: 11px 0 13px; }
-  dialog, #letterPanel {
+  dialog {
     margin: auto auto 0; width: 100%; max-width: 560px; max-height: calc(100dvh - 8px - env(safe-area-inset-top));
   }
-  .letter-body { grid-template-columns: minmax(0,1fr); gap: 18px; }
   .paper { padding: 18px 18px calc(16px + var(--bottom)); }
-  #photoSlot { width: min(100%, 55dvh); margin: auto; }
   .actions { margin-top: 8px; }
   .adjustments { gap: 7px; }
 }
@@ -626,9 +587,7 @@ dialog.leaving { pointer-events:none; }
   .fields { height: 60px; }
   .paper { padding: 13px 16px calc(10px + var(--bottom)); }
   .adjustments { gap: 1px; }
-  .letter-body { gap: 12px; }
   .actions { margin-top: 6px; }
-  #photoSlot { width: min(100%, calc((100dvh - 415px - var(--bottom) - env(safe-area-inset-top)) * 1.77 + 16px)); min-width: 150px; }
 }
 @media (max-width: 360px) {
   .item-heading { gap: 7px; }
@@ -658,15 +617,15 @@ dialog.leaving { pointer-events:none; }
   .masthead { display: none; }
   .desk { max-width: 960px; width: 100%; padding: 5px 12px calc(9px + var(--bottom)); }
   .layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(236px, 40%); align-items: center; gap: 16px; padding: clamp(8px, 3dvh, 12px); }
-  #photoHome, #photoSlot { container-type: normal; width: min(100%, calc((100dvh - 115px - var(--bottom)) * 1.77)); margin: auto; }
+  #photoHome { container-type: normal; width: min(100%, calc((100dvh - 115px - var(--bottom)) * 1.77)); margin: auto; }
   #photoHome figure { width: 100%; }
   .item-heading { margin: 0; }
   .item-heading h2 { font-size: 1.22rem; }
   .item-number { display: none; }
   .item-heading { gap: 6px; }
   #reset { flex: none; }
-  #photoHome figcaption span, #photoSlot figcaption span { font-size: .72rem; }
-  #photoHome .play, #photoSlot .play { min-width: 68px; padding-inline: 7px; }
+  #photoHome figcaption span { font-size: .72rem; }
+  #photoHome .play { min-width: 68px; padding-inline: 7px; }
   .card { width: 32px; height: 42px; }
   #reset { flex-direction: column; font-size: .75rem; }
   aside { --paper-edge:6px; padding: 0; border: 0; }
@@ -674,13 +633,9 @@ dialog.leaving { pointer-events:none; }
   .fields { height: 54px; }
   figcaption { padding: 3px; }
   .paper { padding: 10px 15px calc(8px + var(--bottom)); }
-  #letterPanel { max-width: 900px; width: 96vw; }
   dialog { max-height: calc(100dvh - 6px); }
-  .letter-body { grid-template-columns: minmax(0,1.25fr) minmax(220px,1fr); gap: 16px; }
   .actions { margin-top: 5px; }
-  .quality-choice { min-height: 50px; padding-block: 4px; }
   #qualityPanel, #exportPanel { margin: auto; }
-  #photoSlot { max-width: calc((100dvh - 151px - var(--bottom)) * 1.77); }
   .adjustments { gap: 0; }
   .adjustment input[type="range"] { height: 36px; }
   .adjustment label { font-size: .87rem; }
@@ -691,7 +646,6 @@ dialog.leaving { pointer-events:none; }
   .masthead { display: none; }
 }
 @media (max-width: 700px) and (max-height: 625px) {
-  #photoSlot figcaption { padding-block: 1px; }
   .adjustment input[type="range"] { height: 38px; }
   .adjustment label { font-size: .9rem; }
 }
@@ -718,12 +672,7 @@ dialog.leaving { pointer-events:none; }
 
 
 /* Compact folders leave clearance for thumb controls and home indicators. */
-@media (max-width: 700px) and (min-height: 551px) {
-  #photoSlot { max-width: max(150px,calc((100dvh - 426px - env(safe-area-inset-top) - var(--bottom)) * 1.77 + 16px)); }
-}
 @media (min-width:520px) and (max-height:550px) {
-  #letterPanel { margin: auto; }
-  #photoSlot { max-width: calc((100dvh - 160px - var(--bottom)) * 1.77); }
   .paper { padding-bottom:calc(11px + var(--bottom)); }
   .actions { margin-top: 6px; }
   #exportPanel { width:min(94vw,690px);max-width:96vw; }
@@ -737,10 +686,6 @@ dialog.leaving { pointer-events:none; }
   .adjustment label { font-size:.9rem; }
 }
 @media (max-width:519px) and (max-height:550px) {
-  #photoSlot { width:min(100%,47dvh); }
-  #photoSlot figcaption div { display:none; }
-  #photoSlot figcaption { padding:0; }
-  #photoSlot .play { position:absolute; bottom:5px; right:4px; background:#f3e4c7ef; }
   .adjustment input[type="range"] { height:32px; }
 }
 @media (forced-colors:active) {
@@ -945,6 +890,7 @@ dialog.leaving { pointer-events:none; }
   }
   #letterFile .file-cover { right:calc(-100% - 1px); bottom:calc(-1 * (var(--reveal) + var(--save-h) + var(--foot))); }
   #qualityFile #openQuality { --lean:.65deg; }
+  #qualityFile #filmPocket { top:-16px; left:56%; width:36px; }
   #qualityFile .file-cover { top:3px; left:calc(-100% - 1px); }
   .menu .file-ink, #qualityFile #openQuality .file-ink {
     width:100%; gap:0; padding:0 10px 0 14px; justify-content:center;
@@ -959,8 +905,84 @@ dialog.leaving { pointer-events:none; }
   .file-face { background:Canvas; border:1px solid ButtonText; }
 }
 
-/* Freestanding typewriter. The whole key cell, including the gaps, is tappable. */
-#alphabetPanel {
+/* One strip of five frames. Only the leader is visible behind the closed file. */
+#filmPocket {
+  position:absolute; z-index:-2; overflow:clip; overflow-clip-margin:6px;
+  width:clamp(32px,calc(100% - var(--tab) - 9px),54px); aspect-ratio:1.16;
+  left:clamp(23px,calc((100% - var(--tab)) * .55),58px);
+  top:calc(var(--ledge) - 29px); transform:translateX(-50%);
+}
+#filmPocket #filmStrip { clip-path:inset(-4px -4px 80%); }
+#qualityFile .menu-button:enabled #filmStrip { pointer-events:auto; cursor:pointer; }
+.quality-grid {
+  /* Bound the pitch by the room available beside the text and above Done. */
+  --pitch:min(clamp(44px,calc(30vw - 51px),68px),
+    max(28px,calc((100dvh - 166px - env(safe-area-inset-top) - var(--bottom)) / 5.18)));
+  position:relative; display:grid; align-items:center; height:calc(5.18 * var(--pitch));
+}
+.quality-choice {
+  height:max(44px,calc(.965926 * var(--pitch))); min-height:0;
+  padding:0 0 0 12px; gap:12px;
+}
+.quality-choice small { font-size:clamp(.75rem,3.4vw,.875rem); white-space:nowrap; }
+#filmBay {
+  /* Project the frame centers onto the three level radio rows at 15 degrees. */
+  position:absolute; z-index:1; top:calc(50% - 2.414815 * var(--pitch)); right:4px;
+  width:calc(1.16 * var(--pitch)); height:var(--pitch);
+}
+#filmStrip {
+  --sprockets:repeating-linear-gradient(#efdfbc 0 44%,transparent 44% 100%);
+  position:absolute; inset:0 0 auto; height:500%; transform:rotate(15deg);
+  transform-origin:50% 0; display:grid; grid-template-rows:repeat(5,1fr);
+  padding-inline:14%; border-radius:1px;
+  background:
+    var(--sprockets) 5% 0/5.8% 3.333333% repeat-y,
+    var(--sprockets) 95% 0/5.8% 3.333333% repeat-y,
+    linear-gradient(100deg,#4c382a,#201914 21%,#221915 80%,#4c3224);
+  box-shadow:0 1px 3px #46281180,inset 1px 0 #ffe7b957,inset -1px 0 #150c0691;
+}
+#filmStrip > span {
+  position:relative; display:block; min-width:0; min-height:0; margin-block:6%;
+  background:#251913; box-shadow:0 0 0 1px #090602;
+}
+#filmStrip .film-blank {
+  background:linear-gradient(131deg,#251b15,#493225 50%,#31221a);
+  box-shadow:inset 0 0 6px #100b08c4,0 0 0 1px #120e0b;
+}
+.film-still {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  filter:sepia(.72) saturate(.72) brightness(.72);
+}
+#filmBay .exposure { cursor:pointer; }
+.quality:has(#qSmall:checked) #stillSmall,
+.quality:has(#qStandard:checked) #stillStandard,
+.quality:has(#qHigh:checked) #stillHigh {
+  filter:none; outline:1px solid #f2d599; box-shadow:0 0 0 2px #973721;
+}
+@media (max-width:370px) {
+  .quality-choice { padding-left:9px; gap:9px; }
+  .quality-choice .pencil { left:-6px; }
+  .quality-choice small { font-size:.75rem; }
+}
+@media (max-width:322px) {
+  .quality-choice small { font-size:.71rem; letter-spacing:-.03em; }
+}
+@media (max-width:308px) {
+  .quality-choice small { width:9em; white-space:normal; line-height:1.13; }
+  .quality-choice span { line-height:1.04; }
+  .quality-choice { height:48px; }
+}
+@media (max-height:353px) {
+  #qualityPanel .paper { padding-block:9px calc(9px + var(--bottom)); }
+  .quality-choice b { font-size:1rem; }
+  .quality-choice span, .quality-choice small { line-height:1.13; }
+}
+@media (forced-colors:active) {
+  #filmStrip { forced-color-adjust:none; }
+}
+
+/* The live print is a sibling of either workspace, never part of the moving insert. */
+:is(#alphabetPanel,#letterPanel) {
   --safe-x:max(env(safe-area-inset-left),env(safe-area-inset-right));
   --room:calc(100dvh - env(safe-area-inset-top) - var(--bottom) - 14px);
   --across:calc(100vw - 6px - 2 * var(--safe-x));
@@ -969,67 +991,89 @@ dialog.leaving { pointer-events:none; }
   margin:auto; padding:1px 1px 7px;
   filter:none;
 }
-#alphabetPanel[open] {
+:is(#alphabetPanel,#letterPanel)[open] {
   display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto;
   row-gap:clamp(6px,1.6dvh,16px); align-items:center;
 }
-/* Frame the cup more closely while choosing letters, without changing the image or export. */
-#writerPhoto {
+/* The closer crop is for editing. The exported scene always stays full size. */
+.editor-photo {
   container:writer / size; min-width:0; min-height:0; align-self:stretch;
   display:grid; place-items:center;
 }
-#writerPhoto .tape { display:none; }
-#writerPhoto figure {
+.editor-photo .tape { display:none; }
+.editor-photo figure {
   --footer:52px; --frame-width:calc(100cqw - 22px);
   --shot:min(calc(var(--frame-width) - 16px),calc(100cqh - var(--footer) - 29px));
   width:min(var(--frame-width),calc(1.38 * var(--shot) + 16px));
   padding:7px 7px 0;
 }
-#writerPhoto .print-stock {
+.editor-photo .print-stock {
   box-shadow:inset 0 1px #fff9dfbf,0 3px 9px #0d0704a8;
 }
-#writerPhoto .photo { height:var(--shot); }
-#writerPhoto .viewfinder { height:100%; overflow:hidden; }
-#writerPhoto canvas {
+.editor-photo .photo { height:var(--shot); }
+.editor-photo .viewfinder { height:100%; overflow:hidden; }
+.editor-photo canvas {
   --magnification:1.17; height:100%; object-fit:cover; object-position:58% 48%;
   transform:scale(var(--magnification));
 }
 /* The frame changes aspect ratio while the actual picture keeps its proportions. */
-#alphabetPanel.travelling #writerPhoto .photo { background:none; border-color:transparent; }
-#alphabetPanel.travelling #writerPhoto .viewfinder {
+:is(#alphabetPanel,#letterPanel).travelling .editor-photo .photo { background:none; border-color:transparent; }
+:is(#alphabetPanel,#letterPanel).travelling .editor-photo .viewfinder {
   position:absolute; top:0; left:0; width:100%; contain:layout;
   outline:1px solid #6f5b45;
 }
-#alphabetPanel.travelling #writerPhoto .tape { display:block; opacity:0; }
-#writerPhoto figcaption { padding:4px 1px; gap:3px; }
-#writerPhoto .play { min-width:74px; padding-inline:7px; }
+:is(#alphabetPanel,#letterPanel).travelling .editor-photo .tape { display:block; opacity:0; }
+.editor-photo figcaption { padding:4px 1px; gap:3px; }
+.editor-photo .play { min-width:74px; padding-inline:7px; }
 @container writer (max-width:320px) or (max-height:296px) {
-  #writerPhoto figcaption span { display:none; }
+  .editor-photo figcaption span { display:none; }
 }
 @container writer (max-width:245px) {
-  #writerPhoto figcaption div { display:none; }
-  #writerPhoto .play { margin:auto; }
+  .editor-photo figcaption div { display:none; }
+  .editor-photo .play { margin:auto; }
 }
 @container writer (max-height:252px) {
-  #writerPhoto figure { --footer:7px; padding-bottom:7px; }
-  #writerPhoto figcaption { position:absolute; bottom:10px; right:10px; padding:0; }
-  #writerPhoto figcaption div { display:none; }
-  #writerPhoto .play {
+  .editor-photo figure { --footer:7px; padding-bottom:7px; }
+  .editor-photo figcaption { position:absolute; bottom:10px; right:10px; padding:0; }
+  .editor-photo figcaption div { display:none; }
+  .editor-photo .play {
     border-radius:50%; min-width:40px; min-height:40px; padding:0;
     font-size:0; gap:0; background:#ffefd4e8; box-shadow:0 1px 4px #20130980;
   }
 }
-/* Beside the keys on wide screens, above them on narrow screens. */
+/* The photo goes beside the editor on wide screens, above it on phones. */
 @media (min-width:1000px), (min-width:460px) and (orientation:landscape), (min-width:560px) and (max-height:680px) {
-  #alphabetPanel[open] {
+  :is(#alphabetPanel,#letterPanel)[open] {
     margin:auto; width:min(1190px,var(--across)); height:min(510px,var(--room));
     grid-template-columns:minmax(0,1fr) clamp(282px,59%,680px); grid-template-rows:minmax(0,1fr);
     gap:clamp(5px,1.6vw,23px);
   }
+  #letterPanel[open] {
+    width:min(1020px,var(--across));
+    grid-template-columns:minmax(0,1fr) clamp(260px,52%,500px);
+  }
 }
-#alphabetPanel::backdrop {
+:is(#alphabetPanel,#letterPanel)::backdrop {
   background:radial-gradient(ellipse at 50% 60%,#130e09aa,#090604db);
   backdrop-filter:blur(3px);
+}
+/* The editor already clears the safe area around the screen. */
+#letterPanel .paper { padding-bottom:clamp(12px,2.2dvh,24px); }
+@media (max-height:365px) {
+  #letterPanel .paper { padding:9px 14px; }
+  #letterPanel .adjustments { gap:0; }
+  #letterPanel .adjustment input { height:clamp(24px,calc(26dvh - 50px),36px); }
+  #letterPanel .adjustment label, #letterPanel .adjustment output { font-size:.84rem; line-height:1.18; }
+  #letterPanel .actions { margin-top:4px; }
+}
+@media (min-width:460px) and (max-width:580px) and (orientation:landscape) {
+  #letterPanel .tab-head .menu-button { font-size:24px; }
+}
+@media (max-width:459px) and (max-height:520px), (orientation:portrait) and (max-height:520px) {
+  #letterPanel .adjustment { align-items:center; grid-template-columns:1fr 32% 39px; gap:5px; }
+  #letterPanel .adjustment input { grid-column:2; grid-row:1; height:37px; }
+  #letterPanel .adjustment output { grid-column:3; grid-row:1; font-size:.8rem; }
+  #letterPanel .adjustment label { font-size:.8rem; line-height:1.15; }
 }
 .typewriter {
   --pitch:clamp(46px,9.6vw,63px);
@@ -1261,7 +1305,7 @@ dialog.leaving { pointer-events:none; }
   box-shadow:0 0 0 1px #0009,0 1px 1px #0008,inset 0 1px #fff8;
 }
 @media (max-width:700px) and (min-height:481px) {
-  #alphabetPanel { margin:auto auto calc(8px + var(--bottom)); }
+  :is(#alphabetPanel,#letterPanel) { margin:auto auto calc(8px + var(--bottom)); }
 }
 @media (max-width:520px) {
   .typewriter { --rim:5px; }
@@ -1451,6 +1495,15 @@ dialog.leaving { pointer-events:none; }
               </div>
               <div class="file-place" id="qualityFile">
                 <button id="openQuality" type="button" class="menu-button" aria-controls="qualityPanel" aria-haspopup="dialog" disabled>
+                  <span id="filmPocket" aria-hidden="true">
+                    <span id="filmStrip" aria-hidden="true">
+                      <span class="film-blank"></span>
+                      <span class="exposure"><canvas id="stillSmall" class="film-still" width="160" height="160" aria-hidden="true"></canvas></span>
+                      <span class="exposure"><canvas id="stillStandard" class="film-still" width="160" height="160" aria-hidden="true"></canvas></span>
+                      <span class="exposure"><canvas id="stillHigh" class="film-still" width="160" height="160" aria-hidden="true"></canvas></span>
+                      <span class="film-blank"></span>
+                    </span>
+                  </span>
                   <i class="file-cover" aria-hidden="true"><i class="file-face"></i></i>
                   <span class="file-ink">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1480,7 +1533,7 @@ dialog.leaving { pointer-events:none; }
   </div>
 </main>
 <dialog id="alphabetPanel" aria-label="Edit cream letters">
-  <div id="writerPhoto"></div>
+  <div id="writerPhoto" class="editor-photo"></div>
   <div class="typewriter">
     <div class="carriage">
       <div class="roller" aria-hidden="true"><div class="platen"><div id="feedMarks"></div></div></div>
@@ -1509,15 +1562,14 @@ dialog.leaving { pointer-events:none; }
   </div>
 </dialog>
 <dialog id="letterPanel" aria-labelledby="letterTitle">
+  <div id="photoSlot" class="editor-photo"></div>
   <div class="sheet">
     <div class="tab-head">
       <button type="button" class="close" aria-label="Close letter settings">×</button>
     </div>
     <div class="paper">
       <div class="paper-stock" aria-hidden="true"></div>
-      <div class="letter-body">
-        <div id="photoSlot"></div>
-        <div class="controls">
+      <div class="controls">
           <div class="adjustments">
                 <div class="adjustment"><label for="shape">Stretch and curl</label><output for="shape" id="shapeValue">100%</output><input type="range" id="shape" min="0" max="200" step="1" value="100" aria-valuetext="100%" disabled></div>
                 <div class="adjustment"><label for="turnFirst">First letter rotation</label><output for="turnFirst" id="turnFirstValue">0°</output><input type="range" id="turnFirst" min="-180" max="180" step="1" value="0" aria-valuetext="0°" disabled></div>
@@ -1527,7 +1579,6 @@ dialog.leaving { pointer-events:none; }
             <button class="reset" id="resetShape" type="button" disabled>Reset sliders</button>
             <button type="button" class="done"><span>Done</span></button>
           </div>
-        </div>
       </div>
     </div>
   </div>
@@ -1539,11 +1590,14 @@ dialog.leaving { pointer-events:none; }
     </div>
     <div class="paper">
       <div class="paper-stock" aria-hidden="true"></div>
-      <fieldset><legend>GIF export quality</legend>
-                <label class="quality-choice"><input type="radio" name="quality" value="Small" data-width="480" data-height="271" data-fps="10"><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg><span><b>Small</b><small>480 × 271 · 10 fps</small></span><canvas id="stillSmall" class="film-still" width="160" height="160" aria-hidden="true"></canvas></label>
-                <label class="quality-choice"><input type="radio" name="quality" value="Standard" data-width="960" data-height="542" data-fps="20" checked><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg><span><b>Standard</b><small>960 × 542 · 20 fps</small></span><canvas id="stillStandard" class="film-still" width="160" height="160" aria-hidden="true"></canvas></label>
-                <label class="quality-choice"><input type="radio" name="quality" value="High" data-width="1280" data-height="723" data-fps="25"><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg><span><b>High</b><small>1280 × 723 · 25 fps</small></span><canvas id="stillHigh" class="film-still" width="160" height="160" aria-hidden="true"></canvas></label>
-              </fieldset>
+      <div class="quality-grid">
+        <fieldset><legend>GIF export quality</legend>
+                <label class="quality-choice"><input type="radio" id="qSmall" name="quality" value="Small" data-width="480" data-height="271" data-fps="10"><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg><span><b>Small</b><small>480 × 271 · 10 fps</small></span></label>
+                <label class="quality-choice"><input type="radio" id="qStandard" name="quality" value="Standard" data-width="960" data-height="542" data-fps="20" checked><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg><span><b>Standard</b><small>960 × 542 · 20 fps</small></span></label>
+                <label class="quality-choice"><input type="radio" id="qHigh" name="quality" value="High" data-width="1280" data-height="723" data-fps="25"><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg><span><b>High</b><small>1280 × 723 · 25 fps</small></span></label>
+        </fieldset>
+        <div id="filmBay"></div>
+      </div>
       <div class="actions"><button type="button" class="done"><span>Done</span></button></div>
     </div>
   </div>
@@ -1889,45 +1943,39 @@ function printBounds(){
     livePhoto.querySelector('figcaption').firstElementChild
   ].map(el=>({el,rect:el.getBoundingClientRect()}));
 }
-function movePrint(effects,timing,shift,writer=false){
+function editorTiming(closing) {
+  return {duration:closing?790:930,direction:closing?'reverse':'normal',fill:'both'};
+}
+function movePrint(effects,timing){
   const parts=printBounds();
-  // Keep the full writer clock, even after docking, for seamless mid-flight reversals.
+  // Use the same track for both editors, including the hold after docking.
   function carry(el,start,end){
-    const frames=writer
-      ? [{...start,easing:'cubic-bezier(.32,0,.28,1)'},{...end,offset:.6},end]
-      : [start,end];
-    effects.push(el.animate(frames,timing));
+    effects.push(el.animate([
+      {...start,easing:'cubic-bezier(.32,0,.28,1)'},{...end,offset:.6},end
+    ],timing));
   }
   for(const [i,{el,rect:to}] of parts.entries()){
     const from=deskPrint[i].rect;
     if(!to.width || !from.width)continue;
-    const x=from.left-to.left+(from.width-to.width)/2;
-    const y=from.top-to.top+(from.height-to.height)/2-shift;
-    let sx=1,sy=1;
-    if(el.classList.contains('print-stock')){
-      sx=from.width/to.width;
-      sy=from.height/to.height;
-    }else if(el.classList.contains('photo')){
-      // The desk and settings use the full print. In the writer, move the
-      // clipping window from the desk bounds and ease into the closer crop.
-      if(writer){
-        const frame=(rect)=>({
-          transform:'translate('+(rect.left-to.left)+'px,'+(rect.top-to.top)+'px)',
-          width:(rect.width-2)+'px', height:(rect.height-2)+'px'
-        });
-        carry(el.querySelector('.viewfinder'),frame(from),frame(to));
-        carry(preview,{transform:'scale(1)'},{transform:'scale(var(--magnification))'});
-        continue;
-      }
-      sx=sy=(from.width-2)/(to.width-2);
-    }else if(el.classList.contains('tape')){
-      sx=sy=from.width/to.width;
+    if(el.classList.contains('photo')){
+      // Resize the clipping window independently of the undistorted coffee.
+      const frame=rect=>({
+        transform:'translate('+(rect.left-to.left)+'px,'+(rect.top-to.top)+'px)',
+        width:(rect.width-2)+'px',height:(rect.height-2)+'px'
+      });
+      carry(el.querySelector('.viewfinder'),frame(from),frame(to));
+      carry(preview,{transform:'scale(1)'},{transform:'scale(var(--magnification))'});
+      continue;
     }
+    const x=from.left-to.left+(from.width-to.width)/2;
+    const y=from.top-to.top+(from.height-to.height)/2;
+    const stock=el.classList.contains('print-stock'),tape=el.classList.contains('tape');
+    const sx=stock||tape?from.width/to.width:1;
+    const sy=stock?from.height/to.height:sx;
     const flip=el.classList.contains('tape-right')?-1:1;
     const start={transform:'translate('+x+'px,'+y+'px) scale('+(flip*sx)+','+sy+')'};
     const end={transform:'translate(0,0) scale('+flip+',1)'};
-    if(writer && el.classList.contains('tape')){
-      // Release the tape on the desk. It never rides into the typing view.
+    if(tape){
       effects.push(el.animate([{...start,opacity:1},{...start,opacity:0,offset:.095},{...start,opacity:0}],timing));
     }else carry(el,start,end);
   }
@@ -1974,6 +2022,7 @@ function finishClose(panel) {
   }
   if(panel!==alphabetPanel){
     const {button,place}=files.get(panel);
+    if(panel===$('qualityPanel'))$('filmPocket').append($('filmStrip'));
     place.append(button);
     button.removeAttribute('aria-label');
     button.setAttribute('aria-haspopup','dialog');
@@ -1995,7 +2044,7 @@ function moveWriter(panel,closing,effects){
   const h=slot.height, dx=desk.left-slot.left+(desk.width-slot.width)/2;
   const dy=desk.top-slot.top, lip=h<=38?0:14;
   const ink=$('first').getBoundingClientRect(), bias=slot.top+desk.height/2-ink.top-ink.height/2;
-  const timing={duration:closing?790:930,direction:closing?'reverse':'normal',fill:'both'};
+  const timing=editorTiming(closing);
   const glide='cubic-bezier(.32,0,.28,1)', feed='cubic-bezier(.4,0,.45,1)', roll='cubic-bezier(.22,.58,.3,1)';
   const dock=.32, behind=.715, front=.735;
   const length=slot.width*22/17, room=window.innerHeight-12;
@@ -2030,7 +2079,7 @@ function moveWriter(panel,closing,effects){
   track(letterSheet.querySelector('svg'),[
     {transform:'translateX('+(desk.width-slot.width)*.44+'px)',opacity:1},{opacity:0,offset:.18},{opacity:0}
   ]);
-  movePrint(effects,timing,0,true);
+  movePrint(effects,timing);
   // The lower edge of the visible page follows the top of the moving roller.
   for(const el of panel.querySelectorAll('.roller,.carriage-scale,.key-deck')){
     track(el,[
@@ -2081,13 +2130,17 @@ function measureFile({button,next},stacked){
     }
   }
   const mask='polygon(-16px -16px,'+right+' -16px,'+edge.join(',')+')';
-  return {cover,face,box,outline,marks,mask};
+  const pocket=stacked && button===$('openQuality')?$('filmPocket').getBoundingClientRect():null;
+  return {cover,face,box,outline,marks,mask,pocket};
 }
 function moveFile(panel,closing,effects){
   panel.classList.add('travelling');
   const file=files.get(panel),from=folderOrigin,to=measureFile(file,false);
-  const timing={duration:closing?425:510,direction:closing?'reverse':'normal',
-    easing:'cubic-bezier(.36,0,.22,1)',fill:'both'};
+  const letter=panel===letterPanel, quality=panel===$('qualityPanel');
+  const clock=letter?editorTiming(closing):{
+    duration:closing?425:510,direction:closing?'reverse':'normal',fill:'both'
+  };
+  const timing={...clock,easing:letter?'cubic-bezier(.32,0,.18,1)':'cubic-bezier(.36,0,.22,1)'};
   function fly(el,frames){
     const effect=el.animate(frames,timing);
     effects.push(effect);
@@ -2114,9 +2167,9 @@ function moveFile(panel,closing,effects){
       {transform:offset(0,0)+' scale(1)'+tilt}]);
   }
   // Pull the insert up inside the cover. Keep the live print on its own path.
-  const hasPrint=panel===letterPanel && deskPrint;
-  if(hasPrint)movePrint(effects,timing,0);
-  const inserts=panel.querySelectorAll(hasPrint?'.paper-stock,.controls':'.paper');
+  if(letter)movePrint(effects,clock);
+  if(quality)unspoolFilm(from.pocket,fly);
+  const inserts=panel.querySelectorAll(quality?'.paper-stock,fieldset,.actions':'.paper');
   for(const insert of inserts){
     fly(insert,[
       {transform:offset(dx*.6,dy*.6+16),clipPath:'inset(0 0 100%)',opacity:0},
@@ -2138,6 +2191,19 @@ function movePanel(panel,closing) {
   lead.onfinish=()=>{
     if(motion.get(panel)?.lead===lead)settleMotion(panel);
   };
+}
+// The first blank exposure sticks out above the tab. Uncover the rest
+// as that same piece of film travels onto the opened sheet.
+function unspoolFilm(pocket,fly){
+  const bay=$('filmBay').getBoundingClientRect();
+  if(!pocket?.width||!bay.width||!bay.height)return;
+  const x=pocket.left-bay.left+(pocket.width-bay.width)/2,y=pocket.top-bay.top;
+  const start='translate('+x+'px,'+y+'px) rotate(15deg) scale('+
+    pocket.width/bay.width+','+pocket.height/bay.height+')';
+  fly($('filmStrip'),[
+    {transform:start,clipPath:'inset(-4px -4px 80%)'},
+    {transform:'translate(0,0) rotate(15deg) scale(1,1)',clipPath:'inset(-4px -4px -4px)'}
+  ]);
 }
 // Capture three phases of the current lettering once when the folder opens.
 // Each square frame crops the same view, independent of GIF size and playback.
@@ -2169,7 +2235,10 @@ function openPanel(panel) {
     placePhoto(false,panel===letterPanel?slot:$('writerPhoto'));
   }
   if(panel===alphabetPanel)$('paperSlot').append(letterSheet);
-  if(panel===$('qualityPanel'))exposeFilm();
+  if(panel===$('qualityPanel')){
+    $('filmBay').append($('filmStrip'));
+    exposeFilm();
+  }
   if(panel===exportPanel && preparedFile)gifStart=performance.now();
   panel.showModal();
   panel.scrollTop=0;
@@ -2232,7 +2301,7 @@ for (const panel of document.querySelectorAll('dialog')) {
   panel.addEventListener('click',event=>{
     // The transparent area around the preview is also part of the backdrop.
     if(event.target===panel || event.target.classList?.contains('tab-head') ||
-       (isTypewriter && event.target===$('writerPhoto')))onClose();
+       (isTypewriter && event.target===$('writerPhoto')) || (panel===letterPanel && event.target===slot))onClose();
   });
 }
 
@@ -2499,6 +2568,13 @@ function prepareDelivery(file){
  $('status').textContent=preset.width+' × '+preset.height+' · '+preset.fps+' fps · '+(file.size/1000000).toFixed(1)+' MB';
 }
 const qualityChoices=Array.from(document.querySelectorAll('input[name="quality"]'));
+// Tapping a frame activates the same radio as tapping its description.
+$('filmStrip').querySelectorAll('.exposure').forEach((frame,i)=>{
+  frame.onclick=()=>{
+    const panel=$('qualityPanel');
+    if(panel.open && !panel.classList.contains('leaving'))qualityChoices[i].click();
+  };
+});
 qualityChoices.forEach(choice=>choice.addEventListener('change',()=>{
  $('qualityValue').textContent=choice.value;
  clearExport();
