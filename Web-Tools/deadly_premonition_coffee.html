@@ -351,6 +351,7 @@ dialog {
 .download:hover { background: #253522; }
 .share { background: #eadabe; color: var(--ink); border-color: var(--rule); }
 .share:hover { background: #f2e4c9; }
+#gifPreviewLink { display:block; }
 #gifImage {
   display: block; width: 100%; height: auto; object-fit: contain; max-height: 41dvh;
   margin: 12px auto 0; border: 5px solid #f6ead0; box-shadow: 1px 2px 6px #311d0d66;
@@ -1126,7 +1127,9 @@ dialog.leaving { pointer-events:none; }
       <progress id="progress" max="300" hidden aria-label="GIF export progress"></progress>
       <p class="status" id="status" role="status" aria-live="polite"></p>
       <div id="delivery" hidden>
-        <img id="gifImage" alt="Your exported coffee GIF. Touch and hold to save." width="1536" height="867">
+        <a id="gifPreviewLink" aria-label="Download the full coffee GIF" download>
+          <canvas id="gifImage" width="640" height="361" aria-hidden="true"></canvas>
+        </a>
         <div class="export-buttons">
           <a class="download" id="download" hidden>Download GIF</a>
           <button class="download share" type="button" id="share" hidden>Share GIF</button>
@@ -1410,7 +1413,22 @@ function render(target,angle){
  target.setTransform(1,0,0,1,0,0);
 }
 function phase(){return playing?(offset+performance.now()-epoch)%TURN:offset}
-function tick(){if(playing&&!busy&&!document.hidden)render(ctx,phase()/TURN*tau);requestAnimationFrame(tick)}
+// Preview one frame at a time. Playing a full-size 375-frame GIF inline can
+// exhaust the browser's image cache, even after the download has finished.
+const gifContext=context($('gifImage'));
+let gifStart=0, gifFrame=-1, gifFps=20;
+function tick(){
+ if(!busy&&!document.hidden){
+  if(exportPanel.open&&preparedFile){
+   const frame=reduceMotion.matches?0:Math.floor((performance.now()-gifStart)%TURN*gifFps/1000);
+   if(frame!==gifFrame){
+    gifFrame=frame;
+    render(gifContext,frame*1000/(gifFps*TURN)*tau);
+   }
+  }else if(playing)render(ctx,phase()/TURN*tau);
+ }
+ requestAnimationFrame(tick);
+}
 function playbackLabel(){
  $('play').innerHTML=playing?'<svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M2 1h3v12H2zm7 0h3v12H9z"/></svg>Pause':'<svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 1l10 6-10 6z"/></svg>Play';
 }
@@ -1440,7 +1458,7 @@ function finishClose(panel) {
   stopMotion(panel);
   panel.close();
   if (panel===letterPanel) placePhoto(true);
-  if (panel===exportPanel) $('gifImage').removeAttribute('src');
+  if (panel===exportPanel) gifFrame=-1;
   panel.classList.remove('leaving');
 }
 function movePanel(panel,closing,deskPhoto) {
@@ -1491,7 +1509,7 @@ function openPanel(panel) {
     from=livePhoto.getBoundingClientRect();
     placePhoto(false);
   }
-  if(panel===exportPanel && localFileURL) $('gifImage').src=localFileURL;
+  if(panel===exportPanel && preparedFile)gifStart=performance.now();
   panel.showModal();
   panel.scrollTop=0;
   movePanel(panel,false,from);
@@ -1519,7 +1537,7 @@ for (const panel of document.querySelectorAll('dialog')) {
 
 function clearExport(){
  if(localFileURL){URL.revokeObjectURL(localFileURL);localFileURL=''}
- preparedFile=null;$('gifImage').removeAttribute('src');$('saveLabel').textContent='Save GIF';
+ preparedFile=null;gifFrame=-1;$('gifPreviewLink').removeAttribute('href');$('saveLabel').textContent='Save GIF';
  $('delivery').hidden=true;$('share').hidden=true;
  $('download').removeAttribute('href');
  $('download').hidden=true;$('status').textContent='';
@@ -1662,25 +1680,29 @@ function indexed(data){
 $('share').onclick=async()=>{
  const file=preparedFile;if(!file)return;
  try{await navigator.share({files:[file]})}
- catch(e){if(e.name!=='AbortError'){$('status').textContent='Sharing is unavailable here. Use Download GIF or hold the image to save it.'}}
+ catch(e){if(e.name!=='AbortError'){$('status').textContent='Sharing unavailable. Use Download GIF.'}}
 };
 function downloadFeedback(){
- $('status').textContent='Download requested. Hold the GIF to save it manually.';
+ $('status').textContent='Download requested. Hold preview for options.';
 }
-$('download').addEventListener('click',downloadFeedback);
+const downloadLinks=[$('download'),$('gifPreviewLink')];
+downloadLinks.forEach(link=>link.addEventListener('click',downloadFeedback));
 function prepareDelivery(file){
  preparedFile=file;
  localFileURL=URL.createObjectURL(file);
- const link=$('download');
- link.href=localFileURL;
- link.download=file.name;
- link.hidden=false;
- if($('exportPanel').open)$('gifImage').src=localFileURL;
+ for(const link of downloadLinks){
+  link.href=localFileURL;
+  link.download=file.name;
+ }
+ $('download').hidden=false;
+ gifStart=performance.now();
+ gifFrame=-1;
  $('delivery').hidden=false;
  $('saveLabel').textContent='View GIF';
  $('exportTitle').firstElementChild.textContent='GIF ready';
  try{$('share').hidden=!navigator.canShare?.({files:[file]})}catch{$('share').hidden=true}
  const preset=qualityChoices.find(choice=>choice.checked).dataset;
+ gifFps=Number(preset.fps);
  $('status').textContent=preset.width+' × '+preset.height+' · '+preset.fps+' fps · '+(file.size/1000000).toFixed(1)+' MB';
 }
 const qualityChoices=Array.from(document.querySelectorAll('input[name="quality"]'));
