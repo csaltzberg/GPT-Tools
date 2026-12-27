@@ -336,7 +336,7 @@ button, a { touch-action: manipulation; }
   padding: 3px; font-size: .82rem; color: #5b3021;
 }
 #reset:hover, .reset:hover { color: var(--red); text-decoration: underline; }
-#reset svg, .menu-button svg, .tab-head svg {
+#reset svg, .menu-button svg {
   flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor;
   stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
 }
@@ -350,10 +350,10 @@ dialog {
   filter: drop-shadow(0 8px 18px #10090566);
 }
 #letterPanel { width: min(900px, 96vw); filter:none; }
-#letterPanel .paper-stock { filter:drop-shadow(0 8px 18px #10090566); }
+#letterPanel .file-cover { filter:drop-shadow(0 8px 18px #10090566); }
 #letterPanel.travelling #livePhoto { z-index:1; }
 .tape { transform-origin:center; }
-.tab-head { position:relative; height:46px; }
+.tab-head { height:46px; }
 .letter-body { display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; gap: 26px; }
 .adjustments { gap: 10px; }
 .adjustment label { font-size: .98rem; }
@@ -406,7 +406,7 @@ body {
   font-family: var(--type); line-height: 1.15; letter-spacing: -.06em;
   font-size: clamp(1rem,13.4cqw,1.75rem); text-shadow: .35px .25px #381d10;
 }
-#editor-heading, .tab-head h2 span, figcaption strong, .menu-button span:first-of-type, .quality-choice b, .done span, #saveLabel {
+#editor-heading, figcaption strong, .file-title, .quality-choice b, .done span {
   -webkit-mask-image: var(--wear); mask-image: var(--wear);
 }
 figcaption strong, .download, .quality-choice b {
@@ -420,9 +420,9 @@ figcaption strong { font-size: clamp(.98rem, 1.3vw, 1.15rem); }
   content:''; flex: none; background: var(--pointer) center/contain no-repeat;
   width: 15px; height: 16px;
 }
-.menu-button span:first-of-type, .adjustment label, .quality-choice b { position:relative; }
+.file-title, .adjustment label, .quality-choice b { position:relative; }
 .adjustment:focus-within label { color:var(--wine); }
-.menu-button:is(:hover,:focus-visible,:active) span:first-of-type::after,
+.file-place .menu-button:is(:hover,:focus-visible,:active) .file-title::after,
 .adjustment:focus-within label::after, .quality-choice:has(:checked) b::after,
 #editor-heading::after {
   content: ''; pointer-events: none; position:absolute; left:-.08em; right:-.34em; bottom:-.15em;
@@ -435,7 +435,7 @@ figcaption strong { font-size: clamp(.98rem, 1.3vw, 1.15rem); }
 dialog::backdrop { background: #110b09b5; backdrop-filter: blur(2px); }
 dialog.travelling { overflow:visible; }
 dialog.leaving { pointer-events:none; }
-.sheet { --lip:6px; }
+.sheet { --lip:6px; position:relative; isolation:isolate; }
 .close {
   display:grid; place-items:center; min-width:46px; min-height:46px; color:#fff2cc;
   background:#271711d9; font: 1.7rem/1 var(--type); border:1px solid #a78755;
@@ -447,12 +447,9 @@ dialog.leaving { pointer-events:none; }
   position:relative; isolation:isolate;
   padding:clamp(16px,3vw,26px); border-top:5px solid transparent;
 }
-/* Fade the stock behind the travelling preview, leaving the coffee fully visible. */
+/* The insert slides over the same colored folder that left the desk. */
 .paper-stock {
-  position:absolute; inset:-5px 0 0; z-index:-1; pointer-events:none;
-  border-top:5px solid var(--rim-ink);
-  background:var(--stock),var(--paper) center / 342px auto;
-  box-shadow:inset 0 -3px 0 #4e281c4a,inset 0 1px #fff3c653;
+  position:absolute; inset:0; z-index:-1; pointer-events:none;
 }
 .paper-stock::before, .paper-stock::after {
   content:'';position:absolute;pointer-events:none;
@@ -562,7 +559,7 @@ dialog.leaving { pointer-events:none; }
   dialog[open].leaving::backdrop { opacity:0; transition-duration:.20s; }
   #alphabetPanel[open]::backdrop { transition-duration:.70s; }
   @starting-style { dialog[open]::backdrop { opacity:0; } }
-  .menu-button:is(:hover,:focus-visible,:active) span:first-of-type::after,
+  .file-place .menu-button:is(:hover,:focus-visible,:active) .file-title::after,
   .adjustment:focus-within label::after, .quality-choice:has(:checked) b::after {
     animation:underline .19s ease-out both; transform-origin:left;
   }
@@ -790,7 +787,7 @@ dialog.leaving { pointer-events:none; }
   filter:drop-shadow(.6px 1px .9px #44270959);
 }
 /* Only the first line of the letter and the three file tabs are exposed. */
-#form { --tab-h:50px; --reveal:9px; --save-h:47px; isolation:isolate; }
+#form { --tab-h:50px; --reveal:9px; --save-h:47px; --foot:14px; isolation:isolate; }
 #form .fields { margin-bottom:2px; }
 #paperHome::before { inset:-2px 3px -85px -6px; transform:rotate(-1.8deg); transform-origin:33% 0; }
 #paperHome::after {
@@ -815,79 +812,88 @@ dialog.leaving { pointer-events:none; }
   display:grid; grid-template-columns:100%; gap:0;
 }
 #openLetters, #letterPanel {
-  --tab:calc(5.2em + 72px); --ink-tab:#772017; --rim-ink:#cb9133;
+  --tab:calc(5.2em + 72px); --ink-tab:#772017;
   --stock:linear-gradient(172deg,#ffdc82ce,#dfa439d1 45%,#b37820df);
   --lean:-1.25deg; --flip:1; --entry:-64%; --lag:0ms;
 }
 #openQuality, #qualityPanel {
-  --tab:calc(4em + 146px); --ink-tab:#254936; --rim-ink:#a8a060;
+  --tab:calc(4em + 146px); --ink-tab:#254936;
   --stock:linear-gradient(174deg,#d8d59bcc,#afa969ca 64%,#8e854fbb);
   --lean:1deg; --flip:-1; --entry:64%; --lag:65ms;
 }
 #save, #exportPanel {
-  --tab:calc(3.4em + 74px); --ink-tab:#ffefcd; --rim-ink:#85251f;
+  --tab:calc(3.4em + 74px); --ink-tab:#ffefcd;
   --stock:linear-gradient(172deg,#aa3930ee,#8a2723ee 52%,#611812f2);
   --lean:-.72deg; --flip:1; --entry:-52%; --lag:130ms;
 }
-.menu-button, .tab-head h2 {
+/* These empty places hold the original row heights when a file is out. */
+.file-place { position:relative; height:var(--tab-h); min-width:0; }
+#exportFile { height:var(--save-h); }
+.menu-button {
   --ledge:calc(var(--tab-h) - 10px);
-  position:relative; isolation:isolate; display:flex; gap:8px;
-  height:var(--tab-h); width:100%; padding:0 20px 10px; min-width:0;
-  align-items:center; color:var(--ink-tab); border:0; background:none;
+  position:relative; display:block; isolation:isolate; overflow:visible;
+  height:100%; width:100%; padding:0; min-width:0; appearance:none;
+  color:var(--ink-tab); border:0; background:none; pointer-events:none;
   font:700 clamp(22px,8cqi,27px)/1 "TabHand",cursive;
   letter-spacing:.008em; white-space:nowrap;
+}
+.file-place #save { --tab-h:var(--save-h); font-size:clamp(23px,6.6vw,27px); }
+#save { text-shadow:1px 1px #471210; }
+.file-cover {
+  position:absolute; z-index:-1; inset:0; pointer-events:none;
   filter:drop-shadow(0 -1px .5px #67370e92) drop-shadow(0 2px 2px #3019085c);
 }
-#openQuality, #qualityTitle { justify-content:flex-end; }
-#save {
-  --tab-h:var(--save-h); font-size:clamp(23px,6.6vw,27px);
-  text-shadow:1px 1px #471210;
-}
-.menu-button::before, .tab-head h2::before {
-  content:""; position:absolute; pointer-events:none; z-index:-1;
-  inset:0 -2px calc(-1 * (var(--save-h,0px) + var(--reveal,0px) + 5px)) -2px;
+.file-place .file-cover { inset:0 -2px calc(-1 * var(--foot)); }
+#letterFile .file-cover { bottom:calc(-1 * (var(--tab-h) + var(--reveal) + var(--save-h) + var(--foot))); }
+#qualityFile .file-cover { bottom:calc(-1 * (var(--reveal) + var(--save-h) + var(--foot))); }
+.file-face {
+  position:absolute; inset:0; display:block;
   border-radius:4px 4px 2px 3px;
   background:
     linear-gradient(90deg,var(--ink-tab) 4px,transparent 4px 5px,var(--ink-tab) 5px) 7px 0/7px var(--ledge) no-repeat,
     linear-gradient(transparent calc(var(--ledge) - 1px),#fff1b06e var(--ledge),#71452045 calc(var(--ledge) + 1px),transparent calc(var(--ledge) + 2px)),
     var(--stock),var(--paper) center / 342px auto;
-  box-shadow:inset 0 1px 1px #fff6bc, inset 0 0 0 1px #57331566, inset 0 -3px 5px #7e531124;
+  box-shadow:inset 0 1px 1px #fff6bc,inset 0 0 0 1px #57331566,inset 0 -3px 5px #7e531124;
   clip-path:polygon(0 5px,3px 1px,8px 0,calc(var(--tab) - 22px) 0,calc(var(--tab) - 17px) 3px,
     calc(var(--tab) - 3px) calc(var(--ledge) - 3px),var(--tab) var(--ledge),
     calc(100% - 4px) var(--ledge),100% calc(var(--ledge) + 4px),100% 100%,0 100%);
-  transform-origin:50% 20%; transform:rotate(var(--lean)) scaleX(var(--flip));
+  transform-origin:50% 20px; transform:rotate(var(--lean)) scaleX(var(--flip));
 }
-#save::before { bottom:-5px; }
-.menu-button svg, .tab-head svg { order:-1; color:var(--ink-tab); transform:rotate(var(--lean)); }
-.menu-button span:first-of-type, .tab-head h2 span:first-of-type { transform:rotate(var(--lean)); }
-#qualityValue, #qualityStamp {
+.file-ink {
+  position:absolute; top:0; left:0; display:flex; align-items:center;
+  width:var(--tab); height:var(--ledge); padding-left:20px; gap:8px;
+}
+#openQuality .file-ink { left:auto; right:0; padding:0 20px 0 0; justify-content:flex-end; }
+.file-ink svg, .file-title { transform:rotate(var(--lean)); }
+#qualityValue {
   padding:2px 4px; border:1px solid #2945308c; border-radius:2px;
   color:#2d412b; font:700 .77rem/1 var(--type); transform:rotate(-2deg);
 }
-/* Open the same tab against the folder edge. Only the stock is mirrored. */
-.tab-head h2 {
-  --tab-h:46px; --ledge:44px; margin:0; padding-bottom:2px;
+/* The entire cover moves with its tab. Only the insert sits above it. */
+.tab-head .menu-button {
+  --ledge:44px; position:absolute; inset:0;
   font-size:clamp(21px,7.2vw,27px);
 }
-.tab-head h2::before { inset:1px 0 -5px; transform:scaleX(var(--flip)); }
-#exportTitle { --tab:calc(4.6em + 74px); text-shadow:1px 1px #471210; }
-.tab-head .close { position:absolute; right:3px; top:0; }
+.tab-head .file-face { transform:rotate(0deg) scaleX(var(--flip)); }
+.tab-head #save { --tab:calc(4.6em + 74px); }
+.tab-head .close { position:absolute; z-index:1; right:3px; top:0; }
 #qualityPanel .close { left:3px; right:auto; }
 @media (max-width:306px) {
-  #qualityTitle { --tab:calc(4em + 72px); }
-  #qualityStamp { display:none; }
+  .tab-head #openQuality { --tab:calc(4em + 72px); }
+  .tab-head #qualityValue { display:none; }
 }
-#save:is(:hover,:focus-visible,:active) span::after { background:#ffdc99; }
-#save:focus-visible { outline-color:#fff4ce; }
+/* Transparent shoulders pass taps through to the exposed file behind them. */
+.file-place .menu-button:enabled .file-face, .menu-button:enabled .file-ink { pointer-events:auto; cursor:pointer; }
+.tab-head .menu-button:focus-visible { outline:none; }
+.menu-button:focus-visible .file-ink { outline:2px solid var(--ink-tab); outline-offset:-3px; }
+#save:is(:hover,:focus-visible,:active) .file-title::after { background:#ffdc99; }
 .menu-button:disabled { opacity:1; }
-.menu-button:disabled > * { opacity:.6; }
-.menu-button:focus-visible { outline-offset:-3px; }
-.menu-button:is(:focus-visible,:active)::before { filter:brightness(1.07); }
+.menu-button:disabled .file-ink { opacity:.6; }
+.file-place .menu-button:is(:focus-visible,:active) .file-face { filter:brightness(1.07); }
 @media (hover:hover) {
-  .menu-button:hover::before { filter:brightness(1.07); }
+  .file-place .menu-button:hover .file-face { filter:brightness(1.07); }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .menu-button { transition:transform .16s ease-out; }
   body:has(#alphabetPanel[open]) #form .menu-button {
     opacity:0; transition:opacity .14s ease-out;
   }
@@ -900,17 +906,24 @@ dialog.leaving { pointer-events:none; }
     48% { opacity:1; }
     to { transform:none; opacity:1; }
   }
-  .menu-button:focus-visible { transform:translateY(-2px); }
-}
-@media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .menu-button:hover { transform:translateY(-2px); }
 }
 @container (max-width:278px) {
-  #openQuality { --tab:calc(4em + 118px); }
-  #openQuality svg { display:none; }
+  #qualityFile #openQuality { --tab:calc(4em + 118px); }
+  #qualityFile #openQuality svg { display:none; }
+}
+@media (min-width:701px) and (min-height:621px) {
+  #form { --foot:32px; padding-bottom:21px; }
+}
+/* The desk ends at the screen edge. Only the file stock extends past it. */
+@media (max-width:700px), (max-height:550px) {
+  main { min-height:100dvh; overflow:clip; }
+  #form { --foot:max(112px,50dvh); }
 }
 @media (max-width:700px) {
   #form { --tab-h:48px; }
+}
+@media (max-width:700px) and (min-height:710px) {
+  #form { padding-bottom:clamp(12px,calc(12dvh - 74px),28px); }
 }
 @media (max-width:700px) and (min-height:800px) {
   #form { --tab-h:52px; --save-h:52px; }
@@ -927,21 +940,23 @@ dialog.leaving { pointer-events:none; }
        (min-width:520px) and (max-height:310px) {
   #form .fields { margin-bottom:4px; }
   .menu { grid-template-columns:1fr 1fr; }
-  .menu .menu-button, #openQuality {
-    --tab:50%; --ledge:39px; --lean:-1deg;
-    font-size:clamp(17px,7cqi,22px); padding:0 10px 5px 14px;
-    gap:0; justify-content:center;
+  #letterFile .menu-button, #qualityFile #openQuality {
+    --tab:50%; --ledge:39px; --lean:-1deg; font-size:clamp(17px,7cqi,22px);
   }
-  .menu .menu-button::before { right:calc(-100% - 1px); }
-  #openQuality { --lean:.65deg; padding:0 14px 2px 8px; flex-direction:column; }
-  #openQuality::before { top:3px; left:calc(-100% - 1px); right:-2px; }
+  #letterFile .file-cover { right:calc(-100% - 1px); bottom:calc(-1 * (var(--reveal) + var(--save-h) + var(--foot))); }
+  #qualityFile #openQuality { --lean:.65deg; }
+  #qualityFile .file-cover { top:3px; left:calc(-100% - 1px); }
+  .menu .file-ink, #qualityFile #openQuality .file-ink {
+    width:100%; gap:0; padding:0 10px 0 14px; justify-content:center;
+  }
+  #qualityFile #openQuality .file-ink { top:1px; padding:0 14px 0 8px; flex-direction:column; }
   .menu .menu-button svg { display:none; }
-  #qualityValue { font-size:.72rem; padding:0 3px; }
+  #qualityFile #qualityValue { font-size:.72rem; padding:0 3px; }
 }
 @media (forced-colors:active) {
-  .menu-button { outline:1px solid ButtonText; filter:none; }
-  .menu-button:focus-visible { outline:3px solid Highlight; }
-  .menu-button::before, .tab-head h2::before { display:none; }
+  .file-ink { outline:1px solid ButtonText; }
+  .menu-button:focus-visible .file-ink { outline:3px solid Highlight; }
+  .file-face { background:Canvas; border:1px solid ButtonText; }
 }
 
 /* Freestanding typewriter. The whole key cell, including the gaps, is tappable. */
@@ -1422,23 +1437,41 @@ dialog.leaving { pointer-events:none; }
               </div>
             </div>
             <div class="menu">
-              <button id="openLetters" type="button" class="menu-button" aria-controls="letterPanel" aria-haspopup="dialog" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7.8 16.4l3.7-9.7h1l3.7 9.7M9.2 13.3h5.6" transform="rotate(-12 12 12)"/>
-                  <path d="M2 9A10.4 10.4 0 0 1 21.7 8M18 7.3l3.9 1 .2-4.2M22 15A10.4 10.4 0 0 1 2.3 16M6 16.7l-3.9-1-.2 4.2" stroke-width="1.55"/>
-                </svg>
-                <span>Letter settings</span>
-              </button>
-              <button id="openQuality" type="button" class="menu-button" aria-controls="qualityPanel" aria-haspopup="dialog" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <g transform="rotate(6 12 12)"><rect x="2.5" y="2" width="19" height="20" rx=".8"/>
-                  <path d="M6.7 2v20m10.6-20v20M3 7h3M3 12h3M3 17h3M18 7h3m-3 5h3m-3 5h3"/>
-                  <path d="M10.3 8.7l4.5 3.3-4.5 3.3z" fill="currentColor" stroke-width="1"/></g>
-                </svg>
-                <span>GIF quality</span><span id="qualityValue">Standard</span>
+              <div class="file-place" id="letterFile">
+                <button id="openLetters" type="button" class="menu-button" aria-controls="letterPanel" aria-haspopup="dialog" disabled>
+                  <i class="file-cover" aria-hidden="true"><i class="file-face"></i></i>
+                  <span class="file-ink">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M7.8 16.4l3.7-9.7h1l3.7 9.7M9.2 13.3h5.6" transform="rotate(-12 12 12)"/>
+                      <path d="M2 9A10.4 10.4 0 0 1 21.7 8M18 7.3l3.9 1 .2-4.2M22 15A10.4 10.4 0 0 1 2.3 16M6 16.7l-3.9-1-.2 4.2" stroke-width="1.55"/>
+                    </svg>
+                    <span class="file-title" id="letterTitle">Letter settings</span>
+                  </span>
+                </button>
+              </div>
+              <div class="file-place" id="qualityFile">
+                <button id="openQuality" type="button" class="menu-button" aria-controls="qualityPanel" aria-haspopup="dialog" disabled>
+                  <i class="file-cover" aria-hidden="true"><i class="file-face"></i></i>
+                  <span class="file-ink">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <g transform="rotate(6 12 12)"><rect x="2.5" y="2" width="19" height="20" rx=".8"/>
+                      <path d="M6.7 2v20m10.6-20v20M3 7h3M3 12h3M3 17h3M18 7h3m-3 5h3m-3 5h3"/>
+                      <path d="M10.3 8.7l4.5 3.3-4.5 3.3z" fill="currentColor" stroke-width="1"/></g>
+                    </svg>
+                    <span class="file-title" id="qualityTitle">GIF quality</span><span id="qualityValue">Standard</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div class="file-place" id="exportFile">
+              <button class="menu-button" id="save" type="submit" aria-controls="exportPanel" aria-haspopup="dialog" disabled>
+                <i class="file-cover" aria-hidden="true"><i class="file-face"></i></i>
+                <span class="file-ink">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+                  <span class="file-title" id="exportTitle"><span id="saveLabel">Save GIF</span></span>
+                </span>
               </button>
             </div>
-            <button class="menu-button" id="save" type="submit" aria-controls="exportPanel" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span id="saveLabel">Save GIF</span></button>
             <p id="loading" role="status">Loading coffee…</p>
           </form>
         </aside>
@@ -1478,12 +1511,6 @@ dialog.leaving { pointer-events:none; }
 <dialog id="letterPanel" aria-labelledby="letterTitle">
   <div class="sheet">
     <div class="tab-head">
-      <h2 id="letterTitle"><span>Letter settings</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M7.8 16.4l3.7-9.7h1l3.7 9.7M9.2 13.3h5.6" transform="rotate(-12 12 12)"/>
-          <path d="M2 9A10.4 10.4 0 0 1 21.7 8M18 7.3l3.9 1 .2-4.2M22 15A10.4 10.4 0 0 1 2.3 16M6 16.7l-3.9-1-.2 4.2" stroke-width="1.55"/>
-        </svg>
-      </h2>
       <button type="button" class="close" aria-label="Close letter settings">×</button>
     </div>
     <div class="paper">
@@ -1508,13 +1535,6 @@ dialog.leaving { pointer-events:none; }
 <dialog id="qualityPanel" class="quality" aria-labelledby="qualityTitle">
   <div class="sheet">
     <div class="tab-head">
-      <h2 id="qualityTitle"><span>GIF quality</span><span id="qualityStamp" aria-hidden="true">Standard</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <g transform="rotate(6 12 12)"><rect x="2.5" y="2" width="19" height="20" rx=".8"/>
-          <path d="M6.7 2v20m10.6-20v20M3 7h3M3 12h3M3 17h3M18 7h3m-3 5h3m-3 5h3"/>
-          <path d="M10.3 8.7l4.5 3.3-4.5 3.3z" fill="currentColor" stroke-width="1"/></g>
-        </svg>
-      </h2>
       <button type="button" class="close" aria-label="Close quality settings">×</button>
     </div>
     <div class="paper">
@@ -1531,9 +1551,6 @@ dialog.leaving { pointer-events:none; }
 <dialog id="exportPanel" aria-labelledby="exportTitle">
   <div class="sheet">
     <div class="tab-head">
-      <h2 id="exportTitle"><span>Saving GIF</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
-      </h2>
       <button type="button" class="close" aria-label="Close export">×</button>
     </div>
     <div class="paper">
@@ -1919,7 +1936,8 @@ window.addEventListener('resize',()=>{
   deskPrint=null;
   if(alphabetPanel.open||letterPanel.open)home.style.height='';
   // Transforms measured in the previous orientation are no longer valid.
-  for(const panel of [letterPanel,alphabetPanel])settleMotion(panel);
+  for(const panel of document.querySelectorAll('dialog'))settleMotion(panel);
+  folderOrigin=null;
 });
 reduceMotion.addEventListener?.('change',()=>{
   if(!reduceMotion.matches)return;
@@ -1954,7 +1972,19 @@ function finishClose(panel) {
     placePhoto(true);
     deskPrint=null;
   }
-  if (panel===exportPanel) gifFrame=-1;
+  if(panel!==alphabetPanel){
+    const {button,place}=files.get(panel);
+    place.append(button);
+    button.removeAttribute('aria-label');
+    button.setAttribute('aria-haspopup','dialog');
+    button.setAttribute('aria-controls',panel.id);
+    folderOrigin=null;
+    if(panel===exportPanel){
+      gifFrame=-1;
+      $('saveLabel').textContent=deskSaveLabel();
+    }
+    button.focus({preventScroll:true});
+  }
   panel.classList.remove('leaving');
 }
 // Pick up the same sheet from under the tabs. The ink rides at the top of
@@ -2019,35 +2049,91 @@ function moveWriter(panel,closing,effects){
   ]);
   return flight;
 }
+// The dialog provides focus handling and an insert. Its cover and title are
+// always the original button from the desk, including the quality stamp.
+const files=new Map([
+  [letterPanel,{button:$('openLetters'),place:$('letterFile'),next:$('openQuality'),name:'letter settings'}],
+  [$('qualityPanel'),{button:$('openQuality'),place:$('qualityFile'),next:$('save'),name:'GIF quality'}],
+  [exportPanel,{button:$('save'),place:$('exportFile'),name:'the GIF file'}]
+]);
+let folderOrigin=null;
+function deskSaveLabel(){
+  return preparedFile?'View GIF':busy?'Saving…':'Save GIF';
+}
+function measureFile({button,next},stacked){
+  const cover=button.querySelector('.file-cover'),face=button.querySelector('.file-face');
+  const box=cover.getBoundingClientRect();
+  const shape=window.getComputedStyle?.(face);
+  const outline=shape?{clipPath:shape.clipPath,transform:shape.transform}:{};
+  const marks=Array.from(button.querySelector('.file-ink').children,el=>({el,rect:el.getBoundingClientRect()}));
+  // Reveal only the part above the shoulder of the next folder at handoff.
+  // The two tabs share a row on short phones.
+  const right='calc(100% + 16px)',bottom='calc(100% + 16px)';
+  let edge=[right+' '+bottom,'66% '+bottom,'33% '+bottom,'-16px '+bottom];
+  if(stacked && next){
+    const tab=next.querySelector('.file-ink').getBoundingClientRect();
+    const y=tab.top-box.top, h=y+tab.height, x=tab.left-box.left;
+    if(next===$('openQuality')){
+      edge=[right+' '+y+'px',(x+19)+'px '+y+'px',x+'px '+h+'px','-16px '+h+'px'];
+    }else{
+      const end=x+tab.width;
+      edge=[right+' '+h+'px',end+'px '+h+'px',(end-19)+'px '+y+'px','-16px '+y+'px'];
+    }
+  }
+  const mask='polygon(-16px -16px,'+right+' -16px,'+edge.join(',')+')';
+  return {cover,face,box,outline,marks,mask};
+}
+function moveFile(panel,closing,effects){
+  panel.classList.add('travelling');
+  const file=files.get(panel),from=folderOrigin,to=measureFile(file,false);
+  const timing={duration:closing?425:510,direction:closing?'reverse':'normal',
+    easing:'cubic-bezier(.36,0,.22,1)',fill:'both'};
+  function fly(el,frames){
+    const effect=el.animate(frames,timing);
+    effects.push(effect);
+    return effect;
+  }
+  const dx=from.box.left-to.box.left,dy=from.box.top-to.box.top;
+  const offset=(x,y)=>'translate('+x+'px,'+y+'px)';
+  const stock=(view,x,y)=>({
+    transform:offset(x,y),width:view.box.width+'px',height:view.box.height+'px',clipPath:view.mask
+  });
+  // Let the cover move and resize without stretching its tab, texture or ink.
+  const lead=fly(to.cover,[stock(from,dx,dy),stock(to,0,0)]);
+  fly(to.face,[from.outline,to.outline]);
+  for(const [i,{el,rect:b}] of to.marks.entries()){
+    const a=from.marks[i].rect;
+    if(!b.width)continue;
+    if(!a.width){
+      fly(el,[{opacity:0},{opacity:0,offset:.35},{opacity:1}]);
+      continue;
+    }
+    const x=a.left-b.left+(a.width-b.width)/2,y=a.top-b.top+(a.height-b.height)/2;
+    const tilt=el.id==='qualityValue'?' rotate(-2deg)':' rotate(var(--lean))';
+    fly(el,[{transform:offset(x,y)+' scale('+a.height/b.height+')'+tilt},
+      {transform:offset(0,0)+' scale(1)'+tilt}]);
+  }
+  // Pull the insert up inside the cover. Keep the live print on its own path.
+  const hasPrint=panel===letterPanel && deskPrint;
+  if(hasPrint)movePrint(effects,timing,0);
+  const inserts=panel.querySelectorAll(hasPrint?'.paper-stock,.controls':'.paper');
+  for(const insert of inserts){
+    fly(insert,[
+      {transform:offset(dx*.6,dy*.6+16),clipPath:'inset(0 0 100%)',opacity:0},
+      {transform:offset(dx*.32,dy*.32+12),clipPath:'inset(0 0 100%)',opacity:0,offset:.35},
+      {transform:offset(0,0),clipPath:'inset(-6px -6px -6px)',opacity:1}
+    ]);
+  }
+  fly(panel.querySelector('.close'),[{opacity:0},{opacity:0,offset:.62},{opacity:1}]);
+  return lead;
+}
 function movePanel(panel,closing) {
   if(reduceMotion.matches || !panel.animate) {
     if(closing) finishClose(panel);
     return;
   }
   const effects=[];
-  const timing={
-    duration:closing?210:260, direction:closing?'reverse':'normal', fill:'both',
-    easing:closing?'cubic-bezier(.6,0,.65,1)':'cubic-bezier(.32,0,.28,1)'
-  };
-  const shift=window.matchMedia('(max-width:700px)').matches ? 24 : 16;
-  const withPhoto=panel===letterPanel && deskPrint && panel.scrollHeight<=panel.clientHeight+1;
-  if(withPhoto) {
-    panel.classList.add('travelling');
-    movePrint(effects,timing,shift);
-    for (const item of panel.querySelectorAll('.paper-stock,.controls,.tab-head')) {
-      effects.push(item.animate([{opacity:0},{opacity:1}],timing));
-    }
-  }
-  let lead;
-  if(panel===alphabetPanel){
-    lead=moveWriter(panel,closing,effects);
-  }else{
-    lead=panel.animate([
-      {transform:'translateY('+shift+'px)',opacity:withPhoto?1:0},
-      {transform:'translateY(0)',opacity:1}
-    ],timing);
-    effects.push(lead);
-  }
+  const lead=panel===alphabetPanel?moveWriter(panel,closing,effects):moveFile(panel,closing,effects);
   motion.set(panel,{effects,lead});
   lead.onfinish=()=>{
     if(motion.get(panel)?.lead===lead)settleMotion(panel);
@@ -2070,6 +2156,14 @@ $('form').addEventListener('animationend',event=>{
 function openPanel(panel) {
   if(panel.open)return;
   $('form').classList.remove('restacking');
+  if(panel!==alphabetPanel){
+    const file=files.get(panel);
+    folderOrigin=measureFile(file,true);
+    panel.querySelector('.tab-head').append(file.button);
+    file.button.removeAttribute('aria-controls');
+    file.button.removeAttribute('aria-haspopup');
+    file.button.setAttribute('aria-label','Return '+file.name+' to the stack');
+  }
   if(panel===letterPanel||panel===alphabetPanel){
     deskPrint=printBounds();
     placePhoto(false,panel===letterPanel?slot:$('writerPhoto'));
@@ -2101,16 +2195,35 @@ function closePanel(panel) {
     return;
   }
   stopMotion(panel);
-  if(!reduceMotion.matches && !deskPrint && (panel===letterPanel||panel===alphabetPanel)){
-    // Only a resize requires measuring the desk again.
-    placePhoto(true);
+  // After rotation, put both items on the desk for the same layout pass.
+  // They move back into the foreground before the browser paints again.
+  const checkPrint=!reduceMotion.matches && !deskPrint && (panel===letterPanel||panel===alphabetPanel);
+  if(checkPrint)placePhoto(true);
+  if(!reduceMotion.matches && panel!==alphabetPanel){
+    const file=files.get(panel);
+    if(!folderOrigin || panel===exportPanel){
+      // The save label can change while the folder is in front.
+      if(panel===exportPanel)$('saveLabel').textContent=deskSaveLabel();
+      file.place.append(file.button);
+      folderOrigin=measureFile(file,true);
+      panel.querySelector('.tab-head').append(file.button);
+    }
+  }
+  if(checkPrint){
     deskPrint=printBounds();
     placePhoto(false,panel===letterPanel?slot:$('writerPhoto'));
   }
   movePanel(panel,true);
 }
-$('openLetters').onclick=()=>openPanel(letterPanel);
-$('openQuality').onclick=()=>openPanel($('qualityPanel'));
+for(const [panel,{button}] of files){
+  button.onclick=event=>{
+    if(panel.open){
+      event?.preventDefault();
+      closePanel(panel);
+    }else if(panel!==exportPanel)openPanel(panel);
+    // On the desk, Save GIF retains its native form submit action.
+  };
+}
 for (const panel of document.querySelectorAll('dialog')) {
   const isTypewriter=panel.id==='alphabetPanel';
   const onClose=isTypewriter?saveAndCloseLetters:()=>closePanel(panel);
@@ -2118,7 +2231,8 @@ for (const panel of document.querySelectorAll('dialog')) {
   panel.addEventListener('cancel',event=>{event.preventDefault();closePanel(panel)});
   panel.addEventListener('click',event=>{
     // The transparent area around the preview is also part of the backdrop.
-    if(event.target===panel || (isTypewriter && event.target===$('writerPhoto')))onClose();
+    if(event.target===panel || event.target.classList?.contains('tab-head') ||
+       (isTypewriter && event.target===$('writerPhoto')))onClose();
   });
 }
 
@@ -2378,8 +2492,7 @@ function prepareDelivery(file){
  gifStart=performance.now();
  gifFrame=-1;
  $('delivery').hidden=false;
- $('saveLabel').textContent='View GIF';
- $('exportTitle').firstElementChild.textContent='GIF ready';
+ $('saveLabel').textContent=exportPanel.open?'GIF ready':'View GIF';
  try{$('share').hidden=!navigator.canShare?.({files:[file]})}catch{$('share').hidden=true}
  const preset=qualityChoices.find(choice=>choice.checked).dataset;
  gifFps=Number(preset.fps);
@@ -2387,7 +2500,7 @@ function prepareDelivery(file){
 }
 const qualityChoices=Array.from(document.querySelectorAll('input[name="quality"]'));
 qualityChoices.forEach(choice=>choice.addEventListener('change',()=>{
- $('qualityStamp').textContent=$('qualityValue').textContent=choice.value;
+ $('qualityValue').textContent=choice.value;
  clearExport();
 }));
 // Keep the boxes and their gradient positions fixed throughout every save.
@@ -2415,11 +2528,12 @@ async function yieldForExport(){
 $('form').onsubmit=async e=>{
  e.preventDefault();
  if(!images)return;
- if(!$('exportPanel').open)openPanel($('exportPanel'));
- if(preparedFile||busy)return;
+ if(preparedFile||busy){
+  if(!exportPanel.open)openPanel(exportPanel);
+  return;
+ }
  busy=true;
  exportPanel.querySelector('.done span').textContent='Hide';
- $('exportTitle').firstElementChild.textContent='Saving GIF';
  if(pendingAdjustment){cancelAnimationFrame(pendingAdjustment);pendingAdjustment=0;applyAdjustments()}
  const controls=[...inputs,$('openTypewriter'),...sliders,...qualityChoices,$('resetShape'),$('openLetters'),$('openQuality'),$('reset'),$('play')];
  controls.forEach(el=>el.disabled=true);$('download').hidden=true;
@@ -2428,12 +2542,15 @@ $('form').onsubmit=async e=>{
  const preset=qualityChoices.find(choice=>choice.checked).dataset;
  const w=Number(preset.width),h=Number(preset.height),fps=Number(preset.fps);
  const frames=TURN*fps/1000,delay=100/fps;
+ // Measure the folder with the progress sheet already laid out.
  showProgress(0);bar.hidden=false;
+ if(!exportPanel.open)openPanel(exportPanel);
  // Keep the cup's entire moving area in subsequent GIF frames at every resolution.
  const left=Math.floor(322*w/960),top=Math.floor(80*h/542);
  const moving=[left,top,Math.ceil(692*w/960)-left,Math.ceil(450*h/542)-top];
  try{
   await yieldForExport();
+  if(exportPanel.open)$('saveLabel').textContent='Saving GIF';
   const g=context(make(w,h),true),enc=new CoffeeGif(w,h,palette);
   let displayed=0,lastBreak=performance.now();
   for(let i=0;i<frames;i++){
@@ -2460,7 +2577,7 @@ $('form').onsubmit=async e=>{
   prepareDelivery(new File([enc.finish()],name,{type:'image/gif'}));
  }catch(err){
   clearExport();
-  $('exportTitle').firstElementChild.textContent='Export failed';
+  if(exportPanel.open)$('saveLabel').textContent='Export failed';
   $('status').textContent='Close this panel and try Save GIF again at a smaller size.';
  }
  finally{
