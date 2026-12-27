@@ -1006,14 +1006,20 @@ dialog.leaving { pointer-events:none; }
     radial-gradient(ellipse at 50% 95%,#36352f,#191a18 55%,#262825);
   box-shadow:inset 0 0 0 1px #0c0c09,inset 0 2px 3px #000e,inset 0 -1px 2px #fff9da40,0 1px #ffedbe88;
 }
-#alphabet .back-key { grid-column:2 / 7; }
-#alphabet .blank-key { grid-column:7 / 15; }
-#alphabet .return-key { grid-column:15 / 20; }
-#alphabet :is(.back-key,.blank-key,.return-key) {
+#alphabet .move-key { grid-row:3; }
+#alphabet .move-left { grid-column:1 / 4; }
+#alphabet .move-right { grid-column:18 / 21; }
+#alphabet .move-key .keycap { --size:min(60cqi,calc(var(--pitch) - 6px)); color:#efd297; }
+#alphabet .move-key svg { width:55%; height:55%; }
+#alphabet .back-key { grid-column:1 / 6; }
+#alphabet .delete-key { grid-column:6 / 10; }
+#alphabet .blank-key { grid-column:10 / 16; }
+#alphabet .return-key { grid-column:16 / 21; }
+#alphabet :is(.back-key,.delete-key,.blank-key,.return-key) {
   grid-row:4; height:max(44px,calc(var(--pitch) * .78)); margin-top:3px;
 }
-#alphabet :is(.back-key,.blank-key,.return-key)::before { width:78%; top:18%; bottom:0; background:#070806; }
-#alphabet :is(.back-key,.blank-key,.return-key) .keycap {
+#alphabet :is(.back-key,.delete-key,.blank-key,.return-key)::before { width:78%; top:18%; bottom:0; background:#070806; }
+#alphabet :is(.back-key,.delete-key,.blank-key,.return-key) .keycap {
   width:96%; height:80%; border-radius:9px;
   font-size:clamp(.78rem,3.4vw,.94rem); letter-spacing:.17em; text-indent:.17em;
   text-transform:uppercase;
@@ -1023,10 +1029,10 @@ dialog.leaving { pointer-events:none; }
   letter-spacing:.08em; text-indent:0;
 }
 #alphabet .back-key svg { width:19px; height:16px; }
-#alphabet .back-key .keycap::before {
+#alphabet :is(.back-key,.delete-key) .keycap::before {
   background:linear-gradient(154deg,#fff2ce24,transparent 54%),radial-gradient(ellipse at 45% 88%,#8b4033,#491915 80%);
 }
-@container (max-width:68px) {
+@container (max-width:139px) {
   #alphabet .back-key .keycap span { display:none; }
 }
 #alphabet .return-key .keycap::before {
@@ -1050,7 +1056,7 @@ dialog.leaving { pointer-events:none; }
   #alphabet .keycap { transition:transform .09s ease-out,box-shadow .09s ease-out,filter .09s ease-out; }
 }
 @media (hover:hover) {
-  #alphabet button:hover .keycap { transform:translateY(-3px); filter:brightness(1.24); }
+  #alphabet button:enabled:hover .keycap { transform:translateY(-3px); filter:brightness(1.24); }
 }
 #alphabet button:is(:active,.struck) .keycap {
   transform:translateY(2px);filter:brightness(1.15); transition-duration:.045s;
@@ -1071,7 +1077,7 @@ dialog.leaving { pointer-events:none; }
   #alphabet { padding:4px 1px 6px; }
   #alphabet .keycap { --size:min(91cqi,calc(var(--pitch) - 5px)); font-size:max(1rem,calc(var(--size) * .53)); }
   #alphabet .keycap::before { inset:2px; }
-  #alphabet :is(.back-key,.blank-key,.return-key) .keycap { font-size:.82rem; }
+  #alphabet :is(.back-key,.delete-key,.blank-key,.return-key) .keycap { font-size:.82rem; }
   #alphabet button[aria-current="true"] .keycap::after { bottom:14%; }
 }
 @media (max-height:480px) {
@@ -1083,7 +1089,7 @@ dialog.leaving { pointer-events:none; }
   #alphabetPanel .close { top:0; }
   .key-deck::before { top:17px; }
   #alphabet { padding-block:3px 5px; }
-  #alphabet :is(.back-key,.blank-key,.return-key) { margin-top:2px; height:calc(var(--pitch) * .88); }
+  #alphabet :is(.back-key,.delete-key,.blank-key,.return-key) { margin-top:2px; height:calc(var(--pitch) * .88); }
 }
 @media (max-height:310px) {
   .carriage { height:36px; }
@@ -1096,7 +1102,7 @@ dialog.leaving { pointer-events:none; }
   .carriage { height:49px; }
   #alphabetTitle { padding:0 0 12px; font-size:1.5rem; }
   .carriage-scale { height:8px; bottom:2px; }
-  #alphabet :is(.back-key,.blank-key,.return-key) { height:36px; }
+  #alphabet :is(.back-key,.delete-key,.blank-key,.return-key) { height:36px; }
 }
 @media (forced-colors:active) {
   #alphabetTitle { border:1px solid CanvasText; }
@@ -1202,8 +1208,17 @@ dialog.leaving { pointer-events:none; }
       <div class="machine-name" aria-hidden="true">Greenvale</div>
       <button type="button" class="close" aria-label="Cancel letter changes"><span aria-hidden="true">×</span></button>
       <div id="alphabet" role="group" aria-label="Choose a letter">
-        <button type="button" id="backspace" class="back-key" aria-label="Delete and move left (Backspace)" aria-keyshortcuts="Backspace" title="Delete and move left">
-          <span class="keycap"><svg aria-hidden="true" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 2h14v16H8L1 10zM11 7l6 6m0-6-6 6"/></svg><span>Del</span></span>
+        <button type="button" id="moveLeft" class="move-key move-left" aria-label="Move left" aria-keyshortcuts="ArrowLeft" title="Move left">
+          <span class="keycap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></span>
+        </button>
+        <button type="button" id="moveRight" class="move-key move-right" aria-label="Move right" aria-keyshortcuts="ArrowRight" title="Move right">
+          <span class="keycap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
+        </button>
+        <button type="button" id="backspace" class="back-key" aria-label="Backspace" aria-keyshortcuts="Backspace" title="Backspace — erase to the left">
+          <span class="keycap"><svg aria-hidden="true" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 2h14v16H8L1 10zM11 7l6 6m0-6-6 6"/></svg><span>Backspace</span></span>
+        </button>
+        <button type="button" id="deleteForward" class="delete-key" aria-label="Delete" aria-keyshortcuts="Delete" title="Delete — erase to the right">
+          <span class="keycap">Del</span>
         </button>
         <button type="button" id="applyLetters" class="return-key"><span class="keycap">Done</span></button>
       </div>
@@ -1732,9 +1747,10 @@ function update(){clearExport();rebuild();render(ctx,phase()/TURN*tau);
 }
 const alphabetPanel=$('alphabetPanel'), alphabet=$('alphabet');
 const paper=inputs, letterSheet=$('alphabetTitle'), applyLetters=$('applyLetters'), backspace=$('backspace');
+const leftKey=$('moveLeft'), rightKey=$('moveRight'), deleteKey=$('deleteForward');
 let openedFrom;
 // Only Done commits the pair, so dismissing the machine also preserves a prepared GIF.
-let draft=[],activeSlot=0,draftPending=false;
+let draft=[],caret=0,activeSlot=0,draftPending=false;
 // Coalesce rapid keystrokes in tick(). Redraw at the current angle even when paused.
 // The saved inputs and an existing downloadable GIF stay untouched until Done.
 function previewLetters(letters){
@@ -1743,10 +1759,10 @@ function previewLetters(letters){
   rebuild(letters);
   render(ctx,phase()/TURN*tau);
 }
-function reviseDraft(pair,{next=1,typed}){
+function reviseDraft(pair,position,typed=false){
   draft=pair;
   draftPending=true;
-  selectSlot(next,typed);
+  selectSlot(position,typed);
 }
 function showLetter(button,value){
   button.firstElementChild.textContent=value||'–';
@@ -1757,35 +1773,49 @@ function setLetter(input,value){
   input.value=value;
   showLetter(input,value);
 }
-function selectSlot(index,typed){
-  activeSlot=index;
+// The caret has three positions: |FK, F|K, FK|. Typing at the end replaces the last slot.
+function selectSlot(position,typed=false){
+  caret=Math.max(0,Math.min(position,paper.length));
+  activeSlot=Math.min(caret,paper.length-1);
+  // In the middle, draw the line against the just-typed letter or the tapped slot.
+  const after=caret===paper.length || (typed && caret>0);
+  const mark=after?caret-1:caret;
   paper.forEach((slot,i)=>{
     showLetter(slot,draft[i]);
-    slot.setAttribute('aria-pressed',String(i===index));
-    // The next key can target slot two while the caret still follows the first imprint.
-    if(i===typed)slot.setAttribute('data-caret','after');
-    else if(typed===undefined && i===index)slot.setAttribute('data-caret','before');
+    slot.setAttribute('aria-pressed',String(i===activeSlot));
+    if(i===mark)slot.setAttribute('data-caret',after?'after':'before');
     else slot.removeAttribute('data-caret');
   });
   for(const button of choices){
-    const active=button.value===draft[index];
+    const active=button.value===draft[activeSlot];
     button.setAttribute('aria-current',String(active));
     button.tabIndex=active?0:-1;
   }
+  leftKey.disabled=backspace.disabled=caret===0;
+  rightKey.disabled=caret===paper.length;
+  deleteKey.disabled=!draft[caret];
 }
+function moveCaret(position){
+  if(!alphabetPanel.open||alphabetPanel.classList.contains('leaving'))return;
+  selectSlot(position);
+  paper[activeSlot].focus({preventScroll:true});
+}
+leftKey.onclick=()=>moveCaret(caret-1);
+rightKey.onclick=()=>moveCaret(caret+1);
 function strike(key){
   key.classList.add('struck');
   setTimeout(()=>key.classList.remove('struck'),110);
 }
 function eraseLetter(backward){
   if(!alphabetPanel.open||alphabetPanel.classList.contains('leaving'))return;
-  const next=backward?Math.max(0,activeSlot-1):activeSlot;
-  const erase=draft[activeSlot]?activeSlot:next;
-  strike(backspace);
-  reviseDraft(draft.map((letter,i)=>i===erase?'':letter),{next});
-  paper[next].focus({preventScroll:true});
+  const target=backward?caret-1:caret;
+  if(target<0||target>=paper.length||(!backward&&!draft[target]))return;
+  strike(backward?backspace:deleteKey);
+  reviseDraft(draft.map((letter,i)=>i===target?'':letter),target);
+  paper[activeSlot].focus({preventScroll:true});
 }
 backspace.onclick=()=>eraseLetter(true);
+deleteKey.onclick=()=>eraseLetter(false);
 applyLetters.onclick=()=>{
   if(alphabetPanel.classList.contains('leaving'))return;
   if(inputs.some((input,i)=>input.value!==draft[i])){
@@ -1800,7 +1830,7 @@ function chooseLetter(input,value){
   if(alphabetPanel.open){
     const key=choices.find(button=>button.value===value);
     strike(key);
-    reviseDraft(draft.map((letter,i)=>i===activeSlot?value:letter),{typed:activeSlot});
+    reviseDraft(draft.map((letter,i)=>i===activeSlot?value:letter),activeSlot+1,true);
   }else if(value!==input.value){
     setLetter(input,value);
     update();
@@ -1816,8 +1846,11 @@ const choices=[...'QWERTYUIOP',...'ASDFGHJKL',...'ZXCVBNM',''].map(value=>{
   label.textContent=value||'Blank';
   if(!value)button.className='blank-key';
   button.append(label);
-  button.onclick=()=>chooseLetter(inputs[activeSlot],value);
-  alphabet.insertBefore(button,value?backspace:applyLetters);
+  button.onclick=event=>{
+    chooseLetter(inputs[activeSlot],value);
+    if(event?.detail)paper[activeSlot].focus({preventScroll:true});
+  };
+  alphabet.insertBefore(button,value?leftKey:applyLetters);
   return button;
 });
 function showAlphabet(input){
@@ -1829,8 +1862,8 @@ function showAlphabet(input){
     button.removeAttribute('aria-controls');
   });
   selectSlot(inputs.indexOf(input));
-  for(const button of choices)button.autofocus=button.tabIndex===0;
   openPanel(alphabetPanel);
+  input.focus({preventScroll:true});
 }
 // Physical keyboards can still enter letters, including when the picker is closed.
 function letterShortcut(event,input){
@@ -1856,7 +1889,7 @@ function pasteLetter(event,input){
   const text=event.clipboardData?.getData('text/plain').trim();
   if(alphabetPanel.open && /^[a-z]{2}$/i.test(text||'')){
     event.preventDefault();
-    reviseDraft([...text.toUpperCase()],{typed:1});
+    reviseDraft([...text.toUpperCase()],paper.length,true);
     applyLetters.focus();
   }else if(/^[a-z]$/i.test(text||'')){
     event.preventDefault();
@@ -1866,7 +1899,7 @@ function pasteLetter(event,input){
 inputs.forEach((input,i)=>{
   input.onclick=()=>{
     if(alphabetPanel.classList.contains('leaving'))return;
-    if(alphabetPanel.open)selectSlot(i);
+    if(alphabetPanel.open)moveCaret(i);
     else showAlphabet(input);
   };
   // Inside the machine the dialog handles these events once, as they bubble.
@@ -1877,14 +1910,16 @@ alphabetPanel.onpaste=event=>pasteLetter(event,inputs[activeSlot]);
 alphabetPanel.onkeydown=event=>{
   if(alphabetPanel.classList.contains('leaving'))return;
   letterShortcut(event,inputs[activeSlot]);
-  if(paper.includes(event.target) && ['ArrowLeft','ArrowRight'].includes(event.key)){
-    event.preventDefault();
-    selectSlot(event.key==='ArrowLeft'?0:1);
-    paper[activeSlot].focus();
+  const i=choices.indexOf(event.target);
+  if(event.defaultPrevented||event.altKey||event.metaKey||event.ctrlKey||event.isComposing)return;
+  if(i<0){
+    const positions={ArrowLeft:caret-1,ArrowRight:caret+1,Home:0,End:paper.length};
+    if(Object.hasOwn(positions,event.key)){
+      event.preventDefault();
+      moveCaret(positions[event.key]);
+    }
     return;
   }
-  const i=choices.indexOf(event.target);
-  if(i<0||event.defaultPrevented)return;
   // Follow the staggered rows even when the keyboard changes width or orientation.
   const last=choices.length-1;
   const targets={Home:0,End:last,ArrowLeft:Math.max(0,i-1),ArrowRight:Math.min(last,i+1)};
