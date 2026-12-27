@@ -1010,35 +1010,35 @@ dialog.leaving { pointer-events:none; }
     radial-gradient(ellipse at 50% 95%,#36352f,#191a18 55%,#262825);
   box-shadow:inset 0 0 0 1px #0c0c09,inset 0 2px 3px #000e,inset 0 -1px 2px #fff9da40,0 1px #ffedbe88;
 }
-#alphabet .move-key { grid-row:3; }
+/* The two erasers occupy the spaces on either side of Z–M. */
+#alphabet .delete-key { grid-column:1 / 4; }
+#alphabet .back-key { grid-column:18 / 21; }
+#alphabet :is(.delete-key,.back-key) { grid-row:3; }
 #alphabet .move-left { grid-column:1 / 4; }
-#alphabet .move-right { grid-column:18 / 21; }
-#alphabet .move-key .keycap { --size:min(60cqi,calc(var(--pitch) - 6px)); color:#efd297; }
-#alphabet .move-key svg { width:55%; height:55%; }
-#alphabet .back-key { grid-column:1 / 6; }
-#alphabet .delete-key { grid-column:6 / 10; }
-#alphabet .blank-key { grid-column:10 / 16; }
+#alphabet .blank-key { grid-column:4 / 13; }
+#alphabet .move-right { grid-column:13 / 16; }
 #alphabet .return-key { grid-column:16 / 21; }
-#alphabet :is(.back-key,.delete-key,.blank-key,.return-key) {
+#alphabet :is(.move-key,.blank-key,.return-key) {
   grid-row:4; height:max(44px,calc(var(--pitch) * .78)); margin-top:3px;
 }
-#alphabet :is(.back-key,.delete-key,.blank-key,.return-key)::before { width:78%; top:18%; bottom:0; background:#070806; }
-#alphabet :is(.back-key,.delete-key,.blank-key,.return-key) .keycap {
-  width:96%; height:80%; border-radius:9px;
+#alphabet :is(.back-key,.delete-key,.move-key,.blank-key,.return-key)::before {
+  width:78%; top:18%; bottom:0; background:#070806;
+}
+#alphabet :is(.back-key,.delete-key,.move-key,.blank-key,.return-key) .keycap {
+  width:calc(100% - clamp(4px,.85vw,8px)); height:80%; border-radius:9px;
   font-size:clamp(.78rem,3.4vw,.94rem); letter-spacing:.17em; text-indent:.17em;
   text-transform:uppercase;
 }
-#alphabet .back-key .keycap {
-  display:flex; justify-content:center; align-items:center; gap:5px;
-  letter-spacing:.08em; text-indent:0;
+#alphabet :is(.delete-key,.back-key) .keycap {
+  height:min(86%,max(31px,60cqi)); font-size:clamp(.75rem,27cqi,.94rem);
+  letter-spacing:.06em; text-indent:.06em;
 }
-#alphabet .back-key svg { width:19px; height:16px; }
+#alphabet .back-key svg { width:min(42cqi,26px,calc(var(--pitch) * .68)); height:auto; }
 #alphabet :is(.back-key,.delete-key) .keycap::before {
   background:linear-gradient(154deg,#fff2ce24,transparent 54%),radial-gradient(ellipse at 45% 88%,#8b4033,#491915 80%);
 }
-@container (max-width:139px) {
-  #alphabet .back-key .keycap span { display:none; }
-}
+#alphabet .move-key .keycap { color:#efd297; }
+#alphabet .move-key svg { width:min(42cqi,22px,calc(var(--pitch) * .48)); height:auto; }
 #alphabet .return-key .keycap::before {
   background:linear-gradient(154deg,#fff2ce24,transparent 54%),radial-gradient(ellipse at 45% 88%,#376c57,#173b30 80%);
 }
@@ -1081,7 +1081,7 @@ dialog.leaving { pointer-events:none; }
   #alphabet { padding:4px 1px 6px; }
   #alphabet .keycap { --size:min(91cqi,calc(var(--pitch) - 5px)); font-size:max(1rem,calc(var(--size) * .53)); }
   #alphabet .keycap::before { inset:2px; }
-  #alphabet :is(.back-key,.delete-key,.blank-key,.return-key) .keycap { font-size:.82rem; }
+  #alphabet :is(.move-key,.blank-key,.return-key) .keycap { font-size:.82rem; }
   #alphabet button[aria-current="true"] .keycap::after { bottom:14%; }
 }
 @media (max-height:480px) {
@@ -1093,7 +1093,7 @@ dialog.leaving { pointer-events:none; }
   #alphabetPanel .close { top:0; }
   .key-deck::before { top:17px; }
   #alphabet { padding-block:3px 5px; }
-  #alphabet :is(.back-key,.delete-key,.blank-key,.return-key) { margin-top:2px; height:calc(var(--pitch) * .88); }
+  #alphabet :is(.move-key,.blank-key,.return-key) { margin-top:2px; height:calc(var(--pitch) * .88); }
 }
 @media (max-height:310px) {
   .carriage { height:36px; }
@@ -1106,7 +1106,7 @@ dialog.leaving { pointer-events:none; }
   .carriage { height:49px; }
   #alphabetTitle { padding:0 0 12px; font-size:1.5rem; }
   .carriage-scale { height:8px; bottom:2px; }
-  #alphabet :is(.back-key,.delete-key,.blank-key,.return-key) { height:36px; }
+  #alphabet :is(.move-key,.blank-key,.return-key) { height:36px; }
 }
 @media (forced-colors:active) {
   #alphabetTitle { border:1px solid CanvasText; }
@@ -1214,17 +1214,17 @@ dialog.leaving { pointer-events:none; }
       <div class="machine-name" aria-hidden="true">Greenvale</div>
       <button type="button" class="close" aria-label="Cancel letter changes"><span aria-hidden="true">×</span></button>
       <div id="alphabet" role="group" aria-label="Choose a letter">
+        <button type="button" id="deleteForward" class="delete-key" aria-label="Delete" aria-keyshortcuts="Delete" title="Delete — erase to the right">
+          <span class="keycap">Del</span>
+        </button>
+        <button type="button" id="backspace" class="back-key" aria-label="Backspace" aria-keyshortcuts="Backspace" title="Backspace — erase to the left">
+          <span class="keycap"><svg aria-hidden="true" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 2h14v16H8L1 10zM11 7l6 6m0-6-6 6"/></svg></span>
+        </button>
         <button type="button" id="moveLeft" class="move-key move-left" aria-label="Move left" aria-keyshortcuts="ArrowLeft" title="Move left">
           <span class="keycap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></span>
         </button>
         <button type="button" id="moveRight" class="move-key move-right" aria-label="Move right" aria-keyshortcuts="ArrowRight" title="Move right">
           <span class="keycap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
-        </button>
-        <button type="button" id="backspace" class="back-key" aria-label="Backspace" aria-keyshortcuts="Backspace" title="Backspace — erase to the left">
-          <span class="keycap"><svg aria-hidden="true" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 2h14v16H8L1 10zM11 7l6 6m0-6-6 6"/></svg><span>Backspace</span></span>
-        </button>
-        <button type="button" id="deleteForward" class="delete-key" aria-label="Delete" aria-keyshortcuts="Delete" title="Delete — erase to the right">
-          <span class="keycap">Del</span>
         </button>
         <button type="button" id="applyLetters" class="return-key"><span class="keycap">Done</span></button>
       </div>
@@ -1850,7 +1850,7 @@ function chooseLetter(input,value){
     update();
   }
 }
-const choices=[...'QWERTYUIOP',...'ASDFGHJKL',...'ZXCVBNM',''].map(value=>{
+function addChoice(value,before){
   const button=document.createElement('button');
   button.type='button';
   button.value=value;
@@ -1864,9 +1864,16 @@ const choices=[...'QWERTYUIOP',...'ASDFGHJKL',...'ZXCVBNM',''].map(value=>{
     chooseLetter(inputs[activeSlot],value);
     if(event?.detail)focusPaper();
   };
-  alphabet.insertBefore(button,value?leftKey:applyLetters);
+  alphabet.insertBefore(button,before);
   return button;
-});
+}
+// Keep the tab order and screen reader order aligned with the four visible rows.
+const choices=[
+  ...Array.from('QWERTYUIOP',value=>addChoice(value,deleteKey)),
+  ...Array.from('ASDFGHJKL',value=>addChoice(value,deleteKey)),
+  ...Array.from('ZXCVBNM',value=>addChoice(value,backspace)),
+  addChoice('',rightKey)
+];
 function showAlphabet(input,opener=input){
   if(input.disabled||opener.disabled||alphabetPanel.open)return;
   openedFrom=opener;
