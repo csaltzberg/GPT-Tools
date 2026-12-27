@@ -763,10 +763,60 @@ dialog.leaving { pointer-events:none; }
 /* Freestanding typewriter. The whole key cell, including the gaps, is tappable. */
 #alphabetPanel {
   --safe-x:max(env(safe-area-inset-left),env(safe-area-inset-right));
-  width:min(682px,calc(100vw - 6px - 2 * var(--safe-x))); max-width:none;
-  max-height:calc(100dvh - env(safe-area-inset-top) - var(--bottom) - 12px);
+  --room:calc(100dvh - env(safe-area-inset-top) - var(--bottom) - 14px);
+  --across:calc(100vw - 6px - 2 * var(--safe-x));
+  width:min(682px,var(--across)); max-width:none;
+  height:min(var(--room),calc(100vw + 440px)); max-height:var(--room);
   margin:auto; padding:1px 1px 7px;
   filter:drop-shadow(0 14px 18px #09050199);
+}
+#alphabetPanel[open] {
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto;
+  row-gap:clamp(6px,1.6dvh,16px); align-items:center;
+}
+/* Frame the cup more closely while choosing letters, without changing the image or export. */
+#writerPhoto {
+  container:writer / size; min-width:0; min-height:0; align-self:stretch;
+  display:grid; place-items:center;
+}
+#writerPhoto figure {
+  --footer:52px; --frame-width:calc(100cqw - 22px);
+  --shot:min(calc(var(--frame-width) - 16px),calc(100cqh - var(--footer) - 22px));
+  width:min(var(--frame-width),calc(1.38 * var(--shot) + 16px));
+  padding:7px 7px 0;
+  box-shadow:0 3px 9px #0d0704a8;
+}
+#writerPhoto .photo { height:var(--shot); }
+#writerPhoto .viewfinder { height:100%; overflow:hidden; }
+#writerPhoto canvas { height:100%; object-fit:cover; object-position:58% 48%; transform:scale(1.17); }
+#writerPhoto .tape { width:clamp(38px,14cqw,70px); }
+#writerPhoto .tape-left { left:-12px; }
+#writerPhoto .tape-right { right:-12px; }
+#writerPhoto figcaption { padding:4px 1px; gap:3px; }
+#writerPhoto .play { min-width:74px; padding-inline:7px; }
+@container writer (max-width:320px) or (max-height:296px) {
+  #writerPhoto figcaption span { display:none; }
+}
+@container writer (max-width:245px) {
+  #writerPhoto figcaption div { display:none; }
+  #writerPhoto .play { margin:auto; }
+}
+@container writer (max-height:252px) {
+  #writerPhoto figure { --footer:7px; padding-bottom:7px; }
+  #writerPhoto figcaption { position:absolute; bottom:10px; right:10px; padding:0; }
+  #writerPhoto figcaption div { display:none; }
+  #writerPhoto .play {
+    border-radius:50%; min-width:40px; min-height:40px; padding:0;
+    font-size:0; gap:0; background:#ffefd4e8; box-shadow:0 1px 4px #20130980;
+  }
+}
+/* Beside the keys on wide screens, above them on narrow screens. */
+@media (min-width:1000px), (min-width:460px) and (orientation:landscape), (min-width:560px) and (max-height:680px) {
+  #alphabetPanel[open] {
+    margin:auto; width:min(1190px,var(--across)); height:min(510px,var(--room));
+    grid-template-columns:minmax(0,1fr) clamp(282px,59%,680px); grid-template-rows:minmax(0,1fr);
+    gap:clamp(5px,1.6vw,23px);
+  }
 }
 #alphabetPanel::backdrop {
   background:radial-gradient(ellipse at 50% 60%,#130e09aa,#090604db);
@@ -975,7 +1025,7 @@ dialog.leaving { pointer-events:none; }
   #alphabet button[aria-current="true"] .keycap::after { bottom:14%; }
 }
 @media (max-height:480px) {
-  .typewriter { --pitch:clamp(37px,calc(25dvh - 37px - var(--bottom)/4),56px); --rim:8px; }
+  .typewriter { --pitch:clamp(32px,calc(var(--room) / 4 - 34px),56px); --rim:8px; }
   .carriage { height:56px; }
   #alphabetTitle { padding:0 0 13px; font-size:1.72rem; }
   .carriage-scale { height:9px;bottom:3px; }
@@ -989,7 +1039,14 @@ dialog.leaving { pointer-events:none; }
   .carriage { height:36px; }
   #alphabetTitle { padding:0; font-size:1.45rem; }
   .carriage-scale { display:none; }
-  .typewriter { --pitch:clamp(32px,calc(25dvh - 33px),43px); }
+  .typewriter { --pitch:clamp(28px,calc(var(--room) / 4 - 29px),43px); }
+}
+@media (max-width:459px) and (max-height:500px), (max-width:559px) and (max-height:550px) and (orientation:portrait) {
+  .typewriter { --pitch:clamp(30px,calc(var(--room) * .155 - 32px),44px); }
+  .carriage { height:49px; }
+  #alphabetTitle { padding:0 0 12px; font-size:1.5rem; }
+  .carriage-scale { height:8px; bottom:2px; }
+  #alphabet :is(.blank-key,.return-key) { height:36px; }
 }
 @media (forced-colors:active) {
   #alphabetTitle button[aria-pressed="true"] { border-bottom:3px solid Highlight; }
@@ -1014,7 +1071,7 @@ dialog.leaving { pointer-events:none; }
         <figure id="livePhoto">
           <div class="photo">
             <div class="tape tape-left" aria-hidden="true"></div>
-            <canvas id="preview" width="1536" height="867" aria-label="Animated preview of the letters in the coffee"></canvas>
+            <div class="viewfinder"><canvas id="preview" width="1536" height="867" aria-label="Animated preview of the letters in the coffee"></canvas></div>
             <div class="tape tape-right" aria-hidden="true"></div>
           </div>
           <figcaption>
@@ -1059,6 +1116,7 @@ dialog.leaving { pointer-events:none; }
   </div>
 </main>
 <dialog id="alphabetPanel" aria-label="Edit cream letters">
+  <div id="writerPhoto"></div>
   <div class="typewriter">
     <div class="carriage">
       <div class="platen" aria-hidden="true"></div>
@@ -1250,8 +1308,8 @@ function tracedLetter(x,y,slot){
  };
  return [read(0),read(1)];
 }
-function makeBaseline(){
- const letters=inputs.map(i=>i.value),custom=[letters[0]!=='F',letters[1]!=='K'];
+function makeBaseline(letters){
+ const custom=[letters[0]!=='F',letters[1]!=='K'];
  const masks=letters.map((v,i)=>custom[i]?glyph(v):null);
  const g=context(surface),img=g.createImageData(N,N),out=img.data;
  if(!custom.some(Boolean)){out.set(original);g.putImageData(img,0,0);return}
@@ -1284,9 +1342,11 @@ function makeBaseline(){
 }
 const sliders=[$('shape'),$('turnFirst'),$('turnSecond')];
 const center=(N-1)/2, bandRadius=168, tile=4;
-let baseline, layers, pendingAdjustment=0;
-function rebuild(){
- makeBaseline();
+let baseline, layers, pendingAdjustment=0, renderedPair='';
+const savedPair=()=>inputs.map(field=>field.value);
+function rebuild(letters=savedPair()){
+ makeBaseline(letters);
+ renderedPair=letters.join('|');
  baseline=context(surface).getImageData(0,0,N,N);
  layers=null;
  applyAdjustments();
@@ -1425,7 +1485,8 @@ function tick(){
     gifFrame=frame;
     render(gifContext,frame*1000/(gifFps*TURN)*tau);
    }
-  }else if(playing)render(ctx,phase()/TURN*tau);
+  }else if(draftPending)previewLetters(draft);
+  else if(playing)render(ctx,phase()/TURN*tau);
  }
  requestAnimationFrame(tick);
 }
@@ -1438,16 +1499,19 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const livePhoto=$('livePhoto'), home=$('photoHome'), slot=$('photoSlot');
 const letterPanel=$('letterPanel'), exportPanel=$('exportPanel');
 
-// Keep the actual canvas running as its frame travels between the desk and the file.
-function placePhoto(onDesk) {
+// Move a single running canvas between the desk, settings, and typewriter.
+function placePhoto(onDesk,destination=slot) {
   if (onDesk) {
     home.append(livePhoto);
     home.style.height='';
   } else {
     home.style.height=livePhoto.offsetHeight+'px';
-    slot.append(livePhoto);
+    destination.append(livePhoto);
   }
 }
+window.addEventListener('resize',()=>{
+  if(alphabetPanel.open||letterPanel.open)home.style.height='';
+});
 const motion=new WeakMap();
 function stopMotion(panel) {
   for (const effect of motion.get(panel)||[]) effect.cancel();
@@ -1457,7 +1521,8 @@ function stopMotion(panel) {
 function finishClose(panel) {
   stopMotion(panel);
   panel.close();
-  if (panel===letterPanel) placePhoto(true);
+  if (panel===alphabetPanel)previewLetters(savedPair());
+  if (panel===letterPanel||panel===alphabetPanel) placePhoto(true);
   if (panel===exportPanel) gifFrame=-1;
   panel.classList.remove('leaving');
 }
@@ -1509,6 +1574,7 @@ function openPanel(panel) {
     from=livePhoto.getBoundingClientRect();
     placePhoto(false);
   }
+  if(panel===alphabetPanel)placePhoto(false,$('writerPhoto'));
   if(panel===exportPanel && preparedFile)gifStart=performance.now();
   panel.showModal();
   panel.scrollTop=0;
@@ -1547,7 +1613,20 @@ function update(){clearExport();rebuild();render(ctx,phase()/TURN*tau);
 const alphabetPanel=$('alphabetPanel'), alphabet=$('alphabet');
 const paper=[$('paperFirst'),$('paperSecond')], applyLetters=$('applyLetters');
 // Only Done commits the pair, so dismissing the machine also preserves a prepared GIF.
-let draft=[],activeSlot=0;
+let draft=[],activeSlot=0,draftPending=false;
+// Coalesce rapid keystrokes in tick(). Redraw at the current angle even when paused.
+// The saved inputs and an existing downloadable GIF stay untouched until Done.
+function previewLetters(letters){
+  draftPending=false;
+  if(renderedPair===letters.join('|'))return;
+  rebuild(letters);
+  render(ctx,phase()/TURN*tau);
+}
+function reviseDraft(pair){
+  draft=pair;
+  draftPending=true;
+  selectSlot(1);
+}
 function setLetter(input,value){
   input.value=value;
   $(input.id+'Value').textContent=value||'Blank';
@@ -1571,8 +1650,9 @@ applyLetters.onclick=()=>{
   if(alphabetPanel.classList.contains('leaving'))return;
   if(inputs.some((input,i)=>input.value!==draft[i])){
     inputs.forEach((input,i)=>setLetter(input,draft[i]));
-    update();
+    clearExport();
   }
+  previewLetters(draft);
   closePanel(alphabetPanel);
 };
 function chooseLetter(input,value){
@@ -1581,9 +1661,7 @@ function chooseLetter(input,value){
     const key=choices.find(button=>button.value===value);
     key.classList.add('struck');
     setTimeout(()=>key.classList.remove('struck'),110);
-    draft[activeSlot]=value;
-    // Advance once, then keep corrections in the second position until the first is tapped.
-    selectSlot(1);
+    reviseDraft(draft.map((letter,i)=>i===activeSlot?value:letter));
   }else if(value!==input.value){
     setLetter(input,value);
     update();
@@ -1605,7 +1683,7 @@ const choices=[...'QWERTYUIOP',...'ASDFGHJKL',...'ZXCVBNM',''].map(value=>{
 });
 function showAlphabet(input){
   if(input.disabled||alphabetPanel.open)return;
-  draft=inputs.map(field=>field.value);
+  draft=savedPair();
   selectSlot(inputs.indexOf(input));
   for(const button of choices)button.autofocus=button.tabIndex===0;
   openPanel(alphabetPanel);
@@ -1621,11 +1699,11 @@ function letterShortcut(event,input){
   if(alphabetPanel.open)(input===inputs[0]?paper[1]:applyLetters).focus();
 }
 function pasteLetter(event,input){
+  if(alphabetPanel.classList.contains('leaving'))return;
   const text=event.clipboardData?.getData('text/plain').trim();
   if(alphabetPanel.open && /^[a-z]{2}$/i.test(text||'')){
     event.preventDefault();
-    draft=[...text.toUpperCase()];
-    selectSlot(1);
+    reviseDraft([...text.toUpperCase()]);
     applyLetters.focus();
   }else if(/^[a-z]$/i.test(text||'')){
     event.preventDefault();
