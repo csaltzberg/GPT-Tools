@@ -211,6 +211,10 @@ figure, aside { min-width: 0; }
 figure {
   position: relative;
   padding: clamp(7px, .82vw, 12px) clamp(7px, .82vw, 12px) 0;
+  border:1px solid transparent; isolation:isolate;
+}
+.print-stock {
+  position:absolute; inset:-1px; z-index:-1; pointer-events:none;
   border: 1px solid #a08c69;
   background: linear-gradient(125deg, #eee2c6e6 30%, #e5d3adce), var(--paper) repeat #eee1c1;
   box-shadow: inset 0 1px #fff9dfbf,0 1px 2px #3e271a47,1px 4px 6px -1px #39261252;
@@ -358,7 +362,10 @@ dialog {
   overscroll-behavior: contain; overflow: auto; margin: auto;
   filter: drop-shadow(0 8px 18px #10090566);
 }
-#letterPanel { width: min(900px, 96vw); }
+#letterPanel { width: min(900px, 96vw); filter:none; }
+#letterPanel .paper-stock { filter:drop-shadow(0 8px 18px #10090566); }
+#letterPanel.travelling #livePhoto { z-index:1; }
+.tape { transform-origin:center; }
 .tab-head { display: flex; align-items: end; justify-content: space-between; gap: 8px; }
 .letter-body { display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; gap: 26px; }
 .adjustments { gap: 10px; }
@@ -477,19 +484,24 @@ dialog.leaving { pointer-events:none; }
 .close:focus-visible, .actions button:focus-visible { outline: 2px solid #fff1b8; outline-offset:-4px; }
 .paper {
   position:relative; isolation:isolate;
-  padding:clamp(16px,3vw,26px); border-top: 5px solid #d39d37;
+  padding:clamp(16px,3vw,26px); border-top:5px solid transparent;
+}
+/* Fade the stock behind the travelling preview, leaving the coffee fully visible. */
+.paper-stock {
+  position:absolute; inset:-5px 0 0; z-index:-1; pointer-events:none;
+  border-top:5px solid #d39d37;
   background:linear-gradient(112deg,#d59822eb,#e7ab2ccc 39%,#a9680bf2),var(--paper);
   box-shadow:inset 0 -3px 0 #9968186b,inset 0 1px #eabc55;
 }
-.paper::before, .paper::after {
+.paper-stock::before, .paper-stock::after {
   content:'';position:absolute;pointer-events:none;
 }
-.paper::before {
+.paper-stock::before {
   z-index:-2; inset:1px calc(var(--lip) + 3px) 5px;
   transform:rotate(-.32deg); background:#c8ad75; box-shadow: 0 1px 3px #3c1e0987;
   border-top:1px solid #f9dd9d;
 }
-.paper::after {
+.paper-stock::after {
   z-index:-1; inset:4px var(--lip) 7px; border:1px solid #85591b8f;
   background:var(--blot) right -42px bottom -30px / 180px 166px no-repeat,
     linear-gradient(116deg,#f6e9c5a8 5%,#f6e8c491 52%,#d8b78683),var(--paper) center / 356px 340px;
@@ -583,8 +595,10 @@ dialog.leaving { pointer-events:none; }
     linear-gradient(90deg,#bd2026,#e45036 64%,#f7c469) var(--stripe) center / calc(100% * var(--count)) 100% no-repeat;
 }
 @media (prefers-reduced-motion:no-preference) {
-  dialog[open]::backdrop { animation:veil-in .2s ease-out; }
-  dialog.leaving::backdrop { animation:veil-out .175s ease-in forwards; }
+  /* A transition can turn around at the current darkness on a quick dismissal. */
+  dialog[open]::backdrop { opacity:1; transition:opacity .25s linear; }
+  dialog[open].leaving::backdrop { opacity:0; transition-duration:.20s; }
+  @starting-style { dialog[open]::backdrop { opacity:0; } }
   dialog[open] .tab-head h2::after,
   .menu-button:is(:hover,:focus-visible,:active) span:first-of-type::after,
   .adjustment:focus-within label::after, .quality-choice:has(:checked) b::after {
@@ -593,8 +607,6 @@ dialog.leaving { pointer-events:none; }
   .quality-choice input:checked + .pencil path { animation:pencil .29s ease-out both; }
   @keyframes underline { from{transform:rotate(-1.25deg) scaleX(0)} }
   @keyframes pencil { from{stroke-dashoffset:1} to{stroke-dashoffset:0} }
-  @keyframes veil-in { from{opacity:0} }
-  @keyframes veil-out { to{opacity:0} }
 }
 @media (max-width: 980px) {
   .layout { grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); gap: 20px; align-items: center; }
@@ -877,6 +889,8 @@ dialog.leaving { pointer-events:none; }
   --shot:min(calc(var(--frame-width) - 16px),calc(100cqh - var(--footer) - 29px));
   width:min(var(--frame-width),calc(1.38 * var(--shot) + 16px));
   padding:7px 7px 0;
+}
+#writerPhoto .print-stock {
   box-shadow:inset 0 1px #fff9dfbf,0 3px 9px #0d0704a8;
 }
 #writerPhoto .photo { height:var(--shot); }
@@ -1202,6 +1216,7 @@ dialog.leaving { pointer-events:none; }
       <div class="layout">
         <div id="photoHome">
         <figure id="livePhoto">
+          <div class="print-stock" aria-hidden="true"></div>
           <svg class="tape tape-left" viewBox="-21 -21 105 90" aria-hidden="true" focusable="false">
             <defs>
               <linearGradient id="gum" x1="0" x2=".035" y1="0" y2="1">
@@ -1370,6 +1385,7 @@ dialog.leaving { pointer-events:none; }
       <button type="button" class="close" aria-label="Close letter settings">×</button>
     </div>
     <div class="paper">
+      <div class="paper-stock" aria-hidden="true"></div>
       <div class="letter-body">
         <div id="photoSlot"></div>
         <div class="controls">
@@ -1394,6 +1410,7 @@ dialog.leaving { pointer-events:none; }
       <button type="button" class="close" aria-label="Close quality settings">×</button>
     </div>
     <div class="paper">
+      <div class="paper-stock" aria-hidden="true"></div>
       <fieldset><legend>GIF export quality</legend>
                 <label class="quality-choice"><input type="radio" name="quality" value="Small" data-width="480" data-height="271" data-fps="10"><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg><span><b>Small</b><small>480 × 271 · 10 fps</small></span><canvas id="stillSmall" class="film-still" width="160" height="160" aria-hidden="true"></canvas></label>
                 <label class="quality-choice"><input type="radio" name="quality" value="Standard" data-width="960" data-height="542" data-fps="20" checked><svg class="pencil" aria-hidden="true" viewBox="0 0 54 43"><path pathLength="1" stroke-dasharray="1 1" stroke-width="2.9" d="M15 38C-1 36 1 22 11 13 23 3 43 2 48 12S40 31 28 35 11 36 6 31"/><path pathLength="1" stroke-dasharray="1 1" stroke-width="1.35" d="M6 33C-3 19 22 3 37 4Q56 4 50 19T13 41"/></svg><span><b>Standard</b><small>960 × 542 · 20 fps</small></span><canvas id="stillStandard" class="film-still" width="160" height="160" aria-hidden="true"></canvas></label>
@@ -1410,6 +1427,7 @@ dialog.leaving { pointer-events:none; }
       <button type="button" class="close" aria-label="Close export">×</button>
     </div>
     <div class="paper">
+      <div class="paper-stock" aria-hidden="true"></div>
       <div id="progress" role="progressbar" aria-label="GIF export progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></div>
       <p class="status" id="status" role="status" aria-live="polite"></p>
       <div id="delivery" hidden>
@@ -1737,14 +1755,56 @@ function placePhoto(onDesk,destination=slot) {
     destination.append(livePhoto);
   }
 }
+// The border, tapes and caption change size independently of the coffee.
+let deskPrint;
+function printBounds(){
+  return [...livePhoto.querySelectorAll('.print-stock,.photo,.tape,.play'),
+    livePhoto.querySelector('figcaption').firstElementChild
+  ].map(el=>({el,rect:el.getBoundingClientRect()}));
+}
+function movePrint(effects,timing,shift){
+  const parts=printBounds();
+  for(const [i,{el,rect:to}] of parts.entries()){
+    const from=deskPrint[i].rect;
+    if(!to.width || !from.width)continue;
+    const x=from.left-to.left+(from.width-to.width)/2;
+    const y=from.top-to.top+(from.height-to.height)/2-shift;
+    let sx=1,sy=1;
+    if(el.classList.contains('print-stock')){
+      sx=from.width/to.width;
+      sy=from.height/to.height;
+    }else if(el.classList.contains('photo')){
+      // Both frames have a 1px border. Keep the canvas at a uniform scale.
+      sx=sy=(from.width-2)/(to.width-2);
+    }else if(el.classList.contains('tape')){
+      sx=sy=from.width/to.width;
+    }
+    const flip=el.classList.contains('tape-right')?-1:1;
+    effects.push(el.animate([
+      {transform:'translate('+x+'px,'+y+'px) scale('+(flip*sx)+','+sy+')'},
+      {transform:'translate(0,0) scale('+flip+',1)'}
+    ],timing));
+  }
+}
 window.addEventListener('resize',()=>{
+  deskPrint=null;
   if(alphabetPanel.open||letterPanel.open)home.style.height='';
+  // Transforms measured in the previous orientation are no longer valid.
+  for(const panel of [letterPanel,alphabetPanel])settleMotion(panel);
+});
+reduceMotion.addEventListener?.('change',()=>{
+  if(reduceMotion.matches)for(const panel of document.querySelectorAll('dialog'))settleMotion(panel);
 });
 const motion=new WeakMap();
 function stopMotion(panel) {
-  for (const effect of motion.get(panel)||[]) effect.cancel();
+  for (const effect of motion.get(panel)?.effects||[]) effect.cancel();
   motion.delete(panel);
   panel.classList.remove('travelling');
+}
+function settleMotion(panel) {
+  if(!motion.has(panel))return;
+  if(panel.classList.contains('leaving'))finishClose(panel);
+  else stopMotion(panel);
 }
 function finishClose(panel) {
   stopMotion(panel);
@@ -1759,6 +1819,7 @@ function finishClose(panel) {
     openedFrom.focus({preventScroll:true});
   }
   if (panel===letterPanel||panel===alphabetPanel) placePhoto(true);
+  if (panel===letterPanel) deskPrint=null;
   if (panel===exportPanel) gifFrame=-1;
   panel.classList.remove('leaving');
 }
@@ -1791,42 +1852,38 @@ function moveWriter(panel,closing,effects){
   }
   return flight;
 }
-function movePanel(panel,closing,deskPhoto) {
+function movePanel(panel,closing) {
   if(reduceMotion.matches || !panel.animate) {
     if(closing) finishClose(panel);
     return;
   }
   const effects=[];
-  motion.set(panel,effects);
-  const timing={duration:closing?175:235, easing:closing?'cubic-bezier(.5,0,.8,.5)':'cubic-bezier(.19,.74,.24,1)', direction:closing?'reverse':'normal',fill:'both'};
-  const shift=window.matchMedia('(max-width:700px)').matches ? 36 : 20;
-  const withPhoto=deskPhoto && panel.scrollHeight<=panel.clientHeight+1;
+  const timing={
+    duration:closing?210:260, direction:closing?'reverse':'normal', fill:'both',
+    easing:closing?'cubic-bezier(.6,0,.65,1)':'cubic-bezier(.32,0,.28,1)'
+  };
+  const shift=window.matchMedia('(max-width:700px)').matches ? 24 : 16;
+  const withPhoto=panel===letterPanel && deskPrint && panel.scrollHeight<=panel.clientHeight+1;
   if(withPhoto) {
-    // Measure the two positions in the current orientation. Translate relative to the moving folder.
     panel.classList.add('travelling');
-    const spot=livePhoto.getBoundingClientRect();
-    const dx=deskPhoto.left-spot.left+(deskPhoto.width-spot.width)/2;
-    const dy=deskPhoto.top-spot.top+(deskPhoto.height-spot.height)/2-shift;
-    const fit=deskPhoto.width/spot.width;
-    effects.push(livePhoto.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+fit+')'},{transform:'none'}],timing));
-    for (const item of panel.querySelectorAll('.controls,.tab-head')) {
+    movePrint(effects,timing,shift);
+    for (const item of panel.querySelectorAll('.paper-stock,.controls,.tab-head')) {
       effects.push(item.animate([{opacity:0},{opacity:1}],timing));
     }
   }
-  let slide;
+  let lead;
   if(panel===alphabetPanel){
-    slide=moveWriter(panel,closing,effects);
+    lead=moveWriter(panel,closing,effects);
   }else{
-    slide=panel.animate([
+    lead=panel.animate([
       {transform:'translateY('+shift+'px)',opacity:withPhoto?1:0},
-      {transform:'none',opacity:1}
+      {transform:'translateY(0)',opacity:1}
     ],timing);
-    effects.push(slide);
+    effects.push(lead);
   }
-  slide.onfinish=()=>{
-    if(motion.get(panel)!==effects)return;
-    if(closing) finishClose(panel);
-    else stopMotion(panel);
+  motion.set(panel,{effects,lead});
+  lead.onfinish=()=>{
+    if(motion.get(panel)?.lead===lead)settleMotion(panel);
   };
 }
 // Capture three phases of the current lettering once when the folder opens.
@@ -1842,9 +1899,8 @@ function exposeFilm(){
 }
 function openPanel(panel) {
   if(panel.open)return;
-  let from;
   if(panel===letterPanel) {
-    from=livePhoto.getBoundingClientRect();
+    deskPrint=printBounds();
     placePhoto(false);
   }
   if(panel===alphabetPanel){
@@ -1855,13 +1911,11 @@ function openPanel(panel) {
   if(panel===exportPanel && preparedFile)gifStart=performance.now();
   panel.showModal();
   panel.scrollTop=0;
-  movePanel(panel,false,from);
+  movePanel(panel,false);
 }
 function closePanel(panel) {
   if(!panel.open||panel.classList.contains('leaving'))return;
-  stopMotion(panel);
   panel.classList.add('leaving');
-  let to;
   if(panel===alphabetPanel){
     // Done, × and outside taps commit first. Escape restores the saved pair.
     previewLetters(savedPair());
@@ -1871,13 +1925,21 @@ function closePanel(panel) {
       button.removeAttribute('data-caret');
     });
   }
-  if(!reduceMotion.matches && (panel===letterPanel || (panel===alphabetPanel && !home.style.height))){
-    // Recalculate the desk after a screen rotation, before the next paint.
+  // Reverse the existing timeline without resetting the sheet or the preview.
+  const active=motion.get(panel);
+  if(!reduceMotion.matches && active?.lead.playState==='running'){
+    if(!active.lead.currentTime)return finishClose(panel);
+    for(const effect of active.effects)effect.reverse();
+    return;
+  }
+  stopMotion(panel);
+  if(!reduceMotion.matches && ((panel===letterPanel && !deskPrint) || (panel===alphabetPanel && !home.style.height))){
+    // Only a resize requires measuring the desk again.
     placePhoto(true);
-    if(panel===letterPanel)to=livePhoto.getBoundingClientRect();
+    if(panel===letterPanel)deskPrint=printBounds();
     placePhoto(false,panel===letterPanel?slot:$('writerPhoto'));
   }
-  movePanel(panel,true,to);
+  movePanel(panel,true);
 }
 $('openLetters').onclick=()=>openPanel(letterPanel);
 $('openQuality').onclick=()=>openPanel($('qualityPanel'));
@@ -2176,6 +2238,12 @@ function showProgress(percent){
  $('status').textContent=percent?'Making GIF · '+percent+'%':'Preparing your GIF…';
 }
 const yieldUI=(ms=0)=>new Promise(resolve=>setTimeout(resolve,ms));
+// Keep encoding work off the frames used to open, hide or reopen the save folder.
+async function yieldForExport(){
+  await yieldUI();
+  const lead=motion.get(exportPanel)?.lead;
+  if(!document.hidden && lead?.finished)await lead.finished.catch(()=>{});
+}
 $('form').onsubmit=async e=>{
  e.preventDefault();
  if(!images)return;
@@ -2197,9 +2265,9 @@ $('form').onsubmit=async e=>{
  const left=Math.floor(322*w/960),top=Math.floor(80*h/542);
  const moving=[left,top,Math.ceil(692*w/960)-left,Math.ceil(450*h/542)-top];
  try{
-  await yieldUI();
+  await yieldForExport();
   const g=context(make(w,h),true),enc=new CoffeeGif(w,h,palette);
-  let displayed=0;
+  let displayed=0,lastBreak=performance.now();
   for(let i=0;i<frames;i++){
    render(g,tau*i/frames);
    const rect=i===0?[0,0,w,h]:moving;
@@ -2210,10 +2278,16 @@ $('form').onsubmit=async e=>{
     showProgress(percent);
     displayed=percent;
    }
-   if(i%4===0)await yieldUI();
+   if(i%4===0 || (exportPanel.open && performance.now()-lastBreak>=12)){
+    await yieldForExport();
+    lastBreak=performance.now();
+   }
   }
   // Give the last box a moment on screen before the download replaces the bar.
-  if(exportPanel.open && !document.hidden)await yieldUI(150);
+  if(exportPanel.open && !document.hidden){
+   await yieldUI(150);
+   await yieldForExport();
+  }
   const name='CoffeeSpin_'+inputs.map(i=>i.value||'_').join('')+'.gif';
   prepareDelivery(new File([enc.finish()],name,{type:'image/gif'}));
  }catch(err){
