@@ -821,8 +821,6 @@ dialog.leaving { pointer-events:none; }
 }
 .tab-head .file-face { transform:rotate(0deg) scaleX(var(--flip)); }
 .tab-head #save { --tab:calc(4.6em + 74px); }
-.tab-head .close { position:absolute; z-index:1; right:3px; top:0; }
-:is(#letterPanel,#exportPanel) .close { left:3px; right:auto; }
 @media (max-width:306px) {
   .tab-head #openQuality { --tab:calc(4em + 72px); }
   .tab-head #qualityValue { display:none; }
@@ -936,11 +934,14 @@ dialog.leaving { pointer-events:none; }
   --film-width:min(calc(1.16 * var(--pitch)),clamp(42px,calc(36vw - 65px),86px));
   --rise:calc(.12941 * var(--film-width)); /* half the width times sin(15deg) */
   --tail:clamp(-4px,calc(var(--row) + var(--rise) - 50px),19px);
+  /* Only the three exposed pictures set the row positions. The blank frame
+     above Small projects into the page, clear of the tab and the viewport. */
+  --inset:10px;
+  padding-top:max(0px,calc(var(--row) + var(--rise) - var(--inset) - 40px));
   padding-bottom:calc(6px + var(--tail) + var(--bottom));
 }
 #qualityPanel .paper { border-top-width:4px; padding-block:0; }
 #qualityPanel .paper-stock {
-  top:calc(2 * var(--rise) + 6px);
   bottom:calc(2 * var(--rise) + 3px - var(--tail));
 }
 #qualityPanel .actions {
@@ -948,8 +949,8 @@ dialog.leaving { pointer-events:none; }
   margin-top:calc(-45px - var(--tail));
 }
 .quality-grid {
-  position:relative; display:grid; align-items:center;
-  height:calc(5 * var(--row) + 2 * var(--rise));
+  position:relative; padding-top:var(--inset);
+  padding-bottom:calc(var(--row) + var(--rise));
 }
 .quality-choice {
   height:var(--row); min-height:0;
@@ -957,7 +958,8 @@ dialog.leaving { pointer-events:none; }
 }
 .quality-choice small { font-size:clamp(.75rem,3.4vw,.875rem); white-space:nowrap; }
 #filmBay {
-  position:absolute; z-index:2; top:var(--rise); right:0;
+  position:absolute; z-index:2; top:calc(var(--inset) - var(--row));
+  right:clamp(-7px,calc(20vw - 68px),0px);
   width:var(--film-width); height:var(--pitch);
 }
 #filmStrip {
@@ -1593,9 +1595,7 @@ dialog.leaving { pointer-events:none; }
 <dialog id="letterPanel" aria-labelledby="letterTitle">
   <div id="photoSlot" class="editor-photo"></div>
   <div class="sheet">
-    <div class="tab-head">
-      <button type="button" class="close" aria-label="Close letter settings">×</button>
-    </div>
+    <div class="tab-head"></div>
     <div class="paper">
       <div class="paper-stock" aria-hidden="true"></div>
       <div class="controls">
@@ -1614,9 +1614,7 @@ dialog.leaving { pointer-events:none; }
 </dialog>
 <dialog id="qualityPanel" class="quality" aria-labelledby="qualityTitle">
   <div class="sheet">
-    <div class="tab-head">
-      <button type="button" class="close" aria-label="Close quality settings">×</button>
-    </div>
+    <div class="tab-head"></div>
     <div class="paper">
       <div class="paper-stock" aria-hidden="true"></div>
       <div class="quality-grid">
@@ -1633,9 +1631,7 @@ dialog.leaving { pointer-events:none; }
 </dialog>
 <dialog id="exportPanel" aria-labelledby="exportTitle">
   <div class="sheet">
-    <div class="tab-head">
-      <button type="button" class="close" aria-label="Close export">×</button>
-    </div>
+    <div class="tab-head"></div>
     <div class="paper">
       <div class="paper-stock" aria-hidden="true"></div>
       <div id="progress" role="progressbar" aria-label="GIF export progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></div>
@@ -2243,7 +2239,6 @@ function moveFile(panel,closing,effects){
       {transform:offset(0,0),clipPath:'inset(-6px -6px -6px)',opacity:1}
     ]);
   }
-  fly(panel.querySelector('.close'),[{opacity:0},{opacity:0,offset:.62},{opacity:1}]);
   return lead;
 }
 function movePanel(panel,closing) {
