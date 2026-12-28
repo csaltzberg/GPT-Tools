@@ -247,31 +247,54 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 1536 / 867; }
 @media (min-width:520px) and (max-height:340px) {
   #livePhoto { --strip:40px; }
 }
+/* One pencilled annotation and a small brass transport key on the print. */
 figcaption {
-  display: flex; justify-content: space-between; align-items: center;
-  gap: 12px; padding: 12px 7px 13px;
+  display:flex; justify-content:space-between; align-items:center;
+  gap:5px; padding:5px 5px 6px 9px;
 }
-figcaption strong {
-  display: block; font: 700 clamp(1rem, 1.6vw, 1.22rem)/1.2 var(--serif);
+figcaption .notation { min-width:0; }
+.notation span {
+  display:flex; align-items:center; gap:.38em; white-space:nowrap;
+  font:700 clamp(18px,1.65vw,23px)/1.12 'TabHand',cursive;
+  color:#494239; transform:rotate(-1.45deg); transform-origin:14% 50%;
+  opacity:.9; -webkit-mask-image:var(--wear); mask-image:var(--wear);
 }
-figcaption span {
-  display: block; margin-top: 4px;
-  font: .78rem/1.3 var(--mono); color: var(--muted);
-}
+.notation svg { flex:none; width:1.22em; height:1.22em; }
 .play {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  min-height: 44px; min-width: 80px; padding: 6px 12px;
-  border: 1px solid #6e5945; border-radius: 2px; background: #eee1c9aa;
-  box-shadow: inset 0 0 0 2px #fff9e34d;
-  color: #3d2c1f; font-weight: bold; font-size: .86rem;
+  position:relative; display:grid; place-items:center; flex:none;
+  width:44px; height:44px; padding:0; border:0; border-radius:50%; background:none;
+  color:#ffebba; isolation:isolate; line-height:1;
 }
-.play:hover { background: #f7e9cd; }
-.play svg { width: 12px; height: 12px; }
+.play::before, .play::after {
+  content:''; position:absolute; z-index:-1; border-radius:50%; pointer-events:none;
+}
+.play::before {
+  inset:5px;
+  background:conic-gradient(from .13turn,#845b32,#ffdc91 14%,#b48c50 24%,#644223 37%,#e3bf82 57%,#fff3c8 72%,#976936 91%,#845b32);
+  box-shadow:0 0 0 1px #624222,0 2px #593620,1px 3px 3px #371a0a66;
+}
+.play::after {
+  inset:7.5px; border:1px solid #432718;
+  background:radial-gradient(ellipse at 38% -40%,#d5926f99,transparent 62%),
+    linear-gradient(#822d22ee 15%,#491612f5 96%),var(--wood) center/200px;
+  box-shadow:inset 0 1px #f1bb8791,inset 0 -2px 4px #230b08b8;
+}
+.play svg { width:14px; height:14px; filter:drop-shadow(0 1px .4px #220704); }
+.play:hover::after { filter:brightness(1.2); }
+.play:active::before { box-shadow:0 0 0 1px #624222,0 1px #593620; }
+.play:active { transform:translateY(1px); }
 aside { --paper-edge:clamp(16px, 1.9vw, 28px); position: relative; padding: 0 0 0 var(--paper-edge); border-left: 1px solid #95795594; }
 .item-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 13px; }
 .item-number {
-  font: 700 .69rem/1.2 var(--mono); color: #67442e;
-  text-transform: uppercase; letter-spacing: .09em;
+  width:fit-content; transform:rotate(-2.4deg); transform-origin:30% 60%;
+  color:#842b1e; border:1.5px solid; border-radius:2px;
+  box-shadow:inset 0 0 0 1px #80291a50;
+  display:flex; align-items:center; gap:5px; padding:1px 5px;
+  font:700 10px/1.12 var(--type); text-transform:uppercase; letter-spacing:.055em;
+  -webkit-mask:var(--wear) 18% 32%/91px 29px; mask:var(--wear) 18% 32%/91px 29px;
+}
+.item-number span {
+  padding-left:5px; border-left:1px solid; letter-spacing:.025em;
 }
 h2 {
   position: relative; width: fit-content; margin: 2px 0 4px;
@@ -323,14 +346,32 @@ html:has(dialog[open]) { overflow: hidden; }
 main { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 button, a { touch-action: manipulation; }
 .item-heading { gap: 10px; }
+/* A bevel and a worn paper sleeve on the correction eraser. */
 #reset {
-  margin-left: auto; display: flex; align-items: center; justify-content: center;
-  gap:4px; min-height:44px; font-weight:400; text-decoration:none;
-  padding:3px; font-size:.8rem; color:#674733;
+  margin-left:auto; display:grid; place-items:center; width:77px; height:44px;
+  padding:0; color:#633423; text-decoration:none; flex:none;
 }
-#reset svg { max-width:16px; }
-#reset:hover, .reset:hover { color: var(--red); text-decoration: underline; }
-#reset svg, .menu-button svg {
+#reset .eraser {
+  position:relative; display:flex; align-items:center; justify-content:center;
+  width:68px; height:25px; padding:0 2px; border:1px solid #7f432b; border-radius:3px 5px 3px 4px;
+  color:#563727; transform:rotate(6.5deg) skewX(-7deg) translateY(-2px);
+  font:700 11px/1 var(--type); letter-spacing:.02em;
+  background:linear-gradient(#ffecce73,transparent 32%,#3810081a 95%),
+    linear-gradient(93deg,#ab5141ed,#d47a67ee 15%,#992d20db 16%,#f5e6bff2 17% 82%,#93402c 83%,#c2604aed 85%,#aa4734eb),var(--paper) center/120px;
+  box-shadow:inset 0 1px #fff2ce87,0 2px #a25843,0 3px #8b4331,0 4px #693525,
+    1px 5px 1px #34180755,2px 6px 5px #47230957;
+}
+#reset .eraser::before {
+  content:''; position:absolute; inset:2px 12px; border-block:1px solid #9e4631a1;
+  -webkit-mask-image:var(--wear); mask-image:var(--wear);
+}
+#reset:hover .eraser { filter:brightness(1.06); }
+#reset:active .eraser {
+  transform:rotate(3deg) skewX(-6deg) translate(-2px,1px);
+  box-shadow:inset 0 1px #fff2ce87,0 2px #793b2a,1px 3px 2px #34180758;
+}
+.reset:hover { color:var(--red); text-decoration:underline; }
+.menu-button .file-ink > svg {
   flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor;
   stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
 }
@@ -343,8 +384,8 @@ dialog {
   overscroll-behavior: contain; overflow: auto; margin: auto;
   filter: drop-shadow(0 8px 18px #10090566);
 }
-#letterPanel .file-cover { filter:drop-shadow(0 8px 18px #10090566); }
-#letterPanel.travelling .editor-photo { z-index:2; }
+#letterPanel .tab-head .file-cover { filter:drop-shadow(0 8px 18px #10090566); }
+#letterPanel.travelling .sheet { z-index:2; }
 .tape { transform-origin:center; }
 .tab-head { height:46px; }
 .adjustments { gap: 10px; }
@@ -393,15 +434,12 @@ body {
   font-family: var(--type); line-height: 1.15; letter-spacing: -.06em;
   font-size:clamp(1rem,12.7cqw,1.58rem); text-shadow: .35px .25px #381d10;
 }
-#editor-heading, figcaption strong, .file-title, .quality-choice b, .done span {
+#editor-heading, .file-title, .quality-choice b, .done span {
   -webkit-mask-image: var(--wear); mask-image: var(--wear);
 }
-figcaption strong, .download, .quality-choice b {
+.download, .quality-choice b {
   font-family: var(--type); letter-spacing: -.04em;
 }
-figcaption strong { font-size: clamp(.98rem, 1.3vw, 1.15rem); }
-.item-number { color: #583521; }
-.play { border-color:#846439; background:#fff4d446; }
 .done::before {
   content:''; flex: none; background: var(--pointer) center/contain no-repeat;
   width: 15px; height: 16px;
@@ -524,7 +562,6 @@ dialog.leaving { pointer-events:none; }
 @media (max-width: 980px) {
   .layout { grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); gap: 20px; align-items: center; }
   aside { --paper-edge:16px; }
-  #reset { flex-direction: column; font-size: .75rem; gap: 2px; }
   figcaption { padding-inline: 4px; }
   .item-heading { gap: 8px; }
   .item-heading h2 { font-size: 1.4rem; }
@@ -537,12 +574,10 @@ dialog.leaving { pointer-events:none; }
   .masthead::before { width: 69%; background-position: center, center, 61% 40%; }
   .item-heading h2 { font-size: clamp(1.35rem, 6.2vw, 1.8rem); }
   .item-heading { margin: 0; gap: 10px; }
-  #reset { flex-direction: row; font-size: .8rem; gap: 4px; }
   .desk { width: min(100%, 570px); margin: 0 auto; padding: 12px 8px calc(17px + var(--bottom)); }
   .layout { --paper-edge:14px; grid-template-columns: minmax(0, 1fr); padding: var(--paper-edge); gap: 14px; }
   aside { --paper-edge:inherit; border: none; padding: 0; }
-  figcaption { padding: 5px 4px; gap: 4px; }
-  figcaption span { margin-top: 2px; }
+  figcaption { padding: 2px 1px 3px 4px; gap: 3px; }
   .fields { margin: 11px 0 13px; }
   dialog {
     margin: auto auto 0; width: 100%; max-width: 560px; max-height: calc(100dvh - 8px - env(safe-area-inset-top));
@@ -564,13 +599,13 @@ dialog.leaving { pointer-events:none; }
   @media (min-height:551px) {
     #photoHome { margin-inline:calc(9px - var(--paper-edge)); }
   }
-  #photoHome figure { width: min(100%, calc((100cqh - 66px) * 1.7716 + 18px)); }
+  #photoHome figure { width: min(100%, calc((100cqh - 61px) * 1.7716 + 18px)); }
   aside { flex:none; }
   @container desk-photo (max-height:190px) {
     #photoHome figure { width:min(100%,calc((100cqh - 22px)*1.77 + 18px)); padding-bottom:7px; }
     #photoHome figcaption { position:absolute; bottom:10px; right:10px; padding:0; }
     #photoHome figcaption div { display:none; }
-    #photoHome .play { min-width:44px; padding:0; font-size:0; gap:0; background:#fff1d7df; }
+
   }
 }
 @media (max-width: 700px) and (min-height: 800px) {
@@ -593,9 +628,6 @@ dialog.leaving { pointer-events:none; }
 @media (max-width: 360px) {
   .item-heading { gap: 7px; }
   .item-heading h2 { font-size: 1.25rem; }
-  #reset { flex-direction: column; font-size: .75rem; }
-  figcaption span { font-size: .73rem; }
-  .play { min-width: 70px; padding-inline: 8px; }
 }
 @media (min-width: 701px) and (max-height: 810px) {
   .hero-inner { padding-block: 10px; }
@@ -625,9 +657,6 @@ dialog.leaving { pointer-events:none; }
   .item-number { display: none; }
   .item-heading { gap: 6px; }
   #reset { flex: none; }
-  #photoHome figcaption span { font-size: .72rem; }
-  #photoHome .play { min-width: 68px; padding-inline: 7px; }
-  #reset { flex-direction: column; font-size: .75rem; }
   aside { --paper-edge:6px; padding: 0; border: 0; }
   .fields { margin: 5px 0 9px; }
   .fields { height: 54px; }
@@ -652,7 +681,7 @@ dialog.leaving { pointer-events:none; }
   #photoHome { width:min(100%,62dvh,calc((100dvh - 258px - var(--bottom))*1.77 + 18px)); margin:auto; }
   #photoHome figcaption { padding: 0; }
   #photoHome figcaption div { display: none; }
-  #photoHome .play { position: absolute; bottom: 4px; right: 3px; background: #f3e4c7ef; }
+  #photoHome .play { position: absolute; bottom: 4px; right: 3px; }
   .desk { padding-block: 6px; }
   .item-heading { justify-content: space-between; }
   .item-heading .item-number { display: none; }
@@ -862,7 +891,7 @@ dialog.leaving { pointer-events:none; }
 }
 @container (max-width:278px) {
   #qualityFile #openQuality { --tab:calc(4em + 118px); }
-  #qualityFile #openQuality svg { display:none; }
+  #qualityFile #openQuality .file-ink > svg { display:none; }
 }
 @container (max-width:300px) {
   #qualityFile #filmPocket { top:calc(var(--ledge) - 27px); }
@@ -910,7 +939,7 @@ dialog.leaving { pointer-events:none; }
     width:100%; gap:0; padding:0 14px 0 10px; justify-content:center;
   }
   #qualityFile #openQuality .file-ink { top:1px; padding:0 8px 0 14px; flex-direction:column; }
-  .menu .menu-button svg { display:none; }
+  .menu .menu-button .file-ink > svg { display:none; }
   #qualityFile #qualityValue { font-size:.72rem; padding:0 3px; }
 }
 @media (forced-colors:active) {
@@ -1051,6 +1080,9 @@ dialog.leaving { pointer-events:none; }
   background:linear-gradient(131deg,#251b15,#493225 50%,#31221a);
   box-shadow:inset 0 0 6px #100b08c4,0 0 0 1px #120e0b;
 }
+/* Amber edge codes and registration targets on the two unexposed frames. */
+.film-blank svg { display:block; position:absolute; inset:0; width:100%; height:100%; color:#e9af62; opacity:.85; }
+.film-blank:last-child svg { opacity:.67; transform:rotate(180deg); }
 .film-still {
   position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
   filter:sepia(.72) saturate(.72) brightness(.72);
@@ -1122,13 +1154,15 @@ dialog.leaving { pointer-events:none; }
 :is(#alphabetPanel,#letterPanel).travelling .editor-photo .photo { background:none; border-color:transparent; }
 :is(#alphabetPanel,#letterPanel).travelling .editor-photo .viewfinder {
   position:absolute; top:0; left:0; width:100%; contain:layout;
-  outline:1px solid #6f5b45;
+  transform-origin:0 0;
+}
+:is(#alphabetPanel,#letterPanel).travelling .editor-photo .viewfinder canvas {
+  transform:none; object-fit:fill;
 }
 :is(#alphabetPanel,#letterPanel).travelling .editor-photo .tape { display:block; opacity:0; }
 .editor-photo figcaption { padding:4px 1px; gap:3px; }
-.editor-photo .play { min-width:74px; padding-inline:7px; }
-@container writer (max-width:320px) or (max-height:296px) {
-  .editor-photo figcaption span { display:none; }
+@container writer (max-width:299px) {
+  .notation span { font-size:17px; }
 }
 @container writer (max-width:245px) {
   .editor-photo figcaption div { display:none; }
@@ -1138,10 +1172,9 @@ dialog.leaving { pointer-events:none; }
   .editor-photo figure { --footer:7px; padding-bottom:7px; }
   .editor-photo figcaption { position:absolute; bottom:10px; right:10px; padding:0; }
   .editor-photo figcaption div { display:none; }
-  .editor-photo .play {
-    border-radius:50%; min-width:40px; min-height:40px; padding:0;
-    font-size:0; gap:0; background:#ffefd4e8; box-shadow:0 1px 4px #20130980;
-  }
+}
+@media (forced-colors:active) {
+  .play, #reset .eraser { border:1px solid ButtonText; color:ButtonText; }
 }
 /* The photo goes beside the editor on wide screens, above it on phones. */
 @media (min-width:1000px), (min-width:460px) and (orientation:landscape), (min-width:560px) and (max-height:680px) {
@@ -1562,6 +1595,72 @@ dialog.leaving { pointer-events:none; }
   #alphabet button:focus-visible .keycap { outline-color:Highlight; }
 }
 
+/* The labels stay on the back leaf. Below them, the front leaf opens from
+   a scored lower edge. The sheet and its contents travel together. */
+.sheet { transform-origin:50% 0; }
+.folder-lid, .folder-shade {
+  display:none; position:absolute; inset:44px 0 0; z-index:3;
+  transform-origin:50% 100%; pointer-events:none; border-radius:2px 3px 1px 1px;
+}
+.travelling .folder-lid, .travelling .folder-shade { display:block; }
+.folder-lid {
+  z-index:4;
+  background:
+    linear-gradient(#fff0bb88,transparent 2px,transparent calc(100% - 8px),#361c0f26 calc(100% - 7px),#ffe4a92e calc(100% - 5px),#30130944),
+    var(--stock),var(--paper) center/342px auto;
+  border:1px solid #69391565; box-shadow:inset 0 1px 2px #ffe0a76b,0 -1px 3px #35160950;
+}
+.folder-lid::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(111deg,#ffecbe45,transparent 34%,#6c3a1530);
+}
+.folder-lid::after {
+  content:''; position:absolute; inset:auto 8px 4px; height:2px;
+  border-block:1px solid #502c1740; box-shadow:0 1px #ffe1a040;
+}
+.folder-shade {
+  background:linear-gradient(0deg,#2b1008bc,#4421095c 78%,transparent);
+  box-shadow:0 -8px 13px #35130426;
+}
+.travelling .folder-lid { pointer-events:auto; }
+.travelling .paper { pointer-events:none; }
+.travelling .tab-head .file-ink { pointer-events:auto; cursor:pointer; }
+/* Foreground folders ride above the chosen one until it clears the pile.
+   Their empty slots remain on the desk, including the shared compact row. */
+body:has(#letterPanel[open]) #form :is(#qualityFile,#exportFile),
+body:has(#qualityPanel[open]) #form #exportFile { visibility:hidden; }
+.folder-stack-motion {
+  position:fixed; inset:0; overflow:clip; z-index:5; pointer-events:none;
+}
+.folder-stack-motion > div { position:absolute; margin:0; }
+.folder-stack-motion .file-place { position:absolute; grid-area:auto; }
+:is(#qualityPanel,#exportPanel).travelling { filter:none; }
+:is(#letterPanel,#qualityPanel,#exportPanel).travelling .tab-head .file-cover {
+  filter:drop-shadow(0 3px 5px #1a0b0575) drop-shadow(0 10px 14px #1009054d);
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(#letterPanel,#qualityPanel,#exportPanel)[open]::backdrop {
+    transition:opacity .48s ease-in-out;
+  }
+  :is(#letterPanel,#qualityPanel,#exportPanel)[open].leaving::backdrop {
+    transition:opacity .48s .12s ease-in-out;
+  }
+}
+/* Play stays reachable on landscape phones even when a cutout leaves very
+   little horizontal space for the handwriting. */
+@media (min-width:520px) and (max-height:550px) {
+  #photoHome { container:landscape-print / inline-size; }
+}
+@container landscape-print (max-width:223px) {
+  #photoHome .notation svg { display:none; }
+  #photoHome .notation span { font-size:16px; }
+}
+@container landscape-print (max-width:182px) {
+  #photoHome .notation { display:none; }
+  #photoHome .play { margin:auto; }
+}
+.tab-head #openLetters .file-ink, .tab-head #save .file-ink { transform-origin:100% 50%; }
+.tab-head #openQuality .file-ink { transform-origin:0 50%; }
 </style>
 </head>
 <body>
@@ -1638,16 +1737,19 @@ dialog.leaving { pointer-events:none; }
             <div class="viewfinder"><canvas id="preview" width="1536" height="867" aria-label="Animated preview of the letters in the coffee"></canvas></div>
           </div>
           <figcaption>
-            <div><strong>Live preview</strong><span>Clockwise · 15s loop</span></div>
-            <button class="play" id="play" type="button" disabled>Pause</button>
+            <div class="notation"><span>
+              <svg viewBox="0 0 28 25" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 18c-5.7 5.2-16.8 3.7-17.9-4.2C1.9 6 12.4.5 20.1 5.7q3.7 2.7 3.3 8.8m-4.2-3.8 4.2 4.3 3.6-5.6M8.1 15.3c1.3 2.2 4.6 2.8 7.8 1.2"/>
+              </svg>Clockwise · 15s loop</span></div>
+            <button class="play" id="play" type="button" aria-label="Pause" disabled></button>
           </figcaption>
         </figure>
         </div>
         <aside aria-labelledby="editor-heading">
           <div class="item-heading">
-            <div><p class="item-number">Coffee &nbsp;/&nbsp; No. 43</p><h2 id="editor-heading">Cream letters</h2></div>
-            <button class="reset" id="reset" type="button" aria-label="Restore original letters" disabled>
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset letters
+            <div><p class="item-number">Coffee <span>No. 43</span></p><h2 id="editor-heading">Cream letters</h2></div>
+            <button class="reset" id="reset" type="button" aria-label="Restore original letters" title="Reset letters" disabled>
+              <span class="eraser" aria-hidden="true">RESET</span>
             </button>
           </div>
           <form id="form">
@@ -1702,11 +1804,24 @@ dialog.leaving { pointer-events:none; }
                 <button id="openQuality" type="button" class="menu-button" aria-controls="qualityPanel" aria-haspopup="dialog" disabled>
                   <span id="filmPocket" aria-hidden="true">
                     <span id="filmStrip" aria-hidden="true">
-                      <span class="film-blank"></span>
+                      <span class="film-blank">
+                        <svg aria-hidden="true" viewBox="0 0 48 50" stroke="currentColor" fill="none" stroke-width="1">
+                          <circle cx="24" cy="20" r="13.5"/>
+                          <path d="M3 20h10m22 0h10M24 1v8m0 22v8M6 6h5M6 8h3"/>
+                          <text x="24" y="25" stroke="none" fill="currentColor" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">43</text>
+                          <path d="M7 45h34" stroke-dasharray="2 3"/>
+                        </svg>
+                      </span>
                       <span class="exposure"><canvas id="stillSmall" class="film-still" width="160" height="160" aria-hidden="true"></canvas></span>
                       <span class="exposure"><canvas id="stillStandard" class="film-still" width="160" height="160" aria-hidden="true"></canvas></span>
                       <span class="exposure"><canvas id="stillHigh" class="film-still" width="160" height="160" aria-hidden="true"></canvas></span>
-                      <span class="film-blank"></span>
+                      <span class="film-blank">
+                        <svg aria-hidden="true" viewBox="0 0 48 50" stroke="currentColor" fill="none" stroke-width="1">
+                          <path d="M4 10h40M4 14h40" stroke-dasharray="2 2"/>
+                          <path d="M5 28h9m20 0h9M24 17v5m0 12v5"/>
+                          <circle cx="24" cy="28" r="8"/><circle cx="24" cy="28" r="2" fill="currentColor"/>
+                        </svg>
+                      </span>
                     </span>
                   </span>
                   <i class="file-cover" aria-hidden="true"><i class="file-face"></i></i>
@@ -1775,6 +1890,8 @@ dialog.leaving { pointer-events:none; }
   <div id="photoSlot" class="editor-photo"></div>
   <div class="sheet">
     <div class="tab-head"></div>
+    <div class="folder-shade" aria-hidden="true"></div>
+    <div class="folder-lid" aria-hidden="true"></div>
     <div class="paper">
       <div class="paper-stock" aria-hidden="true"></div>
       <div class="controls">
@@ -1795,6 +1912,8 @@ dialog.leaving { pointer-events:none; }
 <dialog id="qualityPanel" class="quality" aria-labelledby="qualityTitle">
   <div class="sheet">
     <div class="tab-head"></div>
+    <div class="folder-shade" aria-hidden="true"></div>
+    <div class="folder-lid" aria-hidden="true"></div>
     <div class="paper">
       <div class="paper-stock" aria-hidden="true"></div>
       <div class="quality-grid">
@@ -1812,6 +1931,8 @@ dialog.leaving { pointer-events:none; }
 <dialog id="exportPanel" aria-labelledby="exportTitle">
   <div class="sheet">
     <div class="tab-head"></div>
+    <div class="folder-shade" aria-hidden="true"></div>
+    <div class="folder-lid" aria-hidden="true"></div>
     <div class="paper">
       <div class="paper-stock" aria-hidden="true"></div>
       <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -2126,7 +2247,11 @@ function tick(){
  requestAnimationFrame(tick);
 }
 function playbackLabel(){
- $('play').innerHTML=playing?'<svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M2 1h3v12H2zm7 0h3v12H9z"/></svg>Pause':'<svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 1l10 6-10 6z"/></svg>Play';
+ const key=$('play');
+ key.title=playing?'Pause':'Play';
+ key.setAttribute('aria-label',key.title);
+ const symbol=playing?'M2 1h3v12H2zm7 0h3v12H9z':'M3 1l10 6-10 6z';
+ key.innerHTML='<svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="'+symbol+'"/></svg>';
 }
 $('play').onclick=()=>{offset=phase();epoch=performance.now();playing=!playing;playbackLabel();render(ctx,offset/TURN*tau)};
 let preparedFile=null,localFileURL='';
@@ -2170,13 +2295,24 @@ function movePrint(effects,timing){
     const from=deskPrint[i].rect;
     if(!to.width || !from.width)continue;
     if(el.classList.contains('photo')){
-      // Resize the clipping window independently of the undistorted coffee.
-      const frame=rect=>({
-        transform:'translate('+(rect.left-to.left)+'px,'+(rect.top-to.top)+'px)',
-        width:(rect.width-2)+'px',height:(rect.height-2)+'px'
-      });
-      carry(el.querySelector('.viewfinder'),frame(from),frame(to));
-      carry(preview,{transform:'scale(1)'},{transform:'scale(var(--magnification))'});
+      // Slide a crop over the full image. Animate only composition, without
+      // relaying out the canvas or changing the aspect ratio between frames.
+      const w=to.width-2, h=to.height-2, ratio=preview.width/preview.height;
+      const full=Math.max(w,h*ratio), tall=full/ratio;
+      const left=(full-w)*.58, top=(tall-h)*.48;
+      const zoom=degrees(preview,'--magnification')||1;
+      const scaled=(from.width-2)/full;
+      const view=el.querySelector('.viewfinder');
+      const frame=(x,y,k)=>'translate3d('+x+'px,'+y+'px,0) scale('+k+')';
+      const l=left+w*(1-1/zoom)/2, t=top+h*(1-1/zoom)/2;
+      const crop='inset('+t+'px '+(full-l-w/zoom)+'px '+(tall-t-h/zoom)+'px '+l+'px)';
+      // Width and height stay constant during the flight. The animation owns
+      // these inline dimensions, so cancellation restores the CSS immediately.
+      effects.push(view.animate([
+        {width:full+'px',height:tall+'px'},{width:full+'px',height:tall+'px'}
+      ],timing));
+      carry(view,{transform:frame(from.left-to.left,from.top-to.top,scaled),clipPath:'inset(0px)'},
+        {transform:frame(-l*zoom,-t*zoom,zoom),clipPath:crop});
       continue;
     }
     const x=from.left-to.left+(from.width-to.width)/2;
@@ -2206,7 +2342,9 @@ reduceMotion.addEventListener?.('change',()=>{
 });
 const motion=new WeakMap();
 function stopMotion(panel) {
-  for (const effect of motion.get(panel)?.effects||[]) effect.cancel();
+  const active=motion.get(panel);
+  for(const effect of active?.effects||[])effect.cancel();
+  active?.restore?.();
   motion.delete(panel);
   panel.classList.remove('travelling');
 }
@@ -2324,128 +2462,155 @@ let folderOrigin=null;
 function deskSaveLabel(){
   return preparedFile?'View GIF':busy?'Saving…':'Save GIF';
 }
-// Measure each pocket before moving it. Its visible depth is set by the
-// tilted shoulder of its own folder and the file immediately above it.
-const degrees=(el,key)=>parseFloat(window.getComputedStyle?.(el)?.getPropertyValue?.(key))||0;
-function tuckedItem({button,pocket:slot}){
-  const pocket=slot.getBoundingClientRect();
-  const cover=button.querySelector('.file-cover').getBoundingClientRect();
-  const ink=button.querySelector('.file-ink').getBoundingClientRect();
-  const lean=degrees(button,'--lean');
-  const slope=Math.tan(lean*Math.PI/180);
-  const cx=pocket.left+pocket.width/2;
-  const lip=cover.top+ink.height+(cx-cover.left-cover.width/2)*slope;
-  const angle=slot===$('filmPocket')?15:degrees(slot,'--tilt');
-  return {pocket,cx,lip,slope,angle};
+// Take a single set of desk measurements before moving any of the parts.
+const degrees=(el,key)=>parseFloat(getComputedStyle(el).getPropertyValue(key))||0;
+function measureFile({button,pocket}){
+  return {
+    box:button.querySelector('.file-cover').getBoundingClientRect(),
+    ink:button.querySelector('.file-ink').getBoundingClientRect(),
+    lean:degrees(button,'--lean'),
+    pocket:pocket.getBoundingClientRect(),
+    tilt:pocket===$('filmPocket')?15:degrees(pocket,'--tilt')
+  };
 }
-// Leave a notch for the exposed tip of the next item until the folder
-// lifts past it in the browser's top layer. Reverse on the way down.
-function clearTip(sheet,{pocket,cx,lip,angle},clock,effects){
-  const box=sheet.getBoundingClientRect();
-  const x=cx-box.left, y=pocket.top-box.top, bottom=lip-box.top+2;
-  const w=pocket.width/2+1, a=angle*Math.PI/180;
-  const dx=w*Math.cos(a), dy=w*Math.sin(a), tilt=Math.tan(a);
-  const point=(x,y)=>x+'px '+y+'px';
-  const left=point(x-dx-(bottom-y+dy)*tilt,bottom);
-  const right=point(x+dx-(bottom-y-dy)*tilt,bottom);
-  function edge(l,r){
-    return 'polygon(evenodd,-100vw -100vh,200vw -100vh,200vw 200vh,-100vw 200vh,-100vw -100vh,'+
-      [right,r,l,left,right].join(',')+')';
+const shift=(x,y,angle=0,scale=1)=>
+  'translate3d('+x+'px,'+y+'px,0) rotate('+angle+'deg) scale('+scale+')';
+// A modal is always above the desk. Bring the real foreground folders into
+// its top layer too, preserving the desk slots, stacking order and hit areas.
+function partStack(panel,file,track){
+  const rows=[];
+  for(let next=file.next;next;next=files.get(next).next){
+    const {place}=files.get(next), grid=place.parentElement;
+    rows.push({place,box:place.getBoundingClientRect(),area:getComputedStyle(place).gridArea,
+      menu:grid.classList.contains('menu'),width:grid.getBoundingClientRect().width});
   }
-  const tucked=edge(point(x-dx,y-dy-1),point(x+dx,y+dy-1));
-  const clear=edge(left,right);
-  effects.push(sheet.animate([
-    {clipPath:tucked},{clipPath:tucked,offset:.13},
-    {clipPath:clear,offset:.24},{clipPath:clear}
-  ],clock));
+  if(!rows.length)return;
+  const rack=document.createElement('div');
+  rack.className='folder-stack-motion';
+  rack.inert=true;
+  const settings=getComputedStyle($('form'));
+  for(const name of ['--tab-h','--save-h','--foot','--reveal'])
+    rack.style.setProperty(name,settings.getPropertyValue(name));
+  for(const row of rows){
+    const {place,box,area,menu,width}=row;
+    const seat=document.createElement('div');
+    seat.style.height=box.height+'px';
+    seat.style.gridArea=area;
+    place.replaceWith(seat);
+    const sleeve=document.createElement('div');
+    if(menu)sleeve.className='menu';
+    Object.assign(sleeve.style,{left:box.left+'px',top:box.top+'px',width:width+'px'});
+    Object.assign(place.style,{left:'0',top:'0',width:box.width+'px'});
+    sleeve.append(place);
+    rack.append(sleeve);
+    const dx=menu?-box.left-width-50:window.innerWidth-box.left+50;
+    const start=menu ? .045 : 0, end=menu ? .345 : .30;
+    const exit=shift(dx,menu?19:24,menu?-5.5:4);
+    track(sleeve,[
+      {transform:shift(0,0),offset:start,easing:'cubic-bezier(.42,0,.36,1)'},
+      {transform:exit,offset:end},{transform:exit}
+    ]);
+    row.seat=seat;
+  }
+  panel.append(rack);
+  return ()=>{
+    for(const {place,seat} of rows){
+      place.style.removeProperty('left');
+      place.style.removeProperty('top');
+      place.style.removeProperty('width');
+      seat.replaceWith(place);
+    }
+    rack.remove();
+  };
 }
-function measureFile(file,stacked){
-  const {button,next}=file;
-  const item=stacked?tuckedItem(file):null;
-  const cover=button.querySelector('.file-cover'),face=button.querySelector('.file-face');
-  const box=cover.getBoundingClientRect();
-  const shape=window.getComputedStyle?.(face);
-  const outline=shape?{clipPath:shape.clipPath,transform:shape.transform}:{};
-  const marks=Array.from(button.querySelector('.file-ink').children,el=>({el,rect:el.getBoundingClientRect()}));
-  // Reveal only the part above the shoulder of the next folder at handoff.
-  // The two tabs share a row on short phones.
-  const right='calc(100% + 16px)',bottom='calc(100% + 16px)';
-  let edge=[right+' '+bottom,'66% '+bottom,'33% '+bottom,'-16px '+bottom];
-  if(stacked && next){
-    const tab=files.get(next).button.querySelector('.file-ink').getBoundingClientRect();
-    // With side-by-side tabs the green tab overlaps most of the card.
-    if(tab.top<item.lip && item.cx<tab.left+tab.width && item.cx>tab.left){
-      item.lip=tab.top;
-      item.slope=0;
-    }
-    const y=tab.top-box.top, h=y+tab.height, x=tab.left-box.left;
-    // Follow the visible edge of the next tab as the cover leaves the pile.
-    if(x+tab.width/2>box.width/2){
-      edge=[right+' '+y+'px',(x+19)+'px '+y+'px',x+'px '+h+'px','-16px '+h+'px'];
-    }else{
-      const end=x+tab.width;
-      edge=[right+' '+h+'px',end+'px '+h+'px',(end-19)+'px '+y+'px','-16px '+y+'px'];
-    }
-  }
-  const mask='polygon(-16px -16px,'+right+' -16px,'+edge.join(',')+')';
-  const tip=stacked && next?tuckedItem(files.get(next)):null;
-  return {cover,face,box,outline,marks,mask,item,tip};
+// Compensate for the desk and dialog using different tab widths. Register
+// the printed label as one unit, anchored to the outside edge of its tab.
+function seatTab({button},from,scale,pickup,track){
+  const ink=button.querySelector('.file-ink'), dest=ink.getBoundingClientRect();
+  if(!dest.width)return;
+  const startWidth=Math.min(from.box.width,from.ink.width)/scale;
+  const labelScale=Math.min(1.42,startWidth/dest.width);
+  const start=shift(0,0,-from.lean,labelScale);
+  const travel=(el,key,a,b)=>track(el,[
+    {[key]:a,offset:pickup,easing:'cubic-bezier(.38,0,.24,1)'},
+    {[key]:b,offset:.59},{[key]:b}
+  ]);
+  travel(ink,'transform',start,shift(0,0));
+  // Only the shoulder changes width. Keep the paper and its hinge rigid.
+  const shoulder=w=>'polygon(0 5px,3px 1px,8px 0,'+(w-22)+'px 0,'+(w-17)+'px 3px,'+
+    (w-3)+'px 41px,'+w+'px 44px,calc(100% - 4px) 44px,100% 48px,100% 100%,0 100%)';
+  travel(button.querySelector('.file-face'),'clipPath',shoulder(startWidth),shoulder(dest.width));
+}
+// The card, film or print starts in the pocket, relative to the moving
+// folder. It stays on the same side of the cover throughout the turn.
+function seatItem(file,from,box,scale,track){
+  const {item,bay}=file, dest=bay.getBoundingClientRect();
+  if(!dest.width||!from.pocket.width)return;
+  const p=from.pocket, angle=from.lean*Math.PI/180;
+  const dx=p.left+p.width/2-from.box.left-from.box.width/2,dy=p.top-from.box.top;
+  const x=box.left+box.width/2+(dx*Math.cos(angle)+dy*Math.sin(angle))/scale;
+  const y=box.top+(dy*Math.cos(angle)-dx*Math.sin(angle))/scale;
+  const film=item===$('filmStrip');
+  const start=shift(x-dest.left-dest.width/2,y-dest.top,from.tilt-from.lean,p.width/(dest.width*scale));
+  const end=shift(0,0,film?15:degrees(bay,'--tilt'));
+  track(item,[
+    {transform:start,offset:.36,easing:'cubic-bezier(.32,0,.24,1)'},
+    {transform:end,offset:film ? .78 : .87},{transform:end}
+  ]);
 }
 function moveFile(panel,closing,effects){
+  const file=files.get(panel),from=folderOrigin,letter=panel===letterPanel;
+  const sheet=panel.querySelector('.sheet'),lid=sheet.querySelector('.folder-lid');
+  const shade=sheet.querySelector('.folder-shade');
   panel.classList.add('travelling');
-  const file=files.get(panel),from=folderOrigin,to=measureFile(file,false);
-  const letter=panel===letterPanel;
-  const clock=letter?editorTiming(closing):{
-    duration:closing?425:510,direction:closing?'reverse':'normal',fill:'both'
-  };
-  const timing={...clock,easing:letter?'cubic-bezier(.32,0,.18,1)':'cubic-bezier(.36,0,.22,1)'};
-  const drift={...clock,easing:letter?'cubic-bezier(.365,0,.19,1)':'cubic-bezier(.405,0,.235,1)'};
-  function fly(el,frames){
-    const effect=el.animate(frames,el===file.item||el===file.bay?drift:timing);
-    effects.push(effect);
-    return effect;
+  const clock={duration:closing?(file.next?840:735):(file.next?970:855),
+    direction:closing?'reverse':'normal',fill:'both'};
+  function track(el,frames){
+    // Explicit first frames keep delayed tracks still in both directions.
+    if(frames[0].offset>0)frames.unshift({...frames[0],offset:0});
+    const anim=el.animate(frames,clock);
+    effects.push(anim);
+    return anim;
   }
-  const dx=from.box.left-to.box.left,dy=from.box.top-to.box.top;
-  const offset=(x,y)=>'translate('+x+'px,'+y+'px)';
-  const stock=(view,x,y)=>({
-    transform:offset(x,y),width:view.box.width+'px',height:view.box.height+'px',clipPath:view.mask
-  });
-  // Let the cover move and resize without stretching its tab, texture or ink.
-  const lead=fly(to.cover,[stock(from,dx,dy),stock(to,0,0)]);
-  // Lift the shadow as the cover clears the pile, then let it settle.
-  const light='drop-shadow(0 -1px .6px #552e0fa3) drop-shadow(.5px -2px 2px #48270e38) ';
-  effects.push(to.cover.animate([
-    {filter:light+'drop-shadow(0 2px 2px #3019085c)'},
-    {filter:light+'drop-shadow(2px 8px 6px #27100870)',offset:.36},
-    {filter:light+'drop-shadow(0 2px 2px #3019085c)'}
-  ],clock));
-  fly(to.face,[from.outline,to.outline]);
-  for(const [i,{el,rect:b}] of to.marks.entries()){
-    const a=from.marks[i].rect;
-    if(!b.width)continue;
-    if(!a.width){
-      fly(el,[{opacity:0},{opacity:0,offset:.35},{opacity:1}]);
-      continue;
-    }
-    const x=a.left-b.left+(a.width-b.width)/2,y=a.top-b.top+(a.height-b.height)/2;
-    const tilt=el.id==='qualityValue'?' rotate(-2deg)':' rotate(var(--lean))';
-    fly(el,[{transform:offset(x,y)+' scale('+a.height/b.height+')'+tilt},
-      {transform:offset(0,0)+' scale(1)'+tilt}]);
-  }
-  if(from.tip)clearTip(panel.querySelector('.sheet'),from.tip,clock,effects);
+  const box=sheet.getBoundingClientRect(), a=from.box;
+  const scale=a.width/box.width, dx=a.left-box.left+(a.width-box.width)/2, dy=a.top-box.top;
+
+  const seated=shift(dx,dy,from.lean,scale);
+  const side=panel===$('qualityPanel')?-1:1;
+  const finish=shift(0,0);
+  const pickup=file.next ? .11 : 0;
+  seatTab(file,from,scale,pickup,track);
+  seatItem(file,from,box,scale,track);
+  // No width or height animation. The actual pages, tab, and controls share
+  // a rigid lift, a small arc above the desk and a gentle landing.
+  const lead=track(sheet,[
+    {transform:seated,offset:pickup,easing:'cubic-bezier(.38,0,.24,1)'},
+    {transform:shift(side*3,-5,side*-.65,1.012),offset:.59,easing:'cubic-bezier(.28,0,.26,1)'},
+    {transform:finish,offset:.82},{transform:finish}
+  ]);
+  // Only the top few inches are visible on a desktop. Uncover the rest of
+  // the file from the bottom as it clears its slot, before opening the lid.
+  const bottom=Math.max(0,box.height-a.height/scale);
+  const edge=y=>'inset(-125px -100px '+y+'px -100px)';
+  if(bottom || panel===$('qualityPanel'))track(sheet,[
+    {clipPath:edge(bottom),offset:pickup,easing:'cubic-bezier(.35,0,.30,1)'},
+    {clipPath:edge(-60),offset:.53},{clipPath:edge(-60)}
+  ]);
+  const hinge=deg=>'perspective(1350px) rotateX('+deg+'deg)';
+  // The upper edge turns toward the viewer around the bottom crease.
+  // At 90 degrees the front leaf is edge-on, clear of the controls.
+  track(lid,[
+    {transform:hinge(0),offset:.41,easing:'cubic-bezier(.31,0,.35,1)'},
+    {transform:hinge(-90),offset:.965},{transform:hinge(-90)}
+  ]);
+  track(shade,[
+    {transform:'scaleY(1)',opacity:.86,offset:.41,easing:'ease-in'},
+    {transform:'scaleY(.43)',opacity:.52,offset:.69,easing:'ease-out'},
+    {transform:'scaleY(.02)',opacity:0,offset:.96},{transform:'scaleY(.02)',opacity:0}
+  ]);
   if(letter)movePrint(effects,clock);
-  carryItem(file,from.item,fly);
-  // Only the paper and controls slide underneath. The object in the pocket
-  // always stays visible and has its own path, independent of these clips.
-  const inserts=panel.querySelectorAll('.paper-stock,fieldset,.adjustments,.status,.actions');
-  for(const insert of inserts){
-    fly(insert,[
-      {transform:offset(dx*.6,dy*.6+16),clipPath:'inset(0 0 100%)',opacity:0},
-      {transform:offset(dx*.32,dy*.32+12),clipPath:'inset(0 0 100%)',opacity:0,offset:.35},
-      {transform:offset(0,0),clipPath:'inset(-6px -6px -6px)',opacity:1}
-    ]);
-  }
-  return lead;
+  const restore=partStack(panel,file,track);
+  return {lead,restore};
 }
 function movePanel(panel,closing) {
   if(reduceMotion.matches || !panel.animate) {
@@ -2453,32 +2618,11 @@ function movePanel(panel,closing) {
     return;
   }
   const effects=[];
-  const lead=panel===alphabetPanel?moveWriter(panel,closing,effects):moveFile(panel,closing,effects);
-  motion.set(panel,{effects,lead});
+  const {lead,restore}=panel===alphabetPanel?{lead:moveWriter(panel,closing,effects)}:moveFile(panel,closing,effects);
+  motion.set(panel,{effects,lead,restore});
   lead.onfinish=()=>{
-    if(motion.get(panel)?.lead===lead)settleMotion(panel);
+    if(motion.get(panel)?.lead===lead && lead.playState==='finished')settleMotion(panel);
   };
-}
-// Keep the artwork intact and reveal it along the measured lip. Both the
-// object and its clip follow the cover's timeline, including reversals.
-function carryItem({bay:slot,item},{pocket,cx,lip,slope,angle},fly){
-  const bay=slot.getBoundingClientRect(), film=item===$('filmStrip');
-  if(!pocket.width||!bay.width||!bay.height)return;
-  const x=cx-bay.left-bay.width/2,y=pocket.top-bay.top;
-  const start='translate('+x+'px,'+y+'px) rotate('+angle+'deg) scale('+
-    pocket.width/bay.width+','+pocket.height/bay.height+')';
-  const endAngle=film?15:degrees(slot,'--tilt');
-  const edge=lip-bay.top+(bay.left-cx)*slope, span=2*window.innerHeight, skew=span*slope;
-  const line=(left,right)=>'polygon(-200vh -200vh,200vh -200vh,200vh '+right+'px,-200vh '+left+'px)';
-  const depth=(film?5:1)*bay.height+bay.width*.15+14;
-  fly(slot,[
-    {clipPath:line(edge-skew,edge+skew)},
-    {clipPath:line(depth,depth)}
-  ]);
-  fly(item,[
-    {transform:start,clipPath:film?'inset(-4px -4px 80%)':'inset(-5px)'},
-    {transform:'translate(0,0) rotate('+endAngle+'deg) scale(1,1)',clipPath:'inset(-14px)'}
-  ]);
 }
 // Capture three phases of the current lettering once when the folder opens.
 // Each square frame crops the same view, independent of GIF size and playback.
@@ -2499,7 +2643,7 @@ function openPanel(panel) {
   $('form').classList.remove('restacking');
   if(panel!==alphabetPanel){
     const file=files.get(panel);
-    folderOrigin=measureFile(file,true);
+    folderOrigin=measureFile(file);
     file.bay.append(file.item);
     panel.querySelector('.tab-head').append(file.button);
     file.button.removeAttribute('aria-controls');
@@ -2531,7 +2675,7 @@ function closePanel(panel) {
   }
   // Reverse the existing timeline without resetting the sheet or the preview.
   const active=motion.get(panel);
-  if(!reduceMotion.matches && active?.lead.playState==='running'){
+  if(!reduceMotion.matches && active && active.lead.playState!=='idle'){
     if(!active.lead.currentTime)return finishClose(panel);
     for(const effect of active.effects)effect.reverse();
     return;
@@ -2547,7 +2691,7 @@ function closePanel(panel) {
       // The save label can change while the folder is in front.
       if(panel===exportPanel)$('saveLabel').textContent=deskSaveLabel();
       file.place.append(file.button);
-      folderOrigin=measureFile(file,true);
+      folderOrigin=measureFile(file);
       panel.querySelector('.tab-head').append(file.button);
     }
   }
