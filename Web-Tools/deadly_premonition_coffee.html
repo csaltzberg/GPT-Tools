@@ -366,16 +366,10 @@ dialog {
 .quality-choice:has(:checked) { background: #ffefce85; color: var(--wine); }
 .quality-choice span { font: bold 1.15rem/1.3 var(--serif); }
 .quality-choice small { display: block; font: .875rem/1.5 var(--mono); color: #513c2a; }
-.export-buttons { display: flex; align-items: stretch; gap: 8px; margin-top: 14px; }
 .download { background: #37462f; border-color: #293425; padding-inline: 6px; font-size: 1rem; }
 .download:hover { background: #253522; }
 .share { background: #eadabe; color: var(--ink); border-color: var(--rule); }
 .share:hover { background: #f2e4c9; }
-#gifPreviewLink { display:block; }
-#gifImage {
-  display: block; width: 100%; height: auto; object-fit: contain; max-height: 41dvh;
-  margin: 12px auto 0; border: 5px solid #f6ead0; box-shadow: 1px 2px 6px #311d0d66;
-}
 /* Desk, folder stock, and ink. These layers are outside the exported canvas. */
 :root {
   --type: "CaseType", "Courier New", monospace;
@@ -639,8 +633,6 @@ dialog.leaving { pointer-events:none; }
   .adjustments { gap: 0; }
   .adjustment input[type="range"] { height: 36px; }
   .adjustment label { font-size: .87rem; }
-  #gifImage { margin-top: 6px; max-height: calc(100dvh - 218px - var(--bottom)); }
-  .export-buttons { margin-top: 8px; }
 }
 @media (max-width: 700px) and (min-height: 481px) and (max-height: 545px) {
   .masthead { display: none; }
@@ -675,11 +667,6 @@ dialog.leaving { pointer-events:none; }
 @media (min-width:520px) and (max-height:550px) {
   .paper { padding-bottom:calc(11px + var(--bottom)); }
   .actions { margin-top: 6px; }
-  #exportPanel { width:min(94vw,690px);max-width:96vw; }
-  #delivery { display:grid;grid-template-columns:minmax(0,1fr) minmax(136px,30%);align-items:center;gap:14px;margin-top:6px; }
-  #gifImage { width:min(100%,calc((100dvh - 167px - var(--bottom)) * 1.77 + 10px));max-height:none;margin:0 auto; }
-  .export-buttons { flex-direction:column;margin-top:0; }
-  .status { font-size:.83rem; }
   .adjustment label { font-size:.86rem; }
 }
 @media (max-width:360px) {
@@ -927,7 +914,7 @@ dialog.leaving { pointer-events:none; }
 #qualityFile .menu-button:enabled #filmStrip { pointer-events:auto; cursor:pointer; }
 /* One vertical step drives both the radio rows and the rotated previews.
    The two empty ends sit over the edges of the paper, clear of the controls. */
-#qualityPanel {
+#qualityPanel, #exportPanel {
   --row:min(clamp(48px,calc(30vw - 48px),72px),
     max(40px,calc((100dvh - 68px - env(safe-area-inset-top) - var(--bottom)) / 5.311)));
   --pitch:calc(1.035276 * var(--row)); /* divide by cos(15deg) */
@@ -939,6 +926,56 @@ dialog.leaving { pointer-events:none; }
   --inset:10px;
   padding-top:max(0px,calc(var(--row) + var(--rise) - var(--inset) - 40px));
   padding-bottom:calc(6px + var(--tail) + var(--bottom));
+}
+/* Match the green cover, including its tab. Neither a larger output file nor
+   the arrival of the download buttons changes the size of this sheet. */
+#exportPanel .sheet {
+  height:calc(50px + var(--inset) + 4 * var(--row) + var(--rise) - var(--tail));
+  display:grid; grid-template-rows:46px minmax(0,1fr);
+}
+#exportPanel .paper {
+  display:grid; grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) 45px;
+  padding:12px 16px; gap:6px;
+}
+#exportPanel .status { font-size:clamp(.8rem,3.95vw,.875rem); line-height:1.3; }
+.export-photo {
+  display:grid; place-items:center; container-type:size;
+  min-width:0; min-height:0;
+}
+#gifPreviewLink {
+  display:block; padding:4px; background:#f6ead0;
+  width:min(100cqw,calc((100cqh - 8px) * 640 / 361 + 8px));
+  box-shadow:1px 2px 6px #311d0d66;
+}
+#gifPreviewLink:not([href]) { pointer-events:none; }
+#gifImage { display:block; width:100%; height:auto; }
+#exportPanel .actions { gap:5px; margin:0; }
+#exportPanel .done {
+  min-width:clamp(78px,24vw,106px); gap:5px; padding-inline:5px;
+  font-size:clamp(.95rem,4.3vw,1.1rem);
+}
+#delivery { display:flex; flex:1; min-width:0; gap:5px; }
+#delivery .download {
+  flex:1 1 auto; width:auto; min-height:45px; padding:2px 5px;
+  font-size:clamp(.875rem,4vw,1rem); text-align:center;
+}
+#delivery .download:focus-visible { outline:2px solid #fff1b8; outline-offset:-3px; }
+#delivery .share:focus-visible { outline-color:var(--wine); }
+#exportPanel #progress { flex:1; min-width:0; margin:0 5px; }
+@media (min-width:460px) and (max-height:550px) {
+  #exportPanel { width:min(94vw,690px); max-width:96vw; }
+  #exportPanel .paper {
+    grid-template-columns:minmax(0,1fr) max(201px,40%);
+    grid-template-rows:minmax(0,1fr) 95px; gap:5px 12px;
+  }
+  #exportPanel .status { grid-column:2; align-self:center; font-size:.82rem; }
+  .export-photo { grid-area:1 / 1 / -1 / 2; }
+  #exportPanel .actions { display:grid; grid-template-rows:45px 45px; grid-template-columns:minmax(0,1fr); }
+  #exportPanel .actions::before { top:50px; }
+  #exportPanel .done { grid-row:2; justify-self:end; }
+  #delivery .download { font-size:.88rem; }
+  #exportPanel #progress { width:calc(100% - 10px); }
 }
 #qualityPanel .paper { border-top-width:4px; padding-block:0; }
 #qualityPanel .paper-stock {
@@ -1634,18 +1671,20 @@ dialog.leaving { pointer-events:none; }
     <div class="tab-head"></div>
     <div class="paper">
       <div class="paper-stock" aria-hidden="true"></div>
-      <div id="progress" role="progressbar" aria-label="GIF export progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></div>
       <p class="status" id="status" role="status" aria-live="polite"></p>
-      <div id="delivery" hidden>
-        <a id="gifPreviewLink" aria-label="Download the full coffee GIF" download>
+      <div class="export-photo">
+        <a id="gifPreviewLink" download>
           <canvas id="gifImage" width="640" height="361" aria-hidden="true"></canvas>
         </a>
-        <div class="export-buttons">
+      </div>
+      <div class="actions">
+        <div id="progress" role="progressbar" aria-label="GIF export progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></div>
+        <div id="delivery" hidden>
           <a class="download" id="download" hidden>Download GIF</a>
           <button class="download share" type="button" id="share" hidden>Share GIF</button>
         </div>
+        <button type="button" class="done"><span>Done</span></button>
       </div>
-      <div class="actions"><button type="button" class="done"><span>Done</span></button></div>
     </div>
   </div>
 </dialog>
@@ -2376,7 +2415,8 @@ for (const panel of document.querySelectorAll('dialog')) {
 
 function clearExport(){
  if(localFileURL){URL.revokeObjectURL(localFileURL);localFileURL=''}
- preparedFile=null;gifFrame=-1;$('gifPreviewLink').removeAttribute('href');$('saveLabel').textContent='Save GIF';
+ preparedFile=null;gifFrame=-1;$('gifPreviewLink').removeAttribute('href');
+ $('gifPreviewLink').removeAttribute('aria-label');$('saveLabel').textContent='Save GIF';
  $('delivery').hidden=true;$('share').hidden=true;
  $('download').removeAttribute('href');
  $('download').hidden=true;$('status').textContent='';
@@ -2615,6 +2655,7 @@ $('share').onclick=async()=>{
  catch(e){if(e.name!=='AbortError'){$('status').textContent='Sharing unavailable. Use Download GIF.'}}
 };
 function downloadFeedback(){
+ if(!preparedFile)return;
  $('status').textContent='Download requested. Hold preview for options.';
 }
 const downloadLinks=[$('download'),$('gifPreviewLink')];
@@ -2626,6 +2667,7 @@ function prepareDelivery(file){
   link.href=localFileURL;
   link.download=file.name;
  }
+ $('gifPreviewLink').setAttribute('aria-label','Download the full coffee GIF');
  $('download').hidden=false;
  gifStart=performance.now();
  gifFrame=-1;
@@ -2694,6 +2736,8 @@ $('form').onsubmit=async e=>{
  const left=Math.floor(322*w/960),top=Math.floor(80*h/542);
  const moving=[left,top,Math.ceil(692*w/960)-left,Math.ceil(450*h/542)-top];
  try{
+  // The first frame holds its place until tick() takes over playback.
+  render(gifContext,0);
   await yieldForExport();
   if(exportPanel.open)$('saveLabel').textContent='Saving GIF';
   const g=context(make(w,h),true),enc=new CoffeeGif(w,h,palette);
