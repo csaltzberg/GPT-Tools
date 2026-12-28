@@ -828,9 +828,6 @@ dialog.leaving { pointer-events:none; }
 @container (max-width:300px) {
   #qualityFile #filmPocket { top:calc(var(--ledge) - 27px); }
 }
-@media (min-width:701px) and (min-height:621px) {
-  #form { --foot:32px; padding-bottom:21px; }
-}
 /* The desk ends at the screen edge. Only the file stock extends past it. */
 @media (max-width:700px), (max-height:550px) {
   main { min-height:100dvh; overflow:clip; }
@@ -1647,7 +1644,7 @@ body:has(#qualityPanel[open]) #form #exportFile { visibility:hidden; }
 #paperHome #reset .eraser { width:calc(100% - 5px); font-size:clamp(8px,3.65cqw,11px); }
 #paperHome #reset .eraser::before { inset:2px 18%; }
 #paperHome .letter-key span { width:clamp(48px,19cqw,83px); }
-#paperHome .letter-key span::before { bottom:11%; }
+#paperHome .letter-key span::before { bottom:max(3px,calc(50% - .43em)); }
 #cardPocket, #filmPocket, #printPocket { margin-top:calc(-1 * var(--peek)); }
 @media (min-width:701px) and (min-height:551px) {
   main { display:grid; height:100dvh; grid-template-rows:auto minmax(0,1fr); }
@@ -1655,6 +1652,9 @@ body:has(#qualityPanel[open]) #form #exportFile { visibility:hidden; }
   .folder, .layout { height:100%; }
   .layout { grid-template-columns:minmax(0,1.16fr) minmax(280px,1fr); grid-template-rows:minmax(0,1fr); align-items:center; }
   #photoHome { width:100%; }
+  /* Leave enough cover below the square negative when the whole folder is in view. */
+  #form { --foot:70px; padding-bottom:56px; }
+  #paperHome #reset { top:calc(50% + 4px); width:81px; }
   #paperHome #alphabetTitle { font-size:clamp(2.15rem,3.3vw,2.8rem); }
 }
 @media (max-width:519px), (max-width:700px) and (min-height:551px) {
