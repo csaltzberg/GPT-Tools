@@ -759,17 +759,17 @@ dialog.leaving { pointer-events:none; }
 #openLetters, #letterPanel {
   --tab:calc(5.2em + 72px); --ink-tab:#772017;
   --stock:linear-gradient(172deg,#ffdc82ce,#dfa439d1 45%,#b37820df);
-  --lean:-1.25deg; --flip:1; --entry:-64%; --lag:0ms;
+  --lean:1.25deg; --flip:-1; --entry:64%; --lag:0ms;
 }
 #openQuality, #qualityPanel {
   --tab:calc(4em + 146px); --ink-tab:#254936;
   --stock:linear-gradient(174deg,#d8d59bcc,#afa969ca 64%,#8e854fbb);
-  --lean:1deg; --flip:-1; --entry:64%; --lag:65ms;
+  --lean:-1deg; --flip:1; --entry:-64%; --lag:65ms;
 }
 #save, #exportPanel {
   --tab:calc(3.4em + 74px); --ink-tab:#ffefcd;
   --stock:linear-gradient(172deg,#aa3930ee,#8a2723ee 52%,#611812f2);
-  --lean:-.72deg; --flip:1; --entry:-52%; --lag:130ms;
+  --lean:.72deg; --flip:-1; --entry:52%; --lag:130ms;
 }
 /* These empty places hold the original row heights when a file is out. */
 .file-place { position:relative; height:var(--tab-h); min-width:0; }
@@ -808,7 +808,7 @@ dialog.leaving { pointer-events:none; }
   position:absolute; top:0; left:0; display:flex; align-items:center;
   width:var(--tab); height:var(--ledge); padding-left:20px; gap:8px;
 }
-#openQuality .file-ink { left:auto; right:0; padding:0 20px 0 0; justify-content:flex-end; }
+:is(#openLetters,#save) .file-ink { left:auto; right:0; padding:0 20px 0 0; justify-content:flex-end; }
 .file-ink svg, .file-title { transform:rotate(var(--lean)); }
 #qualityValue {
   padding:2px 4px; border:1px solid #2945308c; border-radius:2px;
@@ -822,7 +822,7 @@ dialog.leaving { pointer-events:none; }
 .tab-head .file-face { transform:rotate(0deg) scaleX(var(--flip)); }
 .tab-head #save { --tab:calc(4.6em + 74px); }
 .tab-head .close { position:absolute; z-index:1; right:3px; top:0; }
-#qualityPanel .close { left:3px; right:auto; }
+:is(#letterPanel,#exportPanel) .close { left:3px; right:auto; }
 @media (max-width:306px) {
   .tab-head #openQuality { --tab:calc(4em + 72px); }
   .tab-head #qualityValue { display:none; }
@@ -856,6 +856,9 @@ dialog.leaving { pointer-events:none; }
   #qualityFile #openQuality { --tab:calc(4em + 118px); }
   #qualityFile #openQuality svg { display:none; }
 }
+@container (max-width:300px) {
+  #qualityFile #filmPocket { top:calc(var(--ledge) - 21px); }
+}
 @media (min-width:701px) and (min-height:621px) {
   #form { --foot:32px; padding-bottom:21px; }
 }
@@ -884,18 +887,21 @@ dialog.leaving { pointer-events:none; }
        (min-width:520px) and (max-width:700px) and (min-height:551px) and (max-height:625px),
        (min-width:520px) and (max-height:310px) {
   #form .fields { margin-bottom:4px; }
+  /* The covers keep their stacking and keyboard order even when sharing a row. */
   .menu { grid-template-columns:1fr 1fr; }
+  #letterFile { grid-area:1 / 2; top:-2px; }
+  #qualityFile { grid-area:1 / 1; }
   #letterFile .menu-button, #qualityFile #openQuality {
-    --tab:50%; --ledge:39px; --lean:-1deg; font-size:clamp(17px,7cqi,22px);
+    --tab:50%; --ledge:31px; --lean:1deg; font-size:clamp(17px,7cqi,22px);
   }
-  #letterFile .file-cover { right:calc(-100% - 1px); bottom:calc(-1 * (var(--reveal) + var(--save-h) + var(--foot))); }
-  #qualityFile #openQuality { --lean:.65deg; }
-  #qualityFile #filmPocket { top:-16px; left:56%; width:36px; }
-  #qualityFile .file-cover { top:3px; left:calc(-100% - 1px); }
-  .menu .file-ink, #qualityFile #openQuality .file-ink {
-    width:100%; gap:0; padding:0 10px 0 14px; justify-content:center;
+  #letterFile .file-cover { left:calc(-100% - 1px); bottom:calc(-1 * (var(--reveal) + var(--save-h) + var(--foot))); }
+  #qualityFile #openQuality { --ledge:40px; --lean:-.65deg; }
+  #qualityFile #filmPocket { top:32px; right:calc(-100% + 33px); width:36px; }
+  #qualityFile .file-cover { top:3px; right:calc(-100% - 1px); }
+  .menu :is(#openLetters,#openQuality) .file-ink {
+    width:100%; gap:0; padding:0 14px 0 10px; justify-content:center;
   }
-  #qualityFile #openQuality .file-ink { top:1px; padding:0 14px 0 8px; flex-direction:column; }
+  #qualityFile #openQuality .file-ink { top:1px; padding:0 8px 0 14px; flex-direction:column; }
   .menu .menu-button svg { display:none; }
   #qualityFile #qualityValue { font-size:.72rem; padding:0 3px; }
 }
@@ -905,12 +911,19 @@ dialog.leaving { pointer-events:none; }
   .file-face { background:Canvas; border:1px solid ButtonText; }
 }
 
+/* In the two-column desk layout the film opens over the stack on the right. */
+@media (min-width:701px) {
+  #qualityPanel { margin-right:max(16px,env(safe-area-inset-right),calc(50% - 576px)); }
+}
+@media (min-width:520px) and (max-height:550px) {
+  #qualityPanel { margin-right:max(env(safe-area-inset-right),calc(50% - 480px)); }
+}
 /* One strip of five frames. Only the leader is visible behind the closed file. */
 #filmPocket {
   position:absolute; z-index:-2; overflow:clip; overflow-clip-margin:6px;
   width:clamp(32px,calc(100% - var(--tab) - 9px),54px); aspect-ratio:1.16;
-  left:clamp(23px,calc((100% - var(--tab)) * .55),58px);
-  top:calc(var(--ledge) - 29px); transform:translateX(-50%);
+  right:clamp(21px,calc((100% - var(--tab)) * .45),36px);
+  top:calc(var(--ledge) - 29px); transform:translateX(50%);
 }
 #filmPocket #filmStrip { clip-path:inset(-4px -4px 80%); }
 #qualityFile .menu-button:enabled #filmStrip { pointer-events:auto; cursor:pointer; }
@@ -2122,7 +2135,8 @@ function measureFile({button,next},stacked){
   if(stacked && next){
     const tab=next.querySelector('.file-ink').getBoundingClientRect();
     const y=tab.top-box.top, h=y+tab.height, x=tab.left-box.left;
-    if(next===$('openQuality')){
+    // Follow the visible edge of the next tab as the cover leaves the pile.
+    if(x+tab.width/2>box.width/2){
       edge=[right+' '+y+'px',(x+19)+'px '+y+'px',x+'px '+h+'px','-16px '+h+'px'];
     }else{
       const end=x+tab.width;
