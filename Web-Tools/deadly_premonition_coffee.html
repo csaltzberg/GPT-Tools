@@ -716,18 +716,20 @@ dialog.leaving { pointer-events:none; }
   position:relative; container-type:inline-size; margin:0 0 var(--reveal);
   display:grid; grid-template-columns:100%; row-gap:var(--spread);
 }
+/* The tab cut and its label both use the original stack's dimensions.
+   Only the lettering inside its reserved space changes with the status. */
 #openLetters, #letterPanel {
-  --tab:calc(5.2em + 72px); --ink-tab:#772017;
+  --tab:calc(5.2 * var(--pen) + 72px); --ink-tab:#772017;
   --stock:linear-gradient(172deg,#ffdc82ce,#dfa439d1 45%,#b37820df);
   --lean:1.25deg; --flip:-1; --entry:64%; --lag:0ms;
 }
 #openQuality, #qualityPanel {
-  --tab:calc(4em + 146px); --ink-tab:#254936;
+  --tab:calc(4 * var(--pen) + 146px); --ink-tab:#254936;
   --stock:linear-gradient(174deg,#d8d59bcc,#afa969ca 64%,#8e854fbb);
   --lean:-1deg; --flip:1; --entry:-64%; --lag:65ms;
 }
 #save, #exportPanel {
-  --tab:calc(3.4em + 74px); --ink-tab:#ffefcd;
+  --tab:calc(3.4 * var(--pen) + 74px); --ink-tab:#ffefcd;
   --stock:linear-gradient(172deg,#aa3930ee,#8a2723ee 52%,#611812f2);
   --lean:.72deg; --flip:-1; --entry:52%; --lag:130ms;
 }
@@ -736,16 +738,21 @@ dialog.leaving { pointer-events:none; }
 #letterFile { left:1px; }
 #qualityFile { left:-2px; }
 #exportFile { height:var(--save-h); left:3px; }
+.menu-button, .sheet { --ledge:calc(var(--tab-h) - 10px); }
 .menu-button {
-  --ledge:calc(var(--tab-h) - 10px);
+  --pen:clamp(22px,calc(8 * var(--stack-unit,1cqi)),27px);
   position:relative; display:block; isolation:isolate; overflow:visible;
   height:100%; width:100%; padding:0; min-width:0; appearance:none;
   color:var(--ink-tab); border:0; background:none; pointer-events:none;
-  font:700 clamp(22px,8cqi,27px)/1 "TabHand",cursive;
+  font:700 var(--pen)/1 "TabHand",cursive;
   letter-spacing:.008em; white-space:nowrap;
 }
-.file-place #save { --tab-h:var(--save-h); font-size:clamp(23px,6.6vw,27px); }
-#save { text-shadow:1px 1px #471210; }
+.file-place #save { --tab-h:var(--save-h); }
+#save { --pen:clamp(23px,6.6vw,27px); text-shadow:1px 1px #471210; }
+#exportTitle {
+  display:grid; place-items:center; flex:0 0 3.4em; min-width:0; height:1em;
+  grid-template-columns:minmax(0,1fr);
+}
 .file-cover {
   position:absolute; z-index:-1; inset:0; pointer-events:none;
   filter:drop-shadow(0 -1px .6px #552e0fa3) drop-shadow(.5px -2px 2px #48270e38) drop-shadow(0 2px 2px #3019085c);
@@ -779,20 +786,14 @@ dialog.leaving { pointer-events:none; }
 :is(#openLetters,#save) .file-ink { left:auto; right:0; padding:0 20px 0 0; justify-content:flex-end; }
 .file-ink svg, .file-title { transform:rotate(var(--lean)); }
 #qualityValue {
+  flex:none; width:calc(8ch + 12px); text-align:center; letter-spacing:normal;
   padding:2px 4px; border:1px solid #2945308c; border-radius:2px;
   color:#2d412b; font:700 .77rem/1 var(--type); transform:rotate(-2deg);
 }
 /* The entire cover moves with its tab. Only the insert sits above it. */
-.tab-head .menu-button {
-  --ledge:44px; position:absolute; inset:0;
-  font-size:clamp(21px,7.2vw,27px);
-}
+.tab-head .menu-button { position:absolute; inset:0; }
 .tab-head .file-face { transform:rotate(0deg) scaleX(var(--flip)); }
-.tab-head #save { --tab:calc(4.6em + 74px); }
-@media (max-width:306px) {
-  .tab-head #openQuality { --tab:calc(4em + 72px); }
-  .tab-head #qualityValue { display:none; }
-}
+
 /* Transparent shoulders pass taps through to the exposed file behind them. */
 .file-place .menu-button:enabled .file-face, .menu-button:enabled .file-ink { pointer-events:auto; cursor:pointer; }
 .tab-head .menu-button:focus-visible { outline:none; }
@@ -820,9 +821,11 @@ dialog.leaving { pointer-events:none; }
   }
 }
 @container (max-width:278px) {
-  #qualityFile #openQuality { --tab:calc(4em + 118px); }
+  #qualityFile #openQuality { --tab:calc(4 * var(--pen) + 118px); }
   #qualityFile #openQuality .file-ink > svg { display:none; }
 }
+#qualityPanel.narrow-tab #openQuality { --tab:calc(4 * var(--pen) + 118px); }
+#qualityPanel.narrow-tab #openQuality .file-ink > svg { display:none; }
 @container (max-width:300px) {
   #qualityFile #filmPocket { top:calc(var(--ledge) - 27px); }
 }
@@ -855,19 +858,23 @@ dialog.leaving { pointer-events:none; }
   .menu { grid-template-columns:1fr 1fr; }
   #letterFile { grid-area:1 / 2; top:-2px; left:0; }
   #qualityFile { grid-area:1 / 1; left:0; }
-  #letterFile .menu-button, #qualityFile #openQuality {
-    --tab:calc(50% - 1.5px); --ledge:31px; --lean:1deg; font-size:clamp(17px,7cqi,22px);
+  #openLetters, #openQuality, #qualityPanel.narrow-tab #openQuality {
+    --tab:calc(50 * var(--stack-unit,1cqi)); --pen:clamp(17px,calc(7 * var(--stack-unit,1cqi)),22px);
   }
+  #letterFile .menu-button, #qualityFile #openQuality { --tab:calc(50% - 1.5px); }
+  #openLetters, #letterPanel .sheet { --ledge:31px; --lean:1deg; }
+  #openQuality, #qualityPanel .sheet { --ledge:40px; --lean:-.65deg; }
   #letterFile .file-cover { left:calc(-100% - 1px); bottom:calc(-1 * (var(--reveal) + var(--save-h) + var(--foot))); }
-  #qualityFile #openQuality { --ledge:40px; --lean:-.65deg; }
   #qualityFile #filmPocket { top:32px; right:calc(-100% + 33px); width:36px; }
   #qualityFile .file-cover { top:3px; right:calc(-100% - 1px); }
-  .menu :is(#openLetters,#openQuality) .file-ink {
-    width:100%; gap:0; padding:0 14px 0 10px; justify-content:center;
+  .menu :is(#openLetters,#openQuality) .file-ink { width:100%; }
+  :is(#openLetters,#openQuality) .file-ink {
+    gap:0; padding:0 14px 0 10px; justify-content:center;
   }
-  #qualityFile #openQuality .file-ink { top:1px; padding:0 8px 0 14px; flex-direction:column; }
-  .menu .menu-button .file-ink > svg { display:none; }
-  #qualityFile #qualityValue { font-size:.72rem; padding:0 3px; }
+  #openQuality .file-ink { padding:0 8px 0 14px; flex-direction:column; }
+  #qualityFile #openQuality .file-ink { top:1px; }
+  :is(#openLetters,#openQuality) .file-ink > svg { display:none; }
+  #qualityValue { width:calc(8ch + 10px); font-size:.72rem; padding:0 3px; }
 }
 @media (forced-colors:active) {
   .file-ink { outline:1px solid ButtonText; }
@@ -1102,9 +1109,6 @@ dialog.leaving { pointer-events:none; }
   #letterPanel .adjustment input { height:clamp(24px,calc(26dvh - 50px),36px); }
   #letterPanel .adjustment label, #letterPanel .adjustment output { font-size:.84rem; line-height:1.18; }
   #letterPanel .actions { margin-top:4px; }
-}
-@media (min-width:460px) and (max-width:580px) and (orientation:landscape) {
-  #letterPanel .tab-head .menu-button { font-size:24px; }
 }
 @media (max-width:459px) and (max-height:520px), (orientation:portrait) and (max-height:520px) {
   #letterPanel .adjustment { align-items:center; grid-template-columns:1fr 32% 39px; gap:5px; }
@@ -1501,7 +1505,7 @@ dialog.leaving { pointer-events:none; }
    element in the stack and on the sheet. Only the front rotates in depth. */
 .sheet { transform-origin:50% 0; }
 .folder-lid, .folder-shade {
-  display:none; position:absolute; inset:44px 0 0; z-index:3;
+  display:none; position:absolute; inset:var(--ledge) 0 0; z-index:3;
   transform-origin:50% 100%; pointer-events:none; border-radius:2px 3px 1px 1px;
 }
 .file-cover > .folder-lid {
@@ -2410,6 +2414,7 @@ window.addEventListener('resize',()=>{
   if(alphabetPanel.open||letterPanel.open)home.style.height='';
   // Transforms measured in the previous orientation are no longer valid.
   for(const panel of document.querySelectorAll('dialog'))settleMotion(panel);
+  for(const panel of files.keys())if(panel.open)sizeTab(panel);
   folderOrigin=null;
 });
 reduceMotion.addEventListener?.('change',()=>{
@@ -2458,7 +2463,7 @@ function finishClose(panel) {
     folderOrigin=null;
     if(panel===exportPanel){
       gifFrame=-1;
-      $('saveLabel').textContent=deskSaveLabel();
+      setSaveLabel(deskSaveLabel());
     }
     button.focus({preventScroll:true});
   }
@@ -2536,6 +2541,20 @@ const files=new Map([
     pocket:$('printPocket'),item:$('instantPrint'),bay:$('printBay')}]
 ]);
 let folderOrigin=null;
+// The empty file slot keeps its row height even while the folder is out.
+// Measure only on opening or resize, never on a label or quality change.
+function sizeTab(panel){
+  const width=$('form').getBoundingClientRect().width;
+  panel.style.setProperty('--stack-unit',width/100+'px');
+  panel.style.setProperty('--tab-h',files.get(panel).place.getBoundingClientRect().height+'px');
+  panel.classList.toggle('narrow-tab',width<=278);
+}
+function setSaveLabel(text){
+  const label=$('saveLabel');
+  label.textContent=text;
+  // Fit the three longer messages to the same handwritten title space.
+  label.style.fontSize=({'Saving GIF':'.83em','GIF ready':'.92em','Export failed':'.73em'})[text]||'';
+}
 function deskSaveLabel(){
   return preparedFile?'View GIF':busy?'Saving…':'Save GIF';
 }
@@ -2625,8 +2644,7 @@ function partStack(panel,file,track){
     rack.remove();
   };
 }
-// Keep text at its actual printed size. The shoulder width and the type
-// size are independent (especially for Save GIF vs. GIF ready).
+// Align the shoulder and its printed marks separately as the folder lifts.
 function seatTab({button},from,fit,box,pickup,track){
   const ink=button.querySelector('.file-ink'), dest=ink.getBoundingClientRect();
   const lift='cubic-bezier(.38,0,.28,1)';
@@ -2771,6 +2789,7 @@ function openPanel(panel) {
   if(panel!==alphabetPanel){
     const file=files.get(panel);
     folderOrigin=measureFile(file);
+    sizeTab(panel);
     file.bay.append(file.item);
     panel.querySelector('.sheet').append(file.button.querySelector('.folder-lid'));
     panel.querySelector('.tab-head').append(file.button);
@@ -2816,7 +2835,7 @@ function closePanel(panel) {
     if(withPhoto)placePhoto(true);
     if(panel!==alphabetPanel){
       const file=files.get(panel);
-      if(panel===exportPanel)$('saveLabel').textContent=deskSaveLabel();
+      if(panel===exportPanel)setSaveLabel(deskSaveLabel());
       file.place.append(file.button);
       folderOrigin=measureFile(file);
       panel.querySelector('.tab-head').append(file.button);
@@ -2928,7 +2947,7 @@ function clearExport(){
  $('instantPrint').removeAttribute('data-ready');
  if(localFileURL){URL.revokeObjectURL(localFileURL);localFileURL=''}
  preparedFile=null;gifFrame=-1;$('printBay').disabled=true;
- $('saveLabel').textContent='Save GIF';
+ setSaveLabel('Save GIF');
  $('delivery').hidden=true;$('share').hidden=true;
  $('download').removeAttribute('href');
  $('download').hidden=true;$('status').textContent='';
@@ -3182,7 +3201,7 @@ function prepareDelivery(file){
  gifStart=performance.now();
  gifFrame=-1;
  $('delivery').hidden=false;
- $('saveLabel').textContent=exportPanel.open?'GIF ready':'View GIF';
+ setSaveLabel(exportPanel.open?'GIF ready':'View GIF');
  try{$('share').hidden=!navigator.canShare?.({files:[file]})}catch{$('share').hidden=true}
  const preset=qualityChoices.find(choice=>choice.checked).dataset;
  gifFps=Number(preset.fps);
@@ -3236,7 +3255,7 @@ $('form').onsubmit=async e=>{
  const controls=[...inputs,$('openTypewriter'),...sliders,...qualityChoices,$('resetShape'),$('openLetters'),$('openQuality'),$('reset'),$('play'),scrub];
  controls.forEach(el=>el.disabled=true);$('download').hidden=true;
  clearExport();
- $('saveLabel').textContent='Saving…';
+ setSaveLabel('Saving…');
  const preset=qualityChoices.find(choice=>choice.checked).dataset;
  const w=Number(preset.width),h=Number(preset.height),fps=Number(preset.fps);
  const frames=TURN*fps/1000,delay=100/fps;
@@ -3251,7 +3270,7 @@ $('form').onsubmit=async e=>{
   // The first frame holds its place until tick() takes over playback.
   render(gifContext,0);
   await yieldForExport();
-  if(exportPanel.open)$('saveLabel').textContent='Saving GIF';
+  if(exportPanel.open)setSaveLabel('Saving GIF');
   const g=context(make(w,h),true),enc=new CoffeeGif(w,h,palette);
   let displayed=0,lastBreak=performance.now();
   for(let i=0;i<frames;i++){
@@ -3278,7 +3297,7 @@ $('form').onsubmit=async e=>{
   prepareDelivery(new File([enc.finish()],name,{type:'image/gif'}));
  }catch(err){
   clearExport();
-  if(exportPanel.open)$('saveLabel').textContent='Export failed';
+  if(exportPanel.open)setSaveLabel('Export failed');
   $('status').textContent='Close this panel and try Save GIF again at a smaller size.';
  }
  finally{
