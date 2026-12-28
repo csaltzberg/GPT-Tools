@@ -280,7 +280,7 @@ figcaption { display:flex; align-items:center; gap:clamp(5px,2.8cqw,16px); heigh
 .play:hover::after { filter:brightness(1.2); }
 .play:active::before { box-shadow:0 0 0 1px #624222,0 1px #593620; }
 .play:active { transform:translateY(1px); }
-aside { --paper-edge:clamp(16px, 1.9vw, 28px); position: relative; padding: 0 0 0 var(--paper-edge); border-left: 1px solid #95795594; }
+aside { --paper-edge:clamp(16px, 1.9vw, 28px); position: relative; z-index:1; padding: 0 0 0 var(--paper-edge); border-left: 1px solid #95795594; }
 .item-number {
   width:fit-content; transform:rotate(-2.4deg); transform-origin:30% 60%;
   color:#842b1e; border:1.5px solid; border-radius:2px;
@@ -999,6 +999,14 @@ dialog.leaving { pointer-events:none; }
   box-shadow:0 2px 4px #27150bb0,0 7px 12px -5px #2b170cb0,
     inset 1px 0 #ffe7b957,inset -1px 0 #150c0691;
 }
+/* Rotation lowers the outer corner by --rise. The original five-frame
+   strip reached --tail past the folder hinge. Leave 6px of clearance
+   by cutting only the blank end along the strip's 15-degree axis. */
+#filmBay #filmStrip {
+  --trim:calc((var(--tail) + 6px) * 1.035276);
+  height:calc(500% - var(--trim));
+  grid-template-rows:repeat(4,var(--pitch)) minmax(0,1fr);
+}
 #filmStrip > span {
   position:relative; display:block; min-width:0; min-height:0; margin-block:6%;
   background:#251913; box-shadow:0 0 0 1px #090602;
@@ -1553,6 +1561,7 @@ body:has(#qualityPanel[open]) #form #exportFile { visibility:hidden; }
 }
 /* One instant photo on the desk and in both editors. The enclosing grid
    allocates the space. The image, rim and caption always fit inside it. */
+#photoHome { position:relative; z-index:0; }
 #photoHome, .editor-photo {
   display:grid; place-items:center; container:print-bay / size;
   min-width:0; min-height:0; align-self:stretch;
@@ -1671,8 +1680,12 @@ body:has(#qualityPanel[open]) #form #exportFile { visibility:hidden; }
   .masthead { flex:none; }
   .desk, .folder, .layout { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
   .desk { max-height:870px; margin-block:auto; }
-  .layout { align-items:stretch; gap:0; --under:12px; }
-  #photoHome { position:relative; z-index:1; flex:1 1 140px; place-items:end center; }
+  .layout { align-items:stretch; gap:0; --under:6px; }
+  /* The whole pile sits on the print. Extend only the blank lower border
+     under the sheet, leaving the full slider and playback key exposed. */
+  #photoHome { flex:1 1 140px; place-items:end center; padding-bottom:var(--under); }
+  #photoHome .print-stock { bottom:calc(-1px - var(--under)); }
+  #paperHome::before, #paperHome::after { top:clamp(3px,calc(2vw - 3px),8px); }
   aside { flex:none; margin-top:calc(-1 * var(--under)); }
   #form {
     --paper-h:clamp(74px,calc(13dvh - 8px),105px);
@@ -2336,7 +2349,11 @@ function placePhoto(onDesk,destination=slot) {
 let deskPrint;
 function printBounds(){
   return [...livePhoto.querySelectorAll('.print-stock,.photo,.tape,.play,.notation,.stamp')]
-    .map(el=>({el,rect:el.getBoundingClientRect()}));
+    .map(el=>{
+      // Leave the tucked margin behind the paper at the start and end.
+      const visible=el.classList.contains('print-stock')&&livePhoto.parentElement===home?livePhoto:el;
+      return {el,rect:visible.getBoundingClientRect()};
+    });
 }
 function editorTiming(closing) {
   return {duration:closing?790:930,direction:closing?'reverse':'normal',fill:'both'};
@@ -2682,10 +2699,13 @@ function moveFile(panel,closing,effects){
   // insert behind its lower fold until it has cleared the other files.
   const bottom=box.height-fit.depth;
   const edge=y=>'inset(-125px -100px '+y+'px -100px)';
+  // The film can project above the tab. Below it the mask must follow
+  // the moving crease, including when the opening reverses mid-turn.
+  const limit=panel===$('qualityPanel')?0:-70;
   track(sheet.querySelector('.paper'),[
     {clipPath:edge(bottom),offset:pickup,easing:lift},
     {clipPath:edge(0),offset:.54,easing:'ease-out'},
-    {clipPath:edge(-70),offset:.68},{clipPath:edge(-70)}
+    {clipPath:edge(limit),offset:.68},{clipPath:edge(limit)}
   ]);
   // Keep the page fully inside short covers and tall compact tabs. These
   // layers become visible under the shut front, before the turn starts.
