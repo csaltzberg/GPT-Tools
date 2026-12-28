@@ -927,21 +927,38 @@ dialog.leaving { pointer-events:none; }
 }
 #filmPocket #filmStrip { clip-path:inset(-4px -4px 80%); }
 #qualityFile .menu-button:enabled #filmStrip { pointer-events:auto; cursor:pointer; }
+/* One vertical step drives both the radio rows and the rotated previews.
+   The two empty ends sit over the edges of the paper, clear of the controls. */
+#qualityPanel {
+  --row:min(clamp(48px,calc(30vw - 48px),72px),
+    max(40px,calc((100dvh - 68px - env(safe-area-inset-top) - var(--bottom)) / 5.311)));
+  --pitch:calc(1.035276 * var(--row)); /* divide by cos(15deg) */
+  --film-width:min(calc(1.16 * var(--pitch)),clamp(42px,calc(36vw - 65px),86px));
+  --rise:calc(.12941 * var(--film-width)); /* half the width times sin(15deg) */
+  --tail:clamp(-4px,calc(var(--row) + var(--rise) - 50px),19px);
+  padding-bottom:calc(6px + var(--tail) + var(--bottom));
+}
+#qualityPanel .paper { border-top-width:4px; padding-block:0; }
+#qualityPanel .paper-stock {
+  top:calc(2 * var(--rise) + 6px);
+  bottom:calc(2 * var(--rise) + 3px - var(--tail));
+}
+#qualityPanel .actions {
+  justify-content:flex-start;
+  margin-top:calc(-45px - var(--tail));
+}
 .quality-grid {
-  /* Bound the pitch by the room available beside the text and above Done. */
-  --pitch:min(clamp(44px,calc(30vw - 51px),68px),
-    max(28px,calc((100dvh - 166px - env(safe-area-inset-top) - var(--bottom)) / 5.18)));
-  position:relative; display:grid; align-items:center; height:calc(5.18 * var(--pitch));
+  position:relative; display:grid; align-items:center;
+  height:calc(5 * var(--row) + 2 * var(--rise));
 }
 .quality-choice {
-  height:max(44px,calc(.965926 * var(--pitch))); min-height:0;
+  height:var(--row); min-height:0;
   padding:0 0 0 12px; gap:12px;
 }
 .quality-choice small { font-size:clamp(.75rem,3.4vw,.875rem); white-space:nowrap; }
 #filmBay {
-  /* Project the frame centers onto the three level radio rows at 15 degrees. */
-  position:absolute; z-index:1; top:calc(50% - 2.414815 * var(--pitch)); right:4px;
-  width:calc(1.16 * var(--pitch)); height:var(--pitch);
+  position:absolute; z-index:2; top:var(--rise); right:0;
+  width:var(--film-width); height:var(--pitch);
 }
 #filmStrip {
   --sprockets:repeating-linear-gradient(#efdfbc 0 44%,transparent 44% 100%);
@@ -952,7 +969,8 @@ dialog.leaving { pointer-events:none; }
     var(--sprockets) 5% 0/5.8% 3.333333% repeat-y,
     var(--sprockets) 95% 0/5.8% 3.333333% repeat-y,
     linear-gradient(100deg,#4c382a,#201914 21%,#221915 80%,#4c3224);
-  box-shadow:0 1px 3px #46281180,inset 1px 0 #ffe7b957,inset -1px 0 #150c0691;
+  box-shadow:0 2px 4px #27150bb0,0 7px 12px -5px #2b170cb0,
+    inset 1px 0 #ffe7b957,inset -1px 0 #150c0691;
 }
 #filmStrip > span {
   position:relative; display:block; min-width:0; min-height:0; margin-block:6%;
@@ -983,10 +1001,8 @@ dialog.leaving { pointer-events:none; }
 @media (max-width:308px) {
   .quality-choice small { width:9em; white-space:normal; line-height:1.13; }
   .quality-choice span { line-height:1.04; }
-  .quality-choice { height:48px; }
 }
 @media (max-height:353px) {
-  #qualityPanel .paper { padding-block:9px calc(9px + var(--bottom)); }
   .quality-choice b { font-size:1rem; }
   .quality-choice span, .quality-choice small { line-height:1.13; }
 }
@@ -2122,6 +2138,39 @@ let folderOrigin=null;
 function deskSaveLabel(){
   return preparedFile?'View GIF':busy?'Saving…':'Save GIF';
 }
+// Sample the actual green shoulder while it is still in the stack. Its tilt,
+// depth and position differ when the tabs share a row on a short screen.
+function filmAtRest(){
+  const button=$('openQuality'), pocket=$('filmPocket').getBoundingClientRect();
+  const cover=button.querySelector('.file-cover').getBoundingClientRect();
+  const ink=button.querySelector('.file-ink').getBoundingClientRect();
+  const lean=parseFloat(window.getComputedStyle?.(button)?.getPropertyValue?.('--lean'))||0;
+  const slope=Math.tan(lean*Math.PI/180);
+  const cx=pocket.left+pocket.width/2;
+  const lip=cover.top+ink.height+(cx-cover.left-cover.width/2)*slope;
+  return {pocket,cx,lip,slope};
+}
+// The dialog is in the browser's top layer. Leave the real film on the desk
+// and keep the yellow cover behind its angled edge until the cover lifts free.
+function clearFilmTip(sheet,film,clock,effects){
+  const {pocket,cx,lip}=film, box=sheet.getBoundingClientRect();
+  const x=cx-box.left, y=pocket.top-box.top, bottom=lip-box.top+2;
+  const w=pocket.width/2+1, a=Math.PI/12;
+  const dx=w*Math.cos(a), dy=w*Math.sin(a), tilt=Math.tan(a);
+  const point=(x,y)=>x+'px '+y+'px';
+  const left=point(x-dx-(bottom-y+dy)*tilt,bottom);
+  const right=point(x+dx-(bottom-y-dy)*tilt,bottom);
+  function edge(l,r){
+    return 'polygon(evenodd,-100vw -100vh,200vw -100vh,200vw 200vh,-100vw 200vh,-100vw -100vh,'+
+      [right,r,l,left,right].join(',')+')';
+  }
+  const tucked=edge(point(x-dx,y-dy-1),point(x+dx,y+dy-1));
+  const clear=edge(left,right);
+  effects.push(sheet.animate([
+    {clipPath:tucked},{clipPath:tucked,offset:.13},
+    {clipPath:clear,offset:.24},{clipPath:clear}
+  ],clock));
+}
 function measureFile({button,next},stacked){
   const cover=button.querySelector('.file-cover'),face=button.querySelector('.file-face');
   const box=cover.getBoundingClientRect();
@@ -2144,8 +2193,8 @@ function measureFile({button,next},stacked){
     }
   }
   const mask='polygon(-16px -16px,'+right+' -16px,'+edge.join(',')+')';
-  const pocket=stacked && button===$('openQuality')?$('filmPocket').getBoundingClientRect():null;
-  return {cover,face,box,outline,marks,mask,pocket};
+  const film=stacked && next?filmAtRest():null;
+  return {cover,face,box,outline,marks,mask,film};
 }
 function moveFile(panel,closing,effects){
   panel.classList.add('travelling');
@@ -2181,8 +2230,11 @@ function moveFile(panel,closing,effects){
       {transform:offset(0,0)+' scale(1)'+tilt}]);
   }
   // Pull the insert up inside the cover. Keep the live print on its own path.
-  if(letter)movePrint(effects,clock);
-  if(quality)unspoolFilm(from.pocket,fly);
+  if(letter){
+    clearFilmTip(panel.querySelector('.sheet'),from.film,clock,effects);
+    movePrint(effects,clock);
+  }
+  if(quality)unspoolFilm(from.film,fly);
   const inserts=panel.querySelectorAll(quality?'.paper-stock,fieldset,.actions':'.paper');
   for(const insert of inserts){
     fly(insert,[
@@ -2206,17 +2258,25 @@ function movePanel(panel,closing) {
     if(motion.get(panel)?.lead===lead)settleMotion(panel);
   };
 }
-// The first blank exposure sticks out above the tab. Uncover the rest
-// as that same piece of film travels onto the opened sheet.
-function unspoolFilm(pocket,fly){
-  const bay=$('filmBay').getBoundingClientRect();
-  if(!pocket?.width||!bay.width||!bay.height)return;
-  const x=pocket.left-bay.left+(pocket.width-bay.width)/2,y=pocket.top-bay.top;
+// At pickup and landing, clip the visible end to the same green lip that
+// covers it on the desk. The film itself never fades or changes orientation.
+function unspoolFilm(film,fly){
+  const {pocket,cx,lip,slope}=film;
+  const slot=$('filmBay'), bay=slot.getBoundingClientRect();
+  if(!pocket.width||!bay.width||!bay.height)return;
+  const x=cx-bay.left-bay.width/2,y=pocket.top-bay.top;
   const start='translate('+x+'px,'+y+'px) rotate(15deg) scale('+
     pocket.width/bay.width+','+pocket.height/bay.height+')';
+  const edge=lip-bay.top+(bay.left-cx)*slope, span=2*window.innerHeight, skew=span*slope;
+  const line=(left,right)=>'polygon(-200vh -200vh,200vh -200vh,200vh '+right+'px,-200vh '+left+'px)';
+  const depth=5*bay.height+14;
+  fly(slot,[
+    {clipPath:line(edge-skew,edge+skew)},
+    {clipPath:line(depth,depth)}
+  ]);
   fly($('filmStrip'),[
     {transform:start,clipPath:'inset(-4px -4px 80%)'},
-    {transform:'translate(0,0) rotate(15deg) scale(1,1)',clipPath:'inset(-4px -4px -4px)'}
+    {transform:'translate(0,0) rotate(15deg) scale(1,1)',clipPath:'inset(-14px)'}
   ]);
 }
 // Capture three phases of the current lettering once when the folder opens.
