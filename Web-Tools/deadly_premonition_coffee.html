@@ -721,17 +721,20 @@ dialog.leaving { pointer-events:none; }
 /* The printed titles and cut of each tab stay fixed throughout editing and export. */
 #openLetters, #letterPanel {
   --tab:calc(5.2 * var(--pen) + 72px); --ink-tab:#772017;
-  --stock:linear-gradient(172deg,#ffdc82ce,#dfa439d1 45%,#b37820df);
+  --fibre-offset:11px 31px;
+  --stock:linear-gradient(163deg,#ffdb83c7,#e7af44ce 42%,#b77920db);
   --lean:1.25deg; --flip:-1; --entry:64%; --lag:0ms;
 }
 #openQuality, #qualityPanel {
   --tab:calc(4 * var(--pen) + 146px); --ink-tab:#254936;
-  --stock:linear-gradient(174deg,#d8d59bcc,#afa969ca 64%,#8e854fbb);
+  --fibre-offset:106px 12px;
+  --stock:linear-gradient(166deg,#d9d9a0cc,#b8b272ca 54%,#8a824aba);
   --lean:-1deg; --flip:1; --entry:-64%; --lag:65ms;
 }
 #save, #exportPanel {
   --tab:calc(3.4 * var(--pen) + 74px); --ink-tab:#ffefcd;
-  --stock:linear-gradient(172deg,#aa3930ee,#8a2723ee 52%,#611812f2);
+  --fibre-offset:49px 117px;
+  --stock:linear-gradient(166deg,#ac382ded,#902720ef 50%,#601812ef);
   --lean:.72deg; --flip:-1; --entry:52%; --lag:130ms;
 }
 /* These empty places hold the original row heights when a file is out. */
@@ -756,7 +759,6 @@ dialog.leaving { pointer-events:none; }
 }
 .file-cover {
   position:absolute; z-index:-1; inset:0; pointer-events:none;
-  filter:drop-shadow(0 -1px .6px #552e0fa3) drop-shadow(.5px -2px 2px #48270e38) drop-shadow(0 2px 2px #3019085c);
 }
 .file-place .file-cover { inset:0 -2px calc(-1 * var(--foot)); }
 #letterFile .file-cover { bottom:calc(-1 * (var(--tab-h) + var(--spread) + var(--reveal) + var(--save-h) + var(--foot))); }
@@ -1504,37 +1506,129 @@ body {
   transform-origin:50% calc(20px - var(--ledge)); transform:rotate(var(--lean));
 }
 .travelling .sheet > :is(.folder-lid,.folder-shade) { display:block; }
-.folder-lid {
-  z-index:4;
-  background:linear-gradient(#fff6be68,transparent 3px,transparent calc(100% - 8px),#3216041a calc(100% - 7px),#ffe4a92e calc(100% - 5px),#30130944),
-    var(--stock),var(--paper) center/342px auto;
-  border:1px solid #522f176b; border-top-color:#55331991;
-  box-shadow:inset 0 1px #fff7d487,0 -1px 2px #381b1257,0 -4px 6px -4px #381b125c;
-}
+.folder-lid { z-index:4; border:1px solid #522f176b; border-top-color:#55331991; }
 .folder-lid::before {
   content:''; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(115deg,#ffe7ae12,transparent 34%,#63260013);
 }
 .folder-lid::after {
   content:''; position:absolute; inset:auto 7px 4px; height:2px;
-  border-block:1px solid #502c1740; box-shadow:0 1px #ffe1a040;
-}
-.folder-shade {
-  background:linear-gradient(0deg,#2b10086e,#4421098c 84%,transparent);
-  box-shadow:0 -5px 14px #35130421;
 }
 .travelling .sheet > .folder-lid { pointer-events:auto; cursor:pointer; }
 .travelling .paper { pointer-events:none; }
 .travelling .tab-head .file-ink { pointer-events:auto; cursor:pointer; }
 .file-place .menu-button:enabled .folder-lid { pointer-events:auto; cursor:pointer; }
-@media (forced-colors:active) {
-  .folder-lid { background:Canvas; border:1px solid ButtonText; }
-}
-/* Keep the shadow on the back, so a change of container cannot move it or
-   make the viewport-sized rack relative to a filtered dialog. */
 :is(#letterPanel,#qualityPanel,#exportPanel) { filter:none; }
+/* The light falls across the desk from the upper left. All edge detail is
+   painted inside the existing cuts. No padding or outlines affect sizing. */
+.file-cover {
+  filter:drop-shadow(.1px -.75px .45px #4c2c188f) drop-shadow(.7px 1.6px 1px #32180666) drop-shadow(1.4px -2.2px 2.8px #3d1b084d);
+}
 :is(#letterPanel,#qualityPanel,#exportPanel) .tab-head .file-cover {
-  filter:drop-shadow(0 8px 14px #10090566);
+  filter:drop-shadow(.2px .8px .65px #31150685) drop-shadow(1.3px 3px 2px #180c0861) drop-shadow(4px 9px 11px #12090678);
+}
+@media (forced-colors:none) {
+  .file-face {
+    background:
+      linear-gradient(90deg,var(--ink-tab) 4px,transparent 4px 5px,var(--ink-tab) 5px) 7px 0/7px var(--ledge) no-repeat,
+      var(--fibre,none) var(--fibre-offset),
+      linear-gradient(#fff4bb63,transparent 3px,transparent calc(var(--ledge) - 9px),#60340f16 var(--ledge),transparent calc(var(--ledge) + 4px)),
+      var(--stock),var(--paper) left top / 342px auto;
+    box-shadow:inset 0 1px #fff1b5a1,inset 0 -1px #4d210783,inset 0 -2px #ffda913d,
+      inset 0 0 0 1px #502d1a63,inset 0 -4px 8px #4c240e29;
+  }
+  .file-face::after {
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(42px 13px at 0 0,#fff6d88a,transparent),
+      linear-gradient(65deg,transparent calc(var(--tab) - 28px),#56290425 calc(var(--tab) - 25px),#ffedb385 calc(var(--tab) - 24px),transparent calc(var(--tab) - 22px)) top left/100% var(--ledge) no-repeat,
+      linear-gradient(0deg,#59331a38,transparent 1px,#ffebad63 2px,transparent 3px) bottom/100% 5px no-repeat;
+    -webkit-mask-image:var(--wear); mask-image:var(--wear);
+  }
+  .file-ink { text-shadow:0 .65px .4px #ffefb081; }
+  #save .file-ink { text-shadow:.4px 1px .6px #471210,0 -1px .3px #59150047; }
+  .paper-stock::after {
+    background:var(--blot) right -42px bottom -30px / 180px 166px no-repeat,
+      linear-gradient(118deg,#fff5db5e,transparent 44%,#6339190d),
+      var(--fibre,none) 29px 43px,linear-gradient(116deg,#f6e9c5b5 5%,#f6e8c49e 52%,#d8b7868f),var(--paper) center / 356px 340px;
+    box-shadow:inset 0 1px #fffcdf87,inset 0 0 14px #643b1630,0 1px 1px #50311285,2px 3px 4px #49210d35;
+  }
+  .paper-stock::before { box-shadow:1px 2px 3px #41210765; }
+  #coffeeCard, #instantPrint {
+    box-shadow:0 1px .6px #3c220fb0,1px 2px 2px #321e0d70,3px 6px 8px -4px #260e0599;
+  }
+  #filmStrip::after {
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(108deg,#fff4cc26 0%,transparent 22%,#fff8e60f 34%,transparent 42%),
+      linear-gradient(90deg,#fff8ce38,transparent 2%,transparent 97%,#190b0870);
+    box-shadow:inset 0 1px #ffdfa75c;
+  }
+  #instantPrint::before {
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:var(--fibre,none) 17px 26px;
+    box-shadow:inset 1px 1px #fffdf3,inset -1px -1px #68441f2e;
+  }
+  .print-stock {
+    box-shadow:inset 0 1px #fffdf6,0 1px #a99372,1px 3px 2px #371e0a56,3px 8px 11px -3px #39261266;
+  }
+  .tape { filter:drop-shadow(.45px .85px .55px #3d200d78); }
+  .tape-right { filter:drop-shadow(-.4px .8px .6px #3d200d73); }
+}
+/* One painted sheet, used both at rest and across the flexing sections.
+   Anchor the grain at the cut edge so it stays on the same spot at pickup. */
+.folder-lid {
+  --front-surface:
+    linear-gradient(180deg,#ffe9ae80 0px,#fff3bb33 1px,#5f2e121d 2px,transparent 5px,transparent calc(100% - 10px),#35170425 calc(100% - 7px),#ffe4a939 calc(100% - 5px),#30130955),
+    var(--fibre,none) var(--fibre-offset),
+    radial-gradient(95% 85% at 4% 0%,#fff0bc1b,transparent),
+    linear-gradient(116deg,#fff4bf0f,transparent 46%,#5b24001a),
+    var(--stock),var(--paper) left top / 342px auto;
+  --cut-edge:inset 0 1px #fff7d495,inset 0 -1px #391b0863,inset 1px 0 #fff4b52b,inset -1px 0 #34180030;
+  background:var(--front-surface);
+  box-shadow:var(--cut-edge),0 -1px 1px #30120573,0 -4px 7px -3px #31130566;
+}
+.folder-lid::before {
+  background:radial-gradient(48px 9px at 5% 0,#fff4d73d,transparent),
+    radial-gradient(59px 12px at 96% 0,#ffdb9930,transparent);
+  -webkit-mask-image:var(--wear);mask-image:var(--wear);
+}
+.folder-lid::after {
+  bottom:5px; border-top:1px solid #5b301739; border-bottom:1px solid #37180545;
+  box-shadow:0 1px #fff1b847,inset 0 -1px #ffdc9726;
+}
+.folder-shade {
+  box-shadow:none;
+  background:linear-gradient(to bottom, transparent 0%,#431e0912 3%,#361b0c6e 12%,#291104ae 22%,#210f0790 60%,#32170460);
+}
+.folder-shade::after {
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to top,#1d0f06ae,transparent 17%);
+}
+/* The lid remains the original tap surface. Only the painted skin bends.
+   Each section samples a different part of the same full-height texture. */
+.folder-lid.flexing {
+  transform-style:preserve-3d; overflow:visible;
+  border:0; background:none; box-shadow:none;
+}
+.folder-lid.flexing::before, .folder-lid.flexing::after { content:none; }
+.lid-section:last-child::after {
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset 0 1px #47230d80,inset 0 2px #ffedbe85;
+}
+.lid-section {
+  display:block;position:absolute;left:0;right:0;pointer-events:none;
+  bottom:var(--base);height:var(--span);overflow:hidden;transform-origin:50% 100%;
+}
+.lid-section::before {
+  content:'';position:absolute;inset:auto 0 calc(-1 * var(--base));height:var(--length);
+  box-sizing:border-box; border:1px solid #522f176b; border-top-color:#55331991;
+  border-radius:2px 3px 1px 1px;background:var(--front-surface);box-shadow:var(--cut-edge);
+}
+.lid-section:first-child::after {
+  content:'';position:absolute;inset:auto 8px 6px;height:2px;
+  border-block:1px solid #502c1740;box-shadow:0 1px #ffe1a040;
+}
+@media (forced-colors:active) {
+  .folder-lid { background:Canvas; border:1px solid ButtonText; box-shadow:none; }
+  .folder-shade { visibility:hidden; }
 }
 
 /* Foreground folders ride above the chosen one until it clears the pile.
@@ -2061,6 +2155,35 @@ const paths={
 const $=id=>document.getElementById(id);
 const inputs=[$('first'),$('second')],N=576,TURN=15000;
 const make=(w,h=w)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+// A single, reusable tile of short fibres and flecks for the cardstock.
+// It never enters the camera canvas or the GIF encoder.
+function millPaper(){
+  if(matchMedia('(forced-colors: active)').matches)return;
+  const n=192,tile=make(n),g=tile.getContext('2d');
+  if(!g)return;
+  let seed=43;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const grain=g.createImageData(n,n);
+  for(let i=0;i<grain.data.length;i+=4){
+    const pale=random()>.48;
+    grain.data[i]=pale?255:72;grain.data[i+1]=pale?249:41;grain.data[i+2]=pale?217:13;
+    grain.data[i+3]=Math.floor(random()**2*(pale?25:17));
+  }
+  g.putImageData(grain,0,0);
+  g.lineCap='round';
+  for(let i=0;i<460;i++){
+    const x=random()*n,y=random()*n,angle=(random()-.5)*2.7,length=1+random()**2*7;
+    const dx=length*Math.cos(angle),dy=length*Math.sin(angle);
+    g.lineWidth=.28+random()*.54;
+    g.strokeStyle=random()>.4?'#fff9d928':'#4924081d';
+    g.beginPath();
+    g.moveTo(x,y);
+    g.quadraticCurveTo(x+dx/2,y+dy/2+random()*1.4-.7,x+dx,y+dy);
+    g.stroke();
+  }
+  document.documentElement.style.setProperty('--fibre','url("'+tile.toDataURL()+'")');
+}
+
 function context(c,read=false){return c.getContext('2d',{willReadFrequently:read})}
 const surface=make(N),patch=make(N),preview=$('preview'),ctx=context(preview);
 const readPixels=im=>{const c=make(N),g=context(c,true);g.drawImage(im,0,0);return g.getImageData(0,0,N,N).data};
@@ -2642,7 +2765,7 @@ function partStack(panel,file,track){
   };
 }
 // Align the shoulder and its printed marks separately as the folder lifts.
-const liftCurve='cubic-bezier(.32,0,.3,1)', dock=.47;
+const liftCurve='cubic-bezier(.33,0,.28,1)', dock=.46;
 function seatTab({button},from,fit,box,pickup,track){
   const ink=button.querySelector('.file-ink'), dest=ink.getBoundingClientRect();
   function carry(el,a,b){
@@ -2665,7 +2788,14 @@ function seatTab({button},from,fit,box,pickup,track){
   carry(button.querySelector('.file-face'),
     {clipPath:shoulder(fit.tab,fit.ledge,fit.depth,1/fit.scale)},
     {clipPath:shoulder(dest.width,dest.height,box.height)});
-  carry(cover,{filter:from.shadow},{filter:getComputedStyle(cover).filter});
+  // Broaden and offset the shadow at maximum distance from the desk.
+  const rest=getComputedStyle(cover).filter;
+  const raised='drop-shadow(.2px 1px 1px #32160557) drop-shadow(2px 5px 4px #180c0847) drop-shadow(7px 16px 17px #1107048c)';
+  track(cover,[
+    {filter:from.shadow,offset:0,easing:liftCurve},
+    {filter:raised,offset:.34,easing:'ease-in-out'},
+    {filter:rest,offset:.66},{filter:rest}
+  ]);
 }
 // Keep the exposed end in the pocket during pickup. As the cover turns,
 // the card and print settle onto the paper, pivoting from their top centre.
@@ -2679,22 +2809,95 @@ function seatItem(file,from,fit,box,pickup,track){
   // where the file can grow much more than its contents.
   const mouth=shift(box.left+p.left-from.box.left-dest.left,
     box.top+p.top-from.box.top-dest.top,from.tilt);
+  const tilt=degrees(bay,'--tilt');
+  // Let the heavier inserts settle a moment after the paper. The long
+  // film moves less and always has room above the bottom crease.
+  const settle=film?shift(-.5,.85,tilt+.24):shift(1.2,2.4,tilt+.75);
   track(item,[
     {transform:start,offset:pickup,easing:liftCurve},
-    {transform:film?end:mouth,offset:dock,easing:'cubic-bezier(.36,0,.34,1)'},
-    {transform:end,offset:.84},{transform:end}
+    {transform:film?shift(0,-1.7,tilt-.3):mouth,offset:dock,easing:'cubic-bezier(.29,.02,.26,1)'},
+    {transform:settle,offset:film ? .60:.805,easing:'cubic-bezier(.3,0,.3,1)'},
+    {transform:end,offset:film ? .78:.976},{transform:end}
   ]);
+  if(!film){
+    const shadow=getComputedStyle(item).boxShadow;
+    track(item,[
+      {boxShadow:shadow,offset:.42,easing:'ease-in-out'},
+      {boxShadow:'0 1px 1px #3c220f6e,2px 4px 4px #321e0d5e,5px 10px 11px -3px #260e056e',offset:.62,easing:'ease-out'},
+      {boxShadow:shadow,offset:.86},{boxShadow:shadow}
+    ]);
+  }
   if(film)track(item,[
     {clipPath:'inset(-5px -6px 76%)',offset:.20,easing:liftCurve},
     {clipPath:'inset(-12px -12px -6px)',offset:dock},{clipPath:'inset(-12px -12px -6px)'}
   ]);
+}
+// A shallow arc from the score line up to the free edge. Each section
+// starts at the previous one's endpoint, preserving the length of the stock.
+// Precompute the transforms once so scrubbing and reversal share the same shape.
+function turnCover(lid,shade,box,height,track){
+  const margin=Math.max(2,Math.min(box.left,innerWidth-box.right)-1);
+  const distance=Math.max(7,1+box.width/(2*margin));
+  const parts=matchMedia('(forced-colors: active)').matches?0:6;
+  const skin=[],turn=[],cast=[],rim=[];
+  const span=height/(parts||1);
+  for(let i=0;i<parts;i++){
+    const band=document.createElement('i');
+    band.className='lid-section';
+    band.style.setProperty('--base',i*span+'px');
+    // A small overlap hides subpixel seams at oblique angles.
+    band.style.setProperty('--span',(span+(i===parts-1?0:3.6))+'px');
+    band.style.setProperty('--length',height+'px');
+    skin.push({band,frames:[]});
+    lid.append(band);
+  }
+  lid.classList.toggle('flexing',!!parts);
+  const start=.245;
+  for(let step=0;step<=32;step++){
+    const t=step/32,offset=start+(1-start)*t;
+    const swing=1-(1-t)*(1-t)*(1+1.65*t);
+    const a=Math.PI/2*swing, rise=Math.sin(a), flat=Math.cos(a);
+    // The stock bows toward the viewer. The bend relaxes as the cover
+    // approaches edge-on. Opposite tangent offsets keep the tip on axis.
+    const curl=.235*Math.sin(2*a)*(1-.22*rise);
+    let run=0,depth=0;
+    for(const [i,{frames}] of skin.entries()){
+      const slope=curl*(1-(2*i+1)/parts);
+      const light=1+.115*Math.sin(2*(a+.35*slope))-.22*rise**3;
+      frames.push({offset,
+        transform:'translate3d(0,'+(i*span-run)+'px,'+depth+'px) rotateX('+(-slope)+'rad)',
+        filter:'brightness('+light+')'});
+      run+=span*Math.cos(slope);
+      depth+=span*Math.sin(slope);
+    }
+    const chord=parts?run/height:1;
+    const projected=chord*flat/(1-chord*rise/distance);
+    turn.push({offset,transform:'perspective('+(height*distance)+'px) rotateX('+(-90*swing)+'deg)'});
+    // A hard contact at the lip gives way to diffuse shade on the paper.
+    const spread=Math.sin(2*a);
+    const penumbra=Math.min(1,projected+.145*spread);
+    cast.push({offset,transform:'translateX('+(2.5*spread)+'px) scaleY('+penumbra+')',
+      opacity:.83*spread});
+    // A small transverse bow rounds the free edge while it is under load.
+    const crown=Math.min(box.width*.025,height*.038)*spread;
+    rim.push({offset,borderTopLeftRadius:'54% '+crown+'px',borderTopRightRadius:'46% '+crown+'px',boxShadow:'0 -1px 1px rgb(48 18 5 / '+(.45*flat**4)+'), 0 -'+
+      (4+3*spread)+'px '+(7+7*spread)+'px -3px rgb(49 19 5 / '+(.40*flat**2)+')'});
+  }
+  track(lid,turn);
+  track(shade,cast);
+  for(const {band,frames} of skin)track(band,frames);
+  if(parts)track(skin[parts-1].band,rim);
+  return ()=>{
+    lid.classList.remove('flexing');
+    for(const {band} of skin)band.remove();
+  };
 }
 function moveFile(panel,closing,effects){
   const file=files.get(panel),from=folderOrigin,letter=panel===letterPanel;
   const sheet=panel.querySelector('.sheet'),lid=sheet.querySelector('.folder-lid');
   const shade=sheet.querySelector('.folder-shade');
   panel.classList.add('travelling');
-  const clock={duration:closing?655:740,
+  const clock={duration:closing?670:765,
     direction:closing?'reverse':'normal',fill:'both'};
   function track(el,frames){
     if(frames[0].offset>0)frames.unshift({...frames[0],offset:0});
@@ -2705,13 +2908,22 @@ function moveFile(panel,closing,effects){
   // Read the resting positions before applying any transforms to ancestors.
   const box=sheet.getBoundingClientRect(),fit=registration(from,box);
   const openLedge=file.button.querySelector('.file-ink').getBoundingClientRect().height;
-  const pickup=file.next ? .025 : 0;
+  const pickup=0;
   seatTab(file,from,fit,box,pickup,track);
   seatItem(file,from,fit,box,pickup,track);
   const finish=shift(0,0);
   const lead=track(sheet,[
     {transform:fit.transform,offset:pickup,easing:liftCurve},
     {transform:finish,offset:dock},{transform:finish}
+  ]);
+  // Start slightly toward the lifted tab, then set the whole folder down.
+  // Translation is independent of its scale, and goes to zero at both ends.
+  const side=panel===$('qualityPanel')?-1:1;
+  track(sheet,[
+    {translate:'0px 0px',offset:0,easing:'cubic-bezier(.18,.5,.26,1)'},
+    {translate:(side*1.35)+'px -4px',offset:.27,easing:'ease-in-out'},
+    {translate:'0px .75px',offset:.52,easing:'ease-out'},
+    {translate:'0px 0px',offset:.69},{translate:'0px 0px'}
   ]);
   // The mask follows the same crease as the closed front during pickup
   // and landing. A protruding leader never exposes the bottom of the film.
@@ -2720,11 +2932,14 @@ function moveFile(panel,closing,effects){
     {clipPath:edge(box.height-fit.depth),offset:pickup,easing:liftCurve},
     {clipPath:edge(0),offset:dock},{clipPath:edge(0)}
   ]);
-  for(const layer of sheet.querySelectorAll('.paper-stock,.adjustments,fieldset,.actions,.status')){
+  // Let the Polaroid clear the export message in both directions.
+  if(panel===exportPanel)track($('status'),[
+    {opacity:0,offset:.60},{opacity:1,offset:.72},{opacity:1}
+  ]);
+  for(const layer of sheet.querySelectorAll('.paper-stock,.adjustments,fieldset,.actions')){
     track(layer,[{opacity:0,offset:.18},{opacity:1,offset:.33},{opacity:1}]);
   }
   // Align the bottom crease during pickup separately from the turn.
-  // Both the projected edge and its shadow follow the same rigid plane.
   const frontHeight=box.height-openLedge;
   const flush={translate:'0px 0px',scale:'1 1'};
   track(lid,[
@@ -2732,27 +2947,10 @@ function moveFile(panel,closing,effects){
       offset:pickup,easing:liftCurve},
     {...flush,offset:dock},flush
   ]);
-  // Keep the approaching corners in frame even in a narrow portrait view.
-  const margin=Math.max(2,Math.min(box.left,innerWidth-box.right)-1);
-  const perspective=Math.max(7,1+box.width/(2*margin));
-  const turn=[],shadow=[],start=.27;
-  for(let i=0;i<=24;i++){
-    const t=i/24, offset=start+(1-start)*t;
-    // Ease into the turn as the file rises and slow down near edge-on.
-    const swing=1-(1-t)*(1-t)*(1+1.5*t);
-    const angle=swing*Math.PI/2, lift=Math.sin(angle);
-    const projection=Math.cos(angle)/(1-lift/perspective);
-    turn.push({offset,transform:'perspective('+(frontHeight*perspective)+'px) rotateX('+(-90*swing)+'deg)'});
-    shadow.push({offset,transform:'scaleY('+Math.min(1,projection+.09*Math.sin(2*angle))+')',
-      opacity:.75*Math.sin(Math.PI*swing)});
-  }
-  track(lid,turn);
-  track(shade,shadow);
-  track(lid,[{filter:'brightness(1)',offset:start},{filter:'brightness(1.06)',offset:.53},
-    {filter:'brightness(.88)',offset:.82},{filter:'brightness(.76)'}]);
+  const unbend=turnCover(lid,shade,box,frontHeight,track);
   if(letter)movePrint(effects,clock);
-  const restore=partStack(panel,file,track);
-  return {lead,restore};
+  const restoreStack=partStack(panel,file,track);
+  return {lead,restore(){unbend();restoreStack?.()}};
 }
 
 function movePanel(panel,closing) {
@@ -3313,6 +3511,7 @@ $('form').onsubmit=async e=>{
  }
 };
 async function start(){
+ millPaper();
  images=Object.fromEntries(await Promise.all(['scene','surface','under','edge'].map(async key=>{
   const im=new Image();im.src=ASSETS[key];await im.decode();return [key,im];
  })));
