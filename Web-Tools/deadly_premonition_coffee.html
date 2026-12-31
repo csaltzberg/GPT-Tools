@@ -1052,15 +1052,9 @@ body {
 .editor-photo .tape { display:none; }
 #alphabetPanel:not(.travelling) #livePhoto { transform:rotate(-1.1deg); }
 #writerPhoto .print-stock { box-shadow:0 1px 2px #120c08ad,2px 7px 12px -3px #0d0704cc; }
-/* The frame changes aspect ratio while the actual picture keeps its proportions. */
+/* Only reveal extra image area while crossing between unlike crop ratios. */
 :is(#alphabetPanel,#letterPanel).travelling .editor-photo .photo { background:none; border-color:transparent; }
-:is(#alphabetPanel,#letterPanel).travelling .editor-photo .viewfinder {
-  position:absolute; top:0; left:0; width:100%; contain:layout;
-  transform-origin:0 0;
-}
-:is(#alphabetPanel,#letterPanel).travelling .editor-photo .viewfinder canvas {
-  transform:none; object-fit:fill;
-}
+.travelling #livePhoto .viewfinder.reframe { overflow:visible; }
 :is(#alphabetPanel,#letterPanel).travelling .editor-photo .tape { display:block; opacity:0; }
 @media (forced-colors:active) {
   .play, #reset .eraser { border:1px solid ButtonText; color:ButtonText; }
@@ -1665,10 +1659,22 @@ body:has(#qualityPanel[open]) #form #exportFile { visibility:hidden; }
 }
 .editor-photo #livePhoto { --clear:17px; }
 #livePhoto .photo { aspect-ratio:var(--ratio); }
-#livePhoto .viewfinder { position:absolute; inset:0; overflow:hidden; transform-origin:0 0; }
-#livePhoto canvas {
-  --magnification:1.1; height:100%; object-fit:cover; object-position:56% 48%;
-  transform:scale(var(--magnification));
+#livePhoto .viewfinder {
+  --magnification:1.1; position:absolute; inset:0; overflow:hidden;
+  transform-origin:0 0; container-type:size;
+}
+/* Match the original cover crop and 56% 48% focal point. Keep the scene
+   and the masked coffee in one coordinate system through every move. */
+.coffee-lens { position:absolute; inset:0; transform:scale(var(--magnification)); }
+.coffee-scene {
+  position:absolute; top:48%; left:56%; transform:translate(-56%,-48%);
+  width:max(100%,calc(100cqh * 1536 / 867)); aspect-ratio:1536 / 867;
+}
+.coffee-scene canvas { width:100%; height:100%; aspect-ratio:auto; }
+.coffee-rim {
+  position:absolute; pointer-events:none; overflow:hidden;
+  -webkit-mask:var(--edge) center / 100% 100% no-repeat;
+  mask:var(--edge) center / 100% 100% no-repeat;
 }
 #livePhoto .photo::after {
   content:""; position:absolute; inset:0; pointer-events:none;
@@ -1871,7 +1877,11 @@ body:has(#qualityPanel[open]) #form #exportFile { visibility:hidden; }
             </g>
           </svg>
           <div class="photo">
-            <div class="viewfinder"><canvas id="preview" width="1536" height="867" aria-label="Animated preview of the letters in the coffee"></canvas></div>
+            <div class="viewfinder">
+              <div class="coffee-lens"><div class="coffee-scene">
+                <canvas id="preview" width="1536" height="867" aria-label="Animated preview of the letters in the coffee"></canvas>
+              </div></div>
+            </div>
           </div>
           <figcaption>
             <div class="notation"><span>
@@ -2379,7 +2389,7 @@ function sliderChange(){
  });
  clearExport();
  if(!pendingAdjustment)pendingAdjustment=requestAnimationFrame(()=>{
-  pendingAdjustment=0;applyAdjustments();render(ctx,phase()/TURN*tau);
+  pendingAdjustment=0;applyAdjustments();refreshPreview();
  });
 }
 sliders.forEach(el=>el.addEventListener('input',sliderChange));
@@ -2392,7 +2402,35 @@ function render(target,angle){
  target.setTransform(scaleX,0,0,scaleY,0,0);target.drawImage(images.scene,0,0);target.drawImage(patch,521.5,133.5);
  target.setTransform(1,0,0,1,0,0);
 }
-function phase(){return playing?(offset+performance.now()-epoch)%TURN:offset}
+// The preview moves the same letter surface used by the encoder. The scene
+// and the irregular cup edge stay fixed. Never read back pixels on a tap.
+let spin=null;
+function setUpPreview(){
+ if(!surface.animate || !(CSS.supports('mask-image','url("x")') || CSS.supports('-webkit-mask-image','url("x")')))return;
+ const rim=document.createElement('div');
+ rim.className='coffee-rim';
+ rim.setAttribute('aria-hidden','true');
+ rim.style.setProperty('--edge','url("'+ASSETS.edge+'")');
+ Object.assign(rim.style,{
+   left:521.5/preview.width*100+'%',top:133.5/preview.height*100+'%',
+   width:N/preview.width*100+'%',height:N/preview.height*100+'%'
+ });
+ ctx.drawImage(images.scene,0,0);
+ rim.append(surface);
+ preview.after(rim);
+ spin=surface.animate([{transform:'rotate(0turn)'},{transform:'rotate(1turn)'}],
+   {duration:TURN,iterations:Infinity,easing:'linear'});
+ if(!playing)spin.pause();
+ spin.currentTime=offset;
+}
+function phase(){
+ if(!playing)return offset;
+ return spin?(spin.currentTime??offset)%TURN:(offset+performance.now()-epoch)%TURN;
+}
+// Browsers without animation or masking support still use the canvas renderer.
+function refreshPreview(){
+ if(!spin)render(ctx,phase()/TURN*tau);
+}
 // Preview one frame at a time. Playing a full-size 375-frame GIF inline can
 // exhaust the browser's image cache, even after the download has finished.
 const gifContext=context($('gifImage'));
@@ -2408,7 +2446,7 @@ function tick(){
   }else if(draftPending)previewLetters(draft);
   else if(playing){
    const time=phase();
-   render(ctx,time/TURN*tau);
+   if(!spin)render(ctx,time/TURN*tau);
    markPosition(time);
   }
  }
@@ -2435,7 +2473,10 @@ function markPosition(time){
 function showPosition(time,play){
  offset=time;epoch=performance.now();
  if(playing!==play){playing=play;playbackLabel()}
- render(ctx,time/TURN*tau);
+ if(spin){
+  spin.currentTime=time;
+  if(play)spin.play();else spin.pause();
+ }else render(ctx,time/TURN*tau);
  markPosition(time);
 }
 $('play').onclick=()=>showPosition(phase(),!playing);
@@ -2458,7 +2499,7 @@ function placePhoto(onDesk,destination=slot) {
     home.append(livePhoto);
     home.style.height='';
   } else {
-    home.style.height=home.getBoundingClientRect().height+'px';
+    home.style.height=deskPrint.height+'px';
     destination.append(livePhoto);
   }
 }
@@ -2473,53 +2514,60 @@ function printBounds(){
     });
   const page=$('paperHome').getBoundingClientRect(), photo=livePhoto.getBoundingClientRect();
   const edge=photo.right>page.left && photo.left<page.right;
-  return {pieces,edge:edge?page.top:window.innerHeight};
+  return {pieces,height:home.getBoundingClientRect().height,edge:edge?page.top:window.innerHeight};
 }
 function editorTiming(closing) {
   return {duration:closing?790:930,direction:closing?'reverse':'normal',fill:'both'};
 }
-function movePrint(effects,timing){
+function movePrint(track){
   const {pieces:parts}=printBounds();
   // The running photo moves through a modal. Mask its lower edge where the
   // ruled paper on the desk covers it, including the reversed landing.
   if(letterPanel.open && deskPrint.edge<window.innerHeight){
     const frame=slot.getBoundingClientRect();
     const cut=y=>'inset(-100vh -100vw '+(frame.bottom-y)+'px)';
-    effects.push(slot.animate([
+    track(slot,[
       {clipPath:cut(deskPrint.edge),easing:'cubic-bezier(.32,0,.28,1)'},
       {clipPath:cut(frame.bottom+10),offset:.6},{clipPath:cut(frame.bottom+10)}
-    ],timing));
+    ]);
   }
-  if(alphabetPanel.open)effects.push(livePhoto.animate([
+  if(alphabetPanel.open)track(livePhoto,[
     {transform:'rotate(0)',offset:0},{transform:'rotate(0)',offset:.23,easing:'ease-out'},
     {transform:'rotate(-1.1deg)',offset:.64},{transform:'rotate(-1.1deg)'}
-  ],timing));
+  ]);
   // Use the same track for both editors, including the hold after docking.
   function carry(el,start,end){
-    effects.push(el.animate([
+    track(el,[
       {...start,easing:'cubic-bezier(.32,0,.28,1)'},{...end,offset:.6},end
-    ],timing));
+    ]);
   }
   for(const [i,{el,rect:to}] of parts.entries()){
     const from=deskPrint.pieces[i].rect;
     if(!to.width)continue;
     if(!from.width){carry(el,{opacity:0},{opacity:1});continue}
     if(el.classList.contains('photo')){
-      // Move the two crop windows over ONE uniformly scaled source. Both
-      // endpoints match the resting object-fit and the cup stays round.
+      // Keep the viewfinder at its actual display size. Most moves only
+      // need a translation and a uniform scale, with no change to the crop.
       const view=el.querySelector('.viewfinder');
-      const full=preview.width,tall=preview.height,zoom=degrees(preview,'--magnification')||1;
+      const zoom=degrees(view,'--magnification')||1;
       function crop(r){
-        const w=r.width-2,h=r.height-2,k=Math.max(w/full,h/tall),s=k*zoom;
-        const l=(full-w/k)*.56+(w/k-w/s)/2, t=(tall-h/k)*.48+(h/k-h/s)/2;
-        return {
-          transform:'translate3d('+(r.left-to.left-l*s)+'px,'+(r.top-to.top-t*s)+'px,0) scale('+s+')',
-          clipPath:'inset('+t+'px '+(full-l-w/s)+'px '+(tall-t-h/s)+'px '+l+'px)'
-        };
+        const w=r.width-2,h=r.height-2,k=Math.max(w/preview.width,h/preview.height);
+        return {w,h,k,
+          x:(w-preview.width*k)*.56*zoom+w*(1-zoom)/2,
+          y:(h-preview.height*k)*.48*zoom+h*(1-zoom)/2};
       }
-      const size={width:full+'px',height:tall+'px'};
-      effects.push(view.animate([size,size],timing));
-      carry(view,crop(from),crop(to));
+      const a=crop(from),b=crop(to),s=a.k/b.k;
+      const dx=a.x-b.x*s,dy=a.y-b.y*s;
+      const start={transform:shift(from.left-to.left+dx,from.top-to.top+dy,0,s)};
+      const end={transform:shift(0,0)};
+      const reframe=Math.abs(a.w-b.w*s)>.05 || Math.abs(a.h-b.h*s)>.05;
+      view.classList.toggle('reframe',reframe);
+      if(reframe){
+        // The visible rectangle can change aspect ratio. The coffee cannot.
+        start.clipPath='inset('+[-dy/s,b.w+(dx-a.w)/s,b.h+(dy-a.h)/s,-dx/s].join('px ')+'px)';
+        end.clipPath='inset(0px 0px 0px 0px)';
+      }
+      carry(view,start,end);
       continue;
     }
     const x=from.left-to.left+(from.width-to.width)/2;
@@ -2531,7 +2579,7 @@ function movePrint(effects,timing){
     const start={transform:'translate('+x+'px,'+y+'px) scale('+(flip*sx)+','+sy+')'};
     const end={transform:'translate(0,0) scale('+flip+',1)'};
     if(tape){
-      effects.push(el.animate([{...start,opacity:1},{...start,opacity:0,offset:.095},{...start,opacity:0}],timing));
+      track(el,[{...start,opacity:1},{...start,opacity:0,offset:.095},{...start,opacity:0}]);
     }else carry(el,start,end);
   }
 }
@@ -2634,7 +2682,7 @@ function moveWriter(panel,closing,effects){
   track(letterSheet.querySelector('svg'),[
     {transform:'translateX('+(desk.width-slot.width)*.44+'px)',opacity:.83},{opacity:0,offset:.18},{opacity:0}
   ]);
-  movePrint(effects,timing);
+  movePrint(track);
   // The lower edge of the visible page follows the top of the moving roller.
   for(const el of panel.querySelectorAll('.roller,.carriage-scale,.key-deck')){
     track(el,[
@@ -2899,11 +2947,12 @@ function moveFile(panel,closing,effects){
   panel.classList.add('travelling');
   const clock={duration:closing?670:765,
     direction:closing?'reverse':'normal',fill:'both'};
+  // Read the sheet, inserts, and photo before starting any of the tracks.
+  // This avoids flushing a partially animated layout for the next measurement.
+  const tracks=[];
   function track(el,frames){
     if(frames[0].offset>0)frames.unshift({...frames[0],offset:0});
-    const anim=el.animate(frames,clock);
-    effects.push(anim);
-    return anim;
+    return tracks.push({el,frames})-1;
   }
   // Read the resting positions before applying any transforms to ancestors.
   const box=sheet.getBoundingClientRect(),fit=registration(from,box);
@@ -2912,7 +2961,7 @@ function moveFile(panel,closing,effects){
   seatTab(file,from,fit,box,pickup,track);
   seatItem(file,from,fit,box,pickup,track);
   const finish=shift(0,0);
-  const lead=track(sheet,[
+  const mainTrack=track(sheet,[
     {transform:fit.transform,offset:pickup,easing:liftCurve},
     {transform:finish,offset:dock},{transform:finish}
   ]);
@@ -2947,9 +2996,11 @@ function moveFile(panel,closing,effects){
       offset:pickup,easing:liftCurve},
     {...flush,offset:dock},flush
   ]);
-  const unbend=turnCover(lid,shade,box,frontHeight,track);
-  if(letter)movePrint(effects,clock);
+  if(letter)movePrint(track);
   const restoreStack=partStack(panel,file,track);
+  const unbend=turnCover(lid,shade,box,frontHeight,track);
+  for(const {el,frames} of tracks)effects.push(el.animate(frames,clock));
+  const lead=effects[mainTrack];
   return {lead,restore(){unbend();restoreStack?.()}};
 }
 
@@ -2982,6 +3033,8 @@ $('form').addEventListener('animationend',event=>{
 function openPanel(panel) {
   if(panel.open)return;
   $('form').classList.remove('restacking');
+  const withPhoto=panel===letterPanel||panel===alphabetPanel;
+  if(withPhoto)deskPrint=printBounds();
   if(panel!==alphabetPanel){
     const file=files.get(panel);
     folderOrigin=measureFile(file);
@@ -2993,10 +3046,7 @@ function openPanel(panel) {
     file.button.removeAttribute('aria-haspopup');
     file.button.setAttribute('aria-label','Return '+file.name+' to the stack');
   }
-  if(panel===letterPanel||panel===alphabetPanel){
-    deskPrint=printBounds();
-    placePhoto(false,panel===letterPanel?slot:$('writerPhoto'));
-  }
+  if(withPhoto)placePhoto(false,panel===letterPanel?slot:$('writerPhoto'));
   if(panel===alphabetPanel)$('paperSlot').append(letterSheet);
   if(panel===$('qualityPanel'))exposeFilm();
   if(panel===exportPanel && preparedFile)gifStart=performance.now();
@@ -3157,7 +3207,7 @@ function clearExport(){
  $('download').removeAttribute('href');
  $('download').hidden=true;$('status').textContent='';
 }
-function update(){clearExport();rebuild();render(ctx,phase()/TURN*tau);
+function update(){clearExport();rebuild();refreshPreview();
 }
 const alphabetPanel=$('alphabetPanel'), alphabet=$('alphabet');
 const paper=inputs, letterSheet=$('alphabetTitle'), applyLetters=$('applyLetters'), backspace=$('backspace');
@@ -3171,7 +3221,7 @@ function previewLetters(letters){
   draftPending=false;
   if(renderedPair===letters.join('|'))return;
   rebuild(letters);
-  render(ctx,phase()/TURN*tau);
+  refreshPreview();
 }
 function reviseDraft(pair,position,typed=false){
   draft=pair;
@@ -3507,7 +3557,7 @@ $('form').onsubmit=async e=>{
  finally{
   busy=false;
   exportPanel.querySelector('.done span').textContent='Done';
-  controls.forEach(el=>el.disabled=false);bar.hidden=true;render(ctx,phase()/TURN*tau)
+  controls.forEach(el=>el.disabled=false);bar.hidden=true;refreshPreview()
  }
 };
 async function start(){
@@ -3518,7 +3568,7 @@ async function start(){
  original=readPixels(images.surface);under=readPixels(images.under);
  const params=new URLSearchParams(location.search);
  inputs.forEach(el=>{const value=params.get(el.id);if(value&&/^[a-z]$/i.test(value))setLetter(el,value.toUpperCase())});
- rebuild();epoch=performance.now();playing=params.get('paused')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;playbackLabel();render(ctx,0);
+ rebuild();epoch=performance.now();playing=params.get('paused')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;playbackLabel();setUpPreview();refreshPreview();
  [...inputs,$('openTypewriter'),...sliders,$('resetShape'),$('play'),scrub,$('save'),$('reset'),$('openLetters'),$('openQuality')].forEach(el=>el.disabled=false);
  $('loading').hidden=true;requestAnimationFrame(tick);
 }
