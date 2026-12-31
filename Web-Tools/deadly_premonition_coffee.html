@@ -219,7 +219,7 @@ figure {
   background:linear-gradient(114deg,#fffcf1ed,#fff7e6df 64%,#e7d9bcda),var(--paper) center/340px #f6ecd5;
   box-shadow:inset 0 1px #fffdf6,0 1px 0 #ae9979,0 2px 2px #3e271a5c,2px 6px 9px -2px #39261266;
 }
-.photo { position: relative; border: 1px solid #6f5b45; background: #342b25; }
+.photo { position:relative; border:1px solid transparent; }
 canvas { display: block; width: 100%; height: auto; aspect-ratio: 1536 / 867; }
 /* Keep each torn end on the backing, with the crease over the print edge. */
 #livePhoto { --strip:clamp(60px,9vw,106px); }
@@ -1053,7 +1053,6 @@ body {
 #alphabetPanel:not(.travelling) #livePhoto { transform:rotate(-1.1deg); }
 #writerPhoto .print-stock { box-shadow:0 1px 2px #120c08ad,2px 7px 12px -3px #0d0704cc; }
 /* Only reveal extra image area while crossing between unlike crop ratios. */
-:is(#alphabetPanel,#letterPanel).travelling .editor-photo .photo { background:none; border-color:transparent; }
 .travelling #livePhoto .viewfinder.reframe { overflow:visible; }
 :is(#alphabetPanel,#letterPanel).travelling .editor-photo .tape { display:block; opacity:0; }
 @media (forced-colors:active) {
@@ -1676,12 +1675,13 @@ body:has(#qualityPanel[open]) #form #exportFile { visibility:hidden; }
   -webkit-mask:var(--edge) center / 100% 100% no-repeat;
   mask:var(--edge) center / 100% 100% no-repeat;
 }
-#livePhoto .photo::after {
-  content:""; position:absolute; inset:0; pointer-events:none;
-  box-shadow:inset 0 1px 4px #23170f91, inset 0 0 16px #4c2b141a;
+/* Let the border and inner shadow travel with the crop, outside the blur. */
+.photo-finish {
+  position:absolute; inset:0; pointer-events:none; transform-origin:0 0;
+  box-shadow:0 0 0 1px #6f5b45, inset 0 1px 4px #23170f91, inset 0 0 16px #4c2b141a;
   background:linear-gradient(128deg,#fffaec1c,transparent 38%);
 }
-.travelling #livePhoto .photo::after { display:none; }
+.first-frame { position:absolute; inset:0; opacity:0; pointer-events:none; }
 @container print-bay (max-height:310px) or (max-width:275px) {
   #livePhoto { --rim:9px; --ratio:1.1; --footprint:51px; }
   .editor-photo #livePhoto { --clear:11px; }
@@ -1882,6 +1882,7 @@ body:has(#qualityPanel[open]) #form #exportFile { visibility:hidden; }
                 <canvas id="preview" width="1536" height="867" aria-label="Animated preview of the letters in the coffee"></canvas>
               </div></div>
             </div>
+            <div class="photo-finish" aria-hidden="true"></div>
           </div>
           <figcaption>
             <div class="notation"><span>
@@ -2424,12 +2425,13 @@ function setUpPreview(){
  spin.currentTime=offset;
 }
 function phase(){
- if(!playing)return offset;
+ if(!playing||previewHold)return offset;
  return spin?(spin.currentTime??offset)%TURN:(offset+performance.now()-epoch)%TURN;
 }
 // Browsers without animation or masking support still use the canvas renderer.
 function refreshPreview(){
  if(!spin)render(ctx,phase()/TURN*tau);
+ if(previewHold?.fade)paintFirstFrame();
 }
 // Preview one frame at a time. Playing a full-size 375-frame GIF inline can
 // exhaust the browser's image cache, even after the download has finished.
@@ -2444,7 +2446,11 @@ function tick(){
     render(gifContext,frame*1000/(gifFps*TURN)*tau);
    }
   }else if(draftPending)previewLetters(draft);
-  else if(playing){
+  else if(previewHold?.fade){
+   // Follow the same reversible dissolve with the pencil, without rendering.
+   const t=previewHold.fade.effect.getComputedTiming().progress??0;
+   markPosition(offset*(1-ease((t-.12)/.28)));
+  }else if(playing&&!previewHold){
    const time=phase();
    if(!spin)render(ctx,time/TURN*tau);
    markPosition(time);
@@ -2471,6 +2477,8 @@ function markPosition(time){
  scrub.setAttribute('aria-valuetext',(mark/1000)+' of 15 seconds');
 }
 function showPosition(time,play){
+ // A manual seek or tap during a fold takes precedence over auto-resume.
+ if(previewHold)clearPreviewHold();
  offset=time;epoch=performance.now();
  if(playing!==play){playing=play;playbackLabel()}
  if(spin){
@@ -2493,7 +2501,57 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const livePhoto=$('livePhoto'), home=$('photoHome'), slot=$('photoSlot');
 const letterPanel=$('letterPanel'), exportPanel=$('exportPanel');
 
-// Move a single running canvas between the desk, settings, and typewriter.
+// Hold the playback clock while the print travels. The opacity transition
+// uses just two stills and reverses on the same timeline as the folder.
+let previewHold=null, firstFrame=null;
+function paintFirstFrame(){
+ const g=context(firstFrame);
+ if(spin)g.drawImage(surface,0,0);
+ else render(g,0);
+}
+function clearPreviewHold(){
+ previewHold.fade?.cancel();
+ firstFrame?.remove();
+ previewHold=null;
+}
+function holdPreview(panel,closing,lead,effects){
+ if(!playing||previewHold)return;
+ offset=phase();
+ if(spin){spin.pause();spin.currentTime=offset}
+ previewHold={panel,opening:!closing};
+ // Returning to the desk holds the current angle. Only a new opening resets.
+ if(closing||offset===0)return;
+ const target=spin?surface:preview;
+ firstFrame??=make(target.width,target.height);
+ firstFrame.className='first-frame';
+ firstFrame.setAttribute('aria-hidden','true');
+ paintFirstFrame();
+ target.after(firstFrame);
+ previewHold.fade=firstFrame.animate([
+   {opacity:0,offset:0},{opacity:0,offset:.12,easing:'ease-in-out'},
+   {opacity:1,offset:.40},{opacity:1}
+ ],{duration:lead.effect.getTiming().duration,fill:'both'});
+ effects.push(previewHold.fade);
+}
+function settlePreview(panel,closed){
+ if(previewHold?.panel!==panel)return;
+ const reset=previewHold.opening&&!closed;
+ clearPreviewHold();
+ if(reset){
+  offset=0;
+  if(spin)spin.currentTime=0;
+  else render(ctx,0);
+  markPosition(0);
+ }
+ // Behind Quality and Save the live print remains still. The GIF in
+ // the developing Polaroid has its own playback clock.
+ if(!closed&&panel!==letterPanel&&panel!==alphabetPanel){
+  previewHold={panel,opening:false};
+  return;
+ }
+ showPosition(offset,playing);
+}
+// Move a single print between the desk, settings, and typewriter.
 function placePhoto(onDesk,destination=slot) {
   if (onDesk) {
     home.append(livePhoto);
@@ -2521,7 +2579,7 @@ function editorTiming(closing) {
 }
 function movePrint(track){
   const {pieces:parts}=printBounds();
-  // The running photo moves through a modal. Mask its lower edge where the
+  // The print moves through a modal. Mask its lower edge where the
   // ruled paper on the desk covers it, including the reversed landing.
   if(letterPanel.open && deskPrint.edge<window.innerHeight){
     const frame=slot.getBoundingClientRect();
@@ -2568,6 +2626,17 @@ function movePrint(track){
         end.clipPath='inset(0px 0px 0px 0px)';
       }
       carry(view,start,end);
+      // The border stretches with the opening, but the cup stays round.
+      carry(el.querySelector('.photo-finish'),
+        {transform:'translate3d('+(from.left-to.left)+'px,'+(from.top-to.top)+'px,0) scale('+a.w/b.w+','+a.h/b.h+')'},
+        {transform:'translate3d(0,0,0) scale(1,1)'});
+      // Only soften the photograph, leaving the stock and controls sharp.
+      track(view.querySelector('.coffee-lens'),[
+        {filter:'blur(0px)',offset:0,easing:'ease-in-out'},
+        {filter:'blur(3.5px)',offset:.22},
+        {filter:'blur(3.5px)',offset:.30,easing:'ease-in-out'},
+        {filter:'blur(0px)',offset:.60},{filter:'blur(0px)'}
+      ]);
       continue;
     }
     const x=from.left-to.left+(from.width-to.width)/2;
@@ -2603,6 +2672,7 @@ function stopMotion(panel) {
   active?.restore?.();
   motion.delete(panel);
   panel.classList.remove('travelling');
+  if(active)settlePreview(panel,panel.classList.contains('leaving'));
 }
 function settleMotion(panel) {
   if(!motion.has(panel))return;
@@ -2611,6 +2681,7 @@ function settleMotion(panel) {
 }
 function finishClose(panel) {
   stopMotion(panel);
+  settlePreview(panel,true);
   panel.close();
   if (panel===alphabetPanel){
     $('paperHome').append(letterSheet);
@@ -3011,6 +3082,7 @@ function movePanel(panel,closing) {
   }
   const effects=[];
   const {lead,restore}=panel===alphabetPanel?{lead:moveWriter(panel,closing,effects)}:moveFile(panel,closing,effects);
+  holdPreview(panel,closing,lead,effects);
   motion.set(panel,{effects,lead,restore});
   lead.onfinish=()=>{
     if(motion.get(panel)?.lead===lead && lead.playState==='finished')settleMotion(panel);
