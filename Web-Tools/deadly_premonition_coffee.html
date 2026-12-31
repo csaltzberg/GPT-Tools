@@ -2503,9 +2503,11 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const livePhoto=$('livePhoto'), home=$('photoHome'), slot=$('photoSlot');
 const letterPanel=$('letterPanel'), exportPanel=$('exportPanel');
 
-// Keep the keyboard aligned to one angle, independent of the desk clock.
-const EDIT_FRAME=10000;
-let writerReturn=null, restack=null, previewHold=null, still=null;
+// Both editors start at the same angle. Their playback controls are
+// independent of the desk, and slider or letter changes keep the current angle.
+const EDIT_FRAME=12000;
+function isEditor(panel){return panel===letterPanel||panel===alphabetPanel}
+let deskPlayback=null, restack=null, previewHold=null, still=null;
 function paintStill(){
  const g=context(still);
  if(spin){
@@ -2520,9 +2522,9 @@ function clearPreviewHold(){
  previewHold=null;
 }
 function holdPreview(panel,closing,lead,effects){
- const writer=panel===alphabetPanel;
- if(previewHold||(!playing&&!writer))return;
- const target=writer?(closing?writerReturn.time:EDIT_FRAME):0;
+ const editing=isEditor(panel);
+ if(previewHold||(!playing&&!editing))return;
+ const target=editing?(closing?deskPlayback.time:EDIT_FRAME):0;
  offset=phase();
  if(spin){spin.pause();spin.currentTime=offset}
  // The lens runs backwards on return. Center each dissolve on peak blur.
@@ -2542,23 +2544,25 @@ function holdPreview(panel,closing,lead,effects){
  effects.push(previewHold.fade);
 }
 function settlePreview(panel,closed){
- if(panel===alphabetPanel){
+ if(isEditor(panel)){
   if(!closed){
-   showPosition(EDIT_FRAME,false);
+   // A manual seek or play during opening already released the hold.
+   if(previewHold?.panel===panel)showPosition(EDIT_FRAME,false);
    return;
   }
-  const {time,play}=writerReturn;
-  writerReturn=null;
-  showPosition(time,false);
-  if(!reduceMotion.matches&&$('form').getAnimations)restackFolders(play);
-  else if(play)showPosition(time,true);
+  const {time,play}=deskPlayback;
+  deskPlayback=null;
+  if(panel===alphabetPanel&&!reduceMotion.matches&&$('form').getAnimations){
+   showPosition(time,false);
+   restackFolders(play);
+  }else showPosition(time,play);
   return;
  }
  if(previewHold?.panel!==panel)return;
  clearPreviewHold();
  // Quality and Save keep the desk print still behind the folder.
  // The developing Polaroid has its own clock.
- if(!closed&&panel!==letterPanel){
+ if(!closed){
   offset=0;
   if(spin)spin.currentTime=0;
   else render(ctx,0);
@@ -2725,7 +2729,7 @@ function finishClose(panel) {
     openTypewriter.disabled=false;
     openedFrom.focus({preventScroll:true});
   }
-  if (panel===letterPanel||panel===alphabetPanel) {
+  if (isEditor(panel)) {
     placePhoto(true);
     deskPrint=null;
   }
@@ -3112,7 +3116,7 @@ function moveFile(panel,closing,effects){
 function movePanel(panel,closing) {
   if(reduceMotion.matches || !panel.animate) {
     if(closing)finishClose(panel);
-    else if(panel===alphabetPanel)settlePreview(panel,false);
+    else if(isEditor(panel))showPosition(EDIT_FRAME,false);
     return;
   }
   const effects=[];
@@ -3137,9 +3141,11 @@ function exposeFilm(){
 function openPanel(panel) {
   if(panel.open)return;
   finishRestack();
-  if(panel===alphabetPanel)writerReturn={time:playing?0:phase(),play:playing};
-  const withPhoto=panel===letterPanel||panel===alphabetPanel;
-  if(withPhoto)deskPrint=printBounds();
+  const withPhoto=isEditor(panel);
+  if(withPhoto){
+    deskPlayback={time:playing?0:phase(),play:playing};
+    deskPrint=printBounds();
+  }
   if(panel!==alphabetPanel){
     const file=files.get(panel);
     folderOrigin=measureFile(file);
@@ -3176,7 +3182,7 @@ function closePanel(panel) {
   if(!reduceMotion.matches && active && active.lead.playState!=='idle'){
     if(!active.lead.effect.getComputedTiming().progress)return finishClose(panel);
     if(previewHold?.fade?.effect.getComputedTiming().progress>=.4){
-      offset=panel===alphabetPanel?writerReturn.time:0;
+      offset=isEditor(panel)?deskPlayback.time:0;
       if(spin)spin.currentTime=offset;
       else render(ctx,offset/TURN*tau);
     }
@@ -3186,7 +3192,7 @@ function closePanel(panel) {
   stopMotion(panel);
   // Measure the landing positions again after rotation or a font change.
   if(!reduceMotion.matches){
-    const withPhoto=panel===letterPanel||panel===alphabetPanel;
+    const withPhoto=isEditor(panel);
     if(withPhoto)placePhoto(true);
     if(panel!==alphabetPanel){
       const file=files.get(panel);
