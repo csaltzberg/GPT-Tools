@@ -2431,7 +2431,7 @@ function phase(){
 // Browsers without animation or masking support still use the canvas renderer.
 function refreshPreview(){
  if(!spin)render(ctx,phase()/TURN*tau);
- if(previewHold?.fade)paintFirstFrame();
+ if(previewHold?.fade)paintStill();
 }
 // Preview one frame at a time. Playing a full-size 375-frame GIF inline can
 // exhaust the browser's image cache, even after the download has finished.
@@ -2449,7 +2449,8 @@ function tick(){
   else if(previewHold?.fade){
    // Follow the same reversible dissolve with the pencil, without rendering.
    const t=previewHold.fade.effect.getComputedTiming().progress??0;
-   markPosition(offset*(1-ease((t-.12)/.28)));
+   const {target,start}=previewHold;
+   markPosition(offset+(target-offset)*ease((t-start)/.28));
   }else if(playing&&!previewHold){
    const time=phase();
    if(!spin)render(ctx,time/TURN*tau);
@@ -2478,6 +2479,7 @@ function markPosition(time){
 }
 function showPosition(time,play){
  // A manual seek or tap during a fold takes precedence over auto-resume.
+ if(restack)restack.resume=false;
  if(previewHold)clearPreviewHold();
  offset=time;epoch=performance.now();
  if(playing!==play){playing=play;playbackLabel()}
@@ -2501,55 +2503,86 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const livePhoto=$('livePhoto'), home=$('photoHome'), slot=$('photoSlot');
 const letterPanel=$('letterPanel'), exportPanel=$('exportPanel');
 
-// Hold the playback clock while the print travels. The opacity transition
-// uses just two stills and reverses on the same timeline as the folder.
-let previewHold=null, firstFrame=null;
-function paintFirstFrame(){
- const g=context(firstFrame);
- if(spin)g.drawImage(surface,0,0);
- else render(g,0);
+// Keep the keyboard aligned to one angle, independent of the desk clock.
+const EDIT_FRAME=10000;
+let writerReturn=null, restack=null, previewHold=null, still=null;
+function paintStill(){
+ const g=context(still);
+ if(spin){
+  // Use the same CSS rotation and stationary rim as the live surface.
+  g.drawImage(surface,0,0);
+  still.style.transform='rotate('+(previewHold.target/TURN)+'turn)';
+ }else render(g,previewHold.target/TURN*tau);
 }
 function clearPreviewHold(){
  previewHold.fade?.cancel();
- firstFrame?.remove();
+ still?.remove();
  previewHold=null;
 }
 function holdPreview(panel,closing,lead,effects){
- if(!playing||previewHold)return;
+ const writer=panel===alphabetPanel;
+ if(previewHold||(!playing&&!writer))return;
+ const target=writer?(closing?writerReturn.time:EDIT_FRAME):0;
  offset=phase();
  if(spin){spin.pause();spin.currentTime=offset}
- previewHold={panel,opening:!closing};
- // Returning to the desk holds the current angle. Only a new opening resets.
- if(closing||offset===0)return;
- const target=spin?surface:preview;
- firstFrame??=make(target.width,target.height);
- firstFrame.className='first-frame';
- firstFrame.setAttribute('aria-hidden','true');
- paintFirstFrame();
- target.after(firstFrame);
- previewHold.fade=firstFrame.animate([
-   {opacity:0,offset:0},{opacity:0,offset:.12,easing:'ease-in-out'},
-   {opacity:1,offset:.40},{opacity:1}
+ // The lens runs backwards on return. Center each dissolve on peak blur.
+ const start=closing?.60:.12;
+ previewHold={panel,target,start};
+ if(offset===target)return;
+ const source=spin?surface:preview;
+ still??=make(source.width,source.height);
+ still.className='first-frame';
+ still.setAttribute('aria-hidden','true');
+ paintStill();
+ source.after(still);
+ previewHold.fade=still.animate([
+   {opacity:0,offset:0},{opacity:0,offset:start,easing:'ease-in-out'},
+   {opacity:1,offset:start+.28},{opacity:1}
  ],{duration:lead.effect.getTiming().duration,fill:'both'});
  effects.push(previewHold.fade);
 }
 function settlePreview(panel,closed){
+ if(panel===alphabetPanel){
+  if(!closed){
+   showPosition(EDIT_FRAME,false);
+   return;
+  }
+  const {time,play}=writerReturn;
+  writerReturn=null;
+  showPosition(time,false);
+  if(!reduceMotion.matches&&$('form').getAnimations)restackFolders(play);
+  else if(play)showPosition(time,true);
+  return;
+ }
  if(previewHold?.panel!==panel)return;
- const reset=previewHold.opening&&!closed;
  clearPreviewHold();
- if(reset){
+ // Quality and Save keep the desk print still behind the folder.
+ // The developing Polaroid has its own clock.
+ if(!closed&&panel!==letterPanel){
   offset=0;
   if(spin)spin.currentTime=0;
   else render(ctx,0);
   markPosition(0);
- }
- // Behind Quality and Save the live print remains still. The GIF in
- // the developing Polaroid has its own playback clock.
- if(!closed&&panel!==letterPanel&&panel!==alphabetPanel){
-  previewHold={panel,opening:false};
-  return;
- }
- showPosition(offset,playing);
+  previewHold={panel};
+ }else showPosition(0,playing);
+}
+// Wait for every staggered tab. A new menu, a cancelled animation, or a
+// manual seek can supersede the return before the last tab has landed.
+function finishRestack(){
+ if(!restack)return;
+ const {resume}=restack;
+ restack=null;
+ $('form').classList.remove('restacking');
+ if(resume)showPosition(0,true);
+}
+function restackFolders(resume){
+ const form=$('form'), pending={resume};
+ restack=pending;
+ form.classList.add('restacking');
+ const tabs=form.getAnimations({subtree:true}).filter(a=>a.animationName==='refile');
+ Promise.allSettled(tabs.map(a=>a.finished)).then(()=>{
+  if(restack===pending)finishRestack();
+ });
 }
 // Move a single print between the desk, settings, and typewriter.
 function placePhoto(onDesk,destination=slot) {
@@ -2577,6 +2610,12 @@ function printBounds(){
 function editorTiming(closing) {
   return {duration:closing?790:930,direction:closing?'reverse':'normal',fill:'both'};
 }
+const focusFrames=[
+  {filter:'blur(0px)',offset:0,easing:'ease-in-out'},
+  {filter:'blur(3.5px)',offset:.22},
+  {filter:'blur(3.5px)',offset:.30,easing:'ease-in-out'},
+  {filter:'blur(0px)',offset:.60},{filter:'blur(0px)'}
+];
 function movePrint(track){
   const {pieces:parts}=printBounds();
   // The print moves through a modal. Mask its lower edge where the
@@ -2631,12 +2670,7 @@ function movePrint(track){
         {transform:'translate3d('+(from.left-to.left)+'px,'+(from.top-to.top)+'px,0) scale('+a.w/b.w+','+a.h/b.h+')'},
         {transform:'translate3d(0,0,0) scale(1,1)'});
       // Only soften the photograph, leaving the stock and controls sharp.
-      track(view.querySelector('.coffee-lens'),[
-        {filter:'blur(0px)',offset:0,easing:'ease-in-out'},
-        {filter:'blur(3.5px)',offset:.22},
-        {filter:'blur(3.5px)',offset:.30,easing:'ease-in-out'},
-        {filter:'blur(0px)',offset:.60},{filter:'blur(0px)'}
-      ]);
+      track(view.querySelector('.coffee-lens'),focusFrames);
       continue;
     }
     const x=from.left-to.left+(from.width-to.width)/2;
@@ -2662,7 +2696,7 @@ window.addEventListener('resize',()=>{
 });
 reduceMotion.addEventListener?.('change',()=>{
   if(!reduceMotion.matches)return;
-  $('form').classList.remove('restacking');
+  finishRestack();
   for(const panel of document.querySelectorAll('dialog'))settleMotion(panel);
 });
 const motion=new WeakMap();
@@ -2672,7 +2706,7 @@ function stopMotion(panel) {
   active?.restore?.();
   motion.delete(panel);
   panel.classList.remove('travelling');
-  if(active)settlePreview(panel,panel.classList.contains('leaving'));
+  if(active&&!panel.classList.contains('leaving'))settlePreview(panel,false);
 }
 function settleMotion(panel) {
   if(!motion.has(panel))return;
@@ -2681,7 +2715,6 @@ function settleMotion(panel) {
 }
 function finishClose(panel) {
   stopMotion(panel);
-  settlePreview(panel,true);
   panel.close();
   if (panel===alphabetPanel){
     $('paperHome').append(letterSheet);
@@ -2690,7 +2723,6 @@ function finishClose(panel) {
       button.setAttribute('aria-haspopup','dialog');
     });
     openTypewriter.disabled=false;
-    if(!reduceMotion.matches)$('form').classList.add('restacking');
     openedFrom.focus({preventScroll:true});
   }
   if (panel===letterPanel||panel===alphabetPanel) {
@@ -2710,6 +2742,7 @@ function finishClose(panel) {
     button.focus({preventScroll:true});
   }
   panel.classList.remove('leaving');
+  settlePreview(panel,true);
 }
 // Pick up the same sheet from under the tabs. The ink rides at the top of
 // the page, independent of the paper scale. All tracks reverse together.
@@ -3068,6 +3101,7 @@ function moveFile(panel,closing,effects){
     {...flush,offset:dock},flush
   ]);
   if(letter)movePrint(track);
+  else track(livePhoto.querySelector('.coffee-lens'),focusFrames);
   const restoreStack=partStack(panel,file,track);
   const unbend=turnCover(lid,shade,box,frontHeight,track);
   for(const {el,frames} of tracks)effects.push(el.animate(frames,clock));
@@ -3077,7 +3111,8 @@ function moveFile(panel,closing,effects){
 
 function movePanel(panel,closing) {
   if(reduceMotion.matches || !panel.animate) {
-    if(closing) finishClose(panel);
+    if(closing)finishClose(panel);
+    else if(panel===alphabetPanel)settlePreview(panel,false);
     return;
   }
   const effects=[];
@@ -3099,12 +3134,10 @@ function exposeFilm(){
     context(still).drawImage(frame,79,6,146,146,0,0,160,160);
   });
 }
-$('form').addEventListener('animationend',event=>{
-  if(event.animationName==='refile' && event.target===$('save'))$('form').classList.remove('restacking');
-});
 function openPanel(panel) {
   if(panel.open)return;
-  $('form').classList.remove('restacking');
+  finishRestack();
+  if(panel===alphabetPanel)writerReturn={time:playing?0:phase(),play:playing};
   const withPhoto=panel===letterPanel||panel===alphabetPanel;
   if(withPhoto)deskPrint=printBounds();
   if(panel!==alphabetPanel){
@@ -3142,6 +3175,11 @@ function closePanel(panel) {
   const active=motion.get(panel);
   if(!reduceMotion.matches && active && active.lead.playState!=='idle'){
     if(!active.lead.effect.getComputedTiming().progress)return finishClose(panel);
+    if(previewHold?.fade?.effect.getComputedTiming().progress>=.4){
+      offset=panel===alphabetPanel?writerReturn.time:0;
+      if(spin)spin.currentTime=offset;
+      else render(ctx,offset/TURN*tau);
+    }
     for(const effect of active.effects)effect.reverse();
     return;
   }
