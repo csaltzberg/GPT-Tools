@@ -722,10 +722,10 @@ dialog.leaving { pointer-events:none; }
   transform:rotate(1.75deg); transform-origin:65% 0;
 }
 #paperHome #slipStock { bottom:-90px; }
-#alphabetPanel.travelling #slipStock {
+#paperSlot #slipStock {
   bottom:auto; width:100%; aspect-ratio:17/22; transform-origin:50% 0;
 }
-#paperHome #slipStock::after, #alphabetPanel.travelling #slipStock::after {
+#paperHome #slipStock::after, #paperSlot #slipStock::after {
   content:""; position:absolute; inset:0; opacity:.6;
   background:
     var(--bough) right top / 38% auto no-repeat,
@@ -1468,7 +1468,7 @@ body {
   .carriage { height:36px; }
   #alphabetTitle { padding:0; font-size:1.45rem; }
   .carriage-scale { display:none; }
-  #paperSlot #alphabetTitle { clip-path:none; }
+  #paperSlot #alphabetTitle { clip-path:inset(-6px -6px 0); }
   .typewriter { --pitch:clamp(28px,calc(var(--room) / 4 - 29px),43px); }
 }
 @media (max-width:459px) and (max-height:500px), (max-width:559px) and (max-height:550px) and (orientation:portrait) {
@@ -1884,6 +1884,22 @@ body:has(#qualityPanel[open]) #form #exportFile { visibility:hidden; }
     .notation::before { top:22px; }
   }
 }
+#haptics {
+  flex:0 0 44px; height:44px; margin-right:auto; padding:9px; background:transparent;
+  border:0; color:#f2d9ae; cursor:pointer;
+}
+#haptics svg { width:26px; height:26px; display:block; }
+#haptics[aria-pressed="false"] .waves, #haptics[aria-pressed="true"] .quiet { display:none; }
+#haptics:active { color:#fff4dc; }
+@media (max-width:315px) {
+  #letterPanel .actions:has(#haptics:not([hidden])) { gap:2px; }
+}
+#motionReport {
+  position:fixed; top:max(6px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+  pointer-events:none; z-index:20; padding:6px 12px; border:1px solid #b59e71;
+  color:#fff6e0; background:#11231ff2; text-align:center; white-space:pre-line;
+  font:700 13px/1.4 var(--mono); box-shadow:0 2px 6px #0006;
+}
 </style>
 </head>
 <body>
@@ -2131,6 +2147,13 @@ body:has(#qualityPanel[open]) #form #exportFile { visibility:hidden; }
               </div>
           <div class="actions">
             <button class="reset" id="resetShape" type="button" disabled>Reset sliders</button>
+            <button id="haptics" type="button" aria-label="Haptic feedback" aria-pressed="false" hidden>
+              <svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+                <rect x="9" y="5" width="10" height="18" rx="2"/><path d="M13 20h2"/>
+                <path class="waves" d="M5.7 9.5Q3.4 14 5.7 18.5M22.3 9.5Q24.6 14 22.3 18.5M2.8 7Q-.8 14 2.8 21M25.2 7Q28.8 14 25.2 21"/>
+                <path class="quiet" d="M4 24L24 4" stroke-width="2.6"/>
+              </svg>
+            </button>
             <button type="button" class="done"><span>Done</span></button>
           </div>
       </div>
@@ -2464,8 +2487,16 @@ function applyAdjustments(){
  }
  g.putImageData(img,0,0);
 }
-function sliderChange(){
+function sliderChange(event){
  sliders.forEach((el,i)=>{
+  // Only the neutral mark or an end stop produces a tick. The output still
+  // holds the previous reading, so rapid drags can pass over the center.
+  if(el===event?.target){
+   const prev=parseFloat($(el.id+'Value').value), value=el.valueAsNumber;
+   const center=Number(el.defaultValue);
+   if(prev!==value && (value===Number(el.min)||value===Number(el.max)||
+      (prev<center&&value>=center)||(prev>center&&value<=center)))pulse('detent');
+  }
   const text=el.value+(i?'°':'%');$(el.id+'Value').value=text;el.setAttribute('aria-valuetext',text);
  });
  clearExport();
@@ -2474,7 +2505,7 @@ function sliderChange(){
  });
 }
 sliders.forEach(el=>el.addEventListener('input',sliderChange));
-$('resetShape').onclick=()=>{sliders.forEach(el=>el.value=el.defaultValue);sliderChange()};
+$('resetShape').onclick=()=>{sliders.forEach(el=>el.value=el.defaultValue);sliderChange();pulse('click')};
 function render(target,angle){
  const p=context(patch);p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,N,N);
  p.save();p.translate(N/2,N/2);p.rotate(angle);p.drawImage(surface,-N/2,-N/2);p.restore();
@@ -2518,26 +2549,34 @@ function refreshPreview(){
 const gifContext=context($('gifImage'));
 let gifStart=0, gifFrame=-1, gifFps=20;
 function tick(){
- if(!busy&&!document.hidden){
-  if(exportPanel.open&&preparedFile){
-   const frame=reduceMotion.matches?0:Math.floor((performance.now()-gifStart)%TURN*gifFps/1000);
-   if(frame!==gifFrame){
-    gifFrame=frame;
-    render(gifContext,frame*1000/(gifFps*TURN)*tau);
-   }
-  }else if(draftPending)previewLetters(draft);
-  else if(previewHold?.fade){
-   // Follow the same reversible dissolve with the pencil, without rendering.
+ if(!document.hidden){
+  if(!busy && draftPending)previewLetters(draft);
+  if(previewHold?.fade){
+   // Even while the encoder is waiting for its folder, follow the
+   // reversible dissolve with the pencil without redrawing the cup.
    const t=previewHold.fade.effect.getComputedTiming().progress??0;
    const {target,start}=previewHold;
    markPosition(offset+(target-offset)*ease((t-start)/.28));
-  }else if(playing&&!previewHold){
+  }else if(!busy && exportPanel.open && preparedFile){
+   // Carry the finished print on its last displayed frame. Repainting it
+   // while the six sections of the cover turn can miss a display frame.
+   if(!motion.has(exportPanel)){
+    const frame=reduceMotion.matches?0:Math.floor((performance.now()-gifStart)%TURN*gifFps/1000);
+    if(frame!==gifFrame){
+     gifFrame=frame;
+     render(gifContext,frame*1000/(gifFps*TURN)*tau);
+    }
+   }
+  }else if(!busy&&playing&&!previewHold){
    const time=phase();
    if(!spin)render(ctx,time/TURN*tau);
    markPosition(time);
   }
  }
  requestAnimationFrame(tick);
+}
+function resumePrint(){
+ gifStart=performance.now()-Math.max(0,gifFrame)*1000/gifFps;
 }
 function playbackLabel(){
  const key=$('play');
@@ -2569,7 +2608,7 @@ function showPosition(time,play){
  }else render(ctx,time/TURN*tau);
  markPosition(time);
 }
-$('play').onclick=()=>showPosition(phase(),!playing);
+$('play').onclick=()=>{showPosition(phase(),!playing);pulse('click')};
 // A tap on the seed recalls the editing angle. Leave all motion to the
 // native range, including drags starting on or passing through the seed.
 let seedTap=null;
@@ -2591,19 +2630,56 @@ scrub.addEventListener('pointermove',e=>{
 scrub.addEventListener('pointercancel',()=>{seedTap=null});
 scrub.addEventListener('pointerup',e=>{
  if(!seedTap||seedTap.id!==e.pointerId)return;
- if(!movedFromSeed(e))showPosition(EDIT_FRAME,false);
+ if(!movedFromSeed(e)){showPosition(EDIT_FRAME,false);pulse('seed')}
  seedTap=null;
 });
 scrub.oninput=()=>showPosition(scrub.valueAsNumber,false);
 scrub.addEventListener('keydown',e=>{
  if(e.key==='Enter'){
-  e.preventDefault();e.stopPropagation();showPosition(EDIT_FRAME,false);return;
+  e.preventDefault();e.stopPropagation();showPosition(EDIT_FRAME,false);pulse('seed');return;
  }
  // Inside the typewriter, keep slider navigation separate from the carriage.
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(e.key))e.stopPropagation();
 });
 let preparedFile=null,localFileURL='';
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+// Short, intentional contact cues. Browsers accept pulse and pause lengths
+// in milliseconds. No vibration loop or timers are tied to the animation.
+const hapticKey='greenvale.coffee.haptics', hapticButton=$('haptics');
+const tactile=typeof window.navigator?.vibrate==='function' &&
+ (navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches);
+const cues={lift:8,land:14,carriage:[8,34,13],key:8,erase:12,click:6,detent:5,seed:10,ready:[12,54,20]};
+let hapticChoice=null, lastDetent=-Infinity;
+function hapticsOn(){return hapticChoice??!reduceMotion.matches}
+function pulse(kind){
+ if(!tactile||!hapticsOn()||document.hidden||navigator.userActivation?.hasBeenActive===false)return;
+ if(kind==='detent'){
+  const now=performance.now();
+  if(now-lastDetent<100)return;
+  lastDetent=now;
+ }
+ try{navigator.vibrate(cues[kind])}catch{} // System or browser settings may block vibration.
+}
+function updateHapticButton(){
+ hapticButton.setAttribute('aria-pressed',String(hapticsOn()));
+ hapticButton.title=hapticsOn()?'Turn off haptic feedback':'Turn on haptic feedback';
+}
+if(tactile){
+ try{
+  const saved=localStorage.getItem(hapticKey);
+  if(saved==='on'||saved==='off')hapticChoice=saved==='on';
+ }catch{}
+ hapticButton.hidden=false;
+ updateHapticButton();
+ hapticButton.onclick=()=>{
+  hapticChoice=!hapticsOn();
+  try{localStorage.setItem(hapticKey,hapticChoice?'on':'off')}catch{}
+  updateHapticButton();
+  if(hapticChoice)pulse('key');
+  else try{navigator.vibrate(0)}catch{}
+ };
+ reduceMotion.addEventListener?.('change',updateHapticButton);
+}
 const livePhoto=$('livePhoto'), home=$('photoHome'), slot=$('photoSlot');
 const letterPanel=$('letterPanel'), exportPanel=$('exportPanel');
 
@@ -2633,7 +2709,7 @@ function holdPreview(panel,closing,lead,effects){
  if(spin){spin.pause();spin.currentTime=offset}
  // The lens runs backwards on return. Center each dissolve on peak blur.
  const start=closing?.60:.12;
- previewHold={panel,target,start};
+ previewHold={panel,target,start,closing};
  if(offset===target)return;
  const source=spin?surface:preview;
  still??=make(source.width,source.height);
@@ -2651,10 +2727,16 @@ function settlePreview(panel,closed){
  if(isEditor(panel)){
   if(!closed){
    // A manual seek or play during opening already released the hold.
-   if(previewHold?.panel===panel)showPosition(EDIT_FRAME,false);
+   if(previewHold?.panel===panel){
+    if(previewHold.closing)showPosition(offset,playing);
+    else showPosition(EDIT_FRAME,false);
+   }
    return;
   }
-  const {time,play}=deskPlayback;
+  // If pickup was reversed before the dissolve finished, the desk still
+  // shows the frozen source. Resume there instead of flashing frame zero.
+  const time=previewHold?.panel===panel&&!previewHold.closing?offset:deskPlayback.time;
+  const play=deskPlayback.play;
   deskPlayback=null;
   if(panel===alphabetPanel&&!reduceMotion.matches&&$('form').getAnimations){
    showPosition(time,false);
@@ -2672,7 +2754,7 @@ function settlePreview(panel,closed){
   else render(ctx,0);
   markPosition(0);
   previewHold={panel};
- }else showPosition(0,playing);
+ }else showPosition(offset,playing);
 }
 // Wait for every staggered tab. A new menu, a cancelled animation, or a
 // manual seek can supersede the return before the last tab has landed.
@@ -2681,7 +2763,7 @@ function finishRestack(){
  const {resume}=restack;
  restack=null;
  $('form').classList.remove('restacking');
- if(resume)showPosition(0,true);
+ if(resume)showPosition(phase(),true);
 }
 function restackFolders(resume){
  const form=$('form'), pending={resume};
@@ -2814,7 +2896,10 @@ function stopMotion(panel) {
   active?.restore?.();
   motion.delete(panel);
   panel.classList.remove('travelling');
-  if(active&&!panel.classList.contains('leaving'))settlePreview(panel,false);
+  if(active&&!panel.classList.contains('leaving')){
+    if(panel===exportPanel&&preparedFile)resumePrint();
+    settlePreview(panel,false);
+  }
 }
 function settleMotion(panel) {
   if(!motion.has(panel))return;
@@ -2846,20 +2931,28 @@ function finishClose(panel) {
     button.setAttribute('aria-haspopup','dialog');
     button.setAttribute('aria-controls',panel.id);
     folderOrigin=null;
-    if(panel===exportPanel)gifFrame=-1;
     button.focus({preventScroll:true});
   }
   panel.classList.remove('leaving');
   settlePreview(panel,true);
+  pulse('land');
 }
 // Pick up the same sheet from under the tabs. The ink rides at the top of
 // the page, independent of the paper scale. All tracks reverse together.
+function inkBounds(){
+  // The desk and the carriage use different font sizes, button widths and
+  // icon baselines. Read their actual centers before moving the paper.
+  return [...letterSheet.querySelectorAll('span'),letterSheet.querySelector('svg')].map(el=>{
+    const r=el.getBoundingClientRect();
+    return {el,x:r.left+r.width/2,y:r.top+r.height/2,font:parseFloat(getComputedStyle(el).fontSize)||1};
+  });
+}
 function moveWriter(panel,closing,effects){
   panel.classList.add('travelling');
   const desk=$('paperHome').getBoundingClientRect(), slot=$('paperSlot').getBoundingClientRect();
   const h=slot.height, dx=desk.left-slot.left+(desk.width-slot.width)/2;
-  const dy=desk.top-slot.top, lip=h<=38?0:14;
-  const ink=$('first').getBoundingClientRect(), bias=slot.top+(desk.height+degrees($('paperHome'),'--under')-7)/2-ink.top-ink.height/2;
+  const dy=desk.top-slot.top, lip=window.innerHeight<=310?0:14;
+  const ink=inkBounds();
   const timing=editorTiming(closing);
   const glide='cubic-bezier(.32,0,.28,1)', feed='cubic-bezier(.4,0,.45,1)', roll='cubic-bezier(.22,.58,.3,1)';
   const dock=.32, behind=.715, front=.735;
@@ -2888,12 +2981,20 @@ function moveWriter(panel,closing,effects){
     {transform:'scale('+page/length+')',offset:dock,easing:feed},
     {transform:'scale(1)',offset:behind},{transform:'scale(1)'}
   ]);
-  for(const mark of letterSheet.querySelectorAll('span'))track(mark,[
-    {transform:'translate(var(--ink-shift),'+bias+'px) scale(1.1)',easing:glide},{transform:'none',offset:dock},{transform:'none'}
-  ]);
-  track(letterSheet.querySelector('svg'),[
-    {transform:'translateX('+(desk.width-slot.width)*.44+'px)',opacity:.83},{opacity:0,offset:.18},{opacity:0}
-  ]);
+  for(const [i,mark] of ink.entries()){
+    const from=deskPrint.ink[i];
+    const delta=(from.x-mark.x-dx)+'px '+(from.y-mark.y-dy)+'px';
+    if(i===ink.length-1){
+      // Translate in paper coordinates, independently of the printed tilt.
+      track(mark.el,[{translate:delta,opacity:.83},{translate:'0px 0px',opacity:0,offset:.18},{opacity:0}]);
+    }else{
+      const scale=1.1*from.font/mark.font;
+      track(mark.el,[
+        {translate:delta,scale:String(scale),easing:glide},
+        {translate:'0px 0px',scale:'1',offset:dock},{translate:'0px 0px',scale:'1'}
+      ]);
+    }
+  }
   movePrint(track);
   // The lower edge of the visible page follows the top of the moving roller.
   for(const el of panel.querySelectorAll('.roller,.carriage-scale,.key-deck')){
@@ -3242,13 +3343,53 @@ function exposeFilm(){
     context(still).drawImage(frame,79,6,146,146,0,0,160,160);
   });
 }
+// ?timing=1 samples display callback gaps locally. No timings leave the phone.
+// Measure the initial work and the last two frames after all the tabs land.
+let frameCheck=null;
+function makeFrameCheck(){
+ const report=document.createElement('div');
+ report.id='motionReport';
+ report.hidden=true;
+ document.body.append(report);
+ let seq=0, previous, timeout;
+ return (panel,closing)=>{
+  const run=++seq;
+  clearTimeout(timeout);
+  report.hidden=true;
+  if(!closing)previous=null;
+  if(reduceMotion.matches||!panel.animate||document.hidden)return;
+  let last=performance.now(), peak=0, after=0;
+  const w=innerWidth,h=innerHeight;
+  function sample(){
+   if(run!==seq||document.hidden||w!==innerWidth||h!==innerHeight)return;
+   const now=performance.now();
+   peak=Math.max(peak,now-last);
+   last=now;
+   if(motion.has(panel)||restack||++after<2){
+    requestAnimationFrame(sample);
+    return;
+   }
+   if(panel.open===closing)return;
+   if(!closing){previous={panel,peak};return}
+   const name=panel===alphabetPanel?'Typewriter':files.get(panel).name;
+   const open=previous?.panel===panel?'Open '+Math.round(previous.peak)+' ms · ':'';
+   report.textContent=name+' · longest frame gap\n'+open+'Close '+Math.round(peak)+' ms';
+   report.hidden=false;
+   timeout=setTimeout(()=>{report.hidden=true},7000);
+  }
+  requestAnimationFrame(sample);
+ };
+}
 function openPanel(panel) {
   if(panel.open)return;
+  frameCheck?.(panel,false);
+  pulse(panel===alphabetPanel?'carriage':'lift');
   finishRestack();
   const withPhoto=isEditor(panel);
   if(withPhoto){
     deskPlayback={time:playing?0:phase(),play:playing};
     deskPrint=printBounds();
+    if(panel===alphabetPanel)deskPrint.ink=inkBounds();
   }
   if(panel!==alphabetPanel){
     const file=files.get(panel);
@@ -3264,13 +3405,14 @@ function openPanel(panel) {
   if(withPhoto)placePhoto(false,panel===letterPanel?slot:$('writerPhoto'));
   if(panel===alphabetPanel)$('paperSlot').append(letterSheet);
   if(panel===$('qualityPanel'))exposeFilm();
-  if(panel===exportPanel && preparedFile)gifStart=performance.now();
+  if(panel===exportPanel && preparedFile)resumePrint();
   panel.showModal();
   panel.scrollTop=0;
   movePanel(panel,false);
 }
 function closePanel(panel) {
   if(!panel.open||panel.classList.contains('leaving'))return;
+  frameCheck?.(panel,true);
   panel.classList.add('leaving');
   if(panel===alphabetPanel){
     // Done, × and outside taps commit first. Escape restores the saved pair.
@@ -3285,7 +3427,7 @@ function closePanel(panel) {
   const active=motion.get(panel);
   if(!reduceMotion.matches && active && active.lead.playState!=='idle'){
     if(!active.lead.effect.getComputedTiming().progress)return finishClose(panel);
-    if(previewHold?.fade?.effect.getComputedTiming().progress>=.4){
+    if(!previewHold?.closing && previewHold?.fade?.effect.getComputedTiming().progress>=.4){
       offset=isEditor(panel)?deskPlayback.time:0;
       if(spin)spin.currentTime=offset;
       else render(ctx,offset/TURN*tau);
@@ -3298,6 +3440,7 @@ function closePanel(panel) {
   if(!reduceMotion.matches){
     const withPhoto=isEditor(panel);
     if(withPhoto)placePhoto(true);
+    if(panel===alphabetPanel)$('paperHome').append(letterSheet);
     if(panel!==alphabetPanel){
       const file=files.get(panel);
       file.place.append(file.button);
@@ -3306,6 +3449,10 @@ function closePanel(panel) {
     }
     if(withPhoto){
       deskPrint=printBounds();
+      if(panel===alphabetPanel){
+        deskPrint.ink=inkBounds();
+        $('paperSlot').append(letterSheet);
+      }
       placePhoto(false,panel===letterPanel?slot:$('writerPhoto'));
     }
   }
@@ -3315,7 +3462,9 @@ function toggleFolder(panel){
   const active=motion.get(panel);
   if(!panel.classList.contains('leaving') || !active)return closePanel(panel);
   if(active.lead.playState==='finished')return;
+  frameCheck?.(panel,false);
   panel.classList.remove('leaving');
+  pulse('lift');
   // A second tap before the first closing frame should simply stay open.
   if(active.lead.effect.getComputedTiming().progress===1)return stopMotion(panel);
   for(const effect of active.effects)effect.reverse();
@@ -3493,6 +3642,7 @@ function moveCaret(position){
 leftKey.onclick=()=>moveCaret(caret-1);
 rightKey.onclick=()=>moveCaret(caret+1);
 function strike(key){
+  pulse(key===backspace||key===deleteKey?'erase':'key');
   key.classList.add('struck');
   setTimeout(()=>key.classList.remove('struck'),110);
 }
@@ -3679,6 +3829,7 @@ function prepareDelivery(file){
  try{$('share').hidden=!navigator.canShare?.({files:[file]})}catch{$('share').hidden=true}
  const preset=qualityChoices.find(choice=>choice.checked).dataset;
  gifFps=Number(preset.fps);
+ if(exportPanel.open&&!motion.has(exportPanel))pulse('ready');
  $('status').textContent=preset.width+' × '+preset.height+' · '+preset.fps+' fps · '+(file.size/1000000).toFixed(1)+' MB';
 }
 const qualityChoices=Array.from(document.querySelectorAll('input[name="quality"]'));
@@ -3690,6 +3841,7 @@ $('filmStrip').querySelectorAll('.exposure').forEach((frame,i)=>{
   };
 });
 qualityChoices.forEach(choice=>choice.addEventListener('change',()=>{
+ pulse('click');
  const gauge=$('qualityValue');
  gauge.dataset.level=choice.value;
  gauge.title=choice.value+' quality';
@@ -3787,6 +3939,7 @@ async function start(){
  })));
  original=readPixels(images.surface);under=readPixels(images.under);
  const params=new URLSearchParams(location.search);
+ if(params.get('timing')==='1')frameCheck=makeFrameCheck();
  inputs.forEach(el=>{const value=params.get(el.id);if(value&&/^[a-z]$/i.test(value))setLetter(el,value.toUpperCase())});
  rebuild();epoch=performance.now();playing=params.get('paused')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;playbackLabel();setUpPreview();refreshPreview();
  [...inputs,$('openTypewriter'),...sliders,$('resetShape'),$('play'),scrub,$('save'),$('reset'),$('openLetters'),$('openQuality')].forEach(el=>el.disabled=false);
